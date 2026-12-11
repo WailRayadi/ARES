@@ -25,6 +25,7 @@
       </div>
 
       <nav class="center-seg-nav liquid-glass-seg" aria-label="Navigation principale">
+        <div class="nav-pill-indicator"></div>
         <a href="../Wail/dashboard.html" class="seg-link">Dashboard</a>
         <a href="../Wail/locations.html" class="seg-link">Locations</a>
         <a href="../Wail/factures.html" class="seg-link">Factures</a>
@@ -55,6 +56,7 @@
       <!-- Raccourcis gauche -->
       <aside class="side-rail liquid-glass-rail" aria-label="Raccourcis">
         <div class="rail-group liquid-pill-group">
+          <div class="rail-pill-indicator"></div>
           <a href="../Wail/dashboard.html" class="rail-btn" title="Dashboard & Flotte">
             <span class="mono-icon">🚗&#xFE0E;</span>
           </a>
@@ -127,12 +129,13 @@
             </div>
             <div class="toolbar-filters">
               <input type="search" id="searchClientInput" class="input search-input" placeholder="Rechercher nom, CIN, ville, email...">
-              <select id="filterClientStatus" class="select">
-                <option value="">Tous les statuts</option>
-                <option value="Actif">Actif</option>
-                <option value="Fidèle">Fidèle</option>
-                <option value="VIP">VIP</option>
-              </select>
+              <div class="segmented-control" id="clientStatusSegmented" role="tablist">
+                <div class="segmented-indicator"></div>
+                <button type="button" class="segmented-btn active" data-value="">Tous</button>
+                <button type="button" class="segmented-btn" data-value="Actif">Actif</button>
+                <button type="button" class="segmented-btn" data-value="Fidèle">Fidèle</button>
+                <button type="button" class="segmented-btn" data-value="VIP">VIP</button>
+              </div>
               <select id="filterClientCity" class="select">
                 <option value="">Toutes les villes</option>
               </select>

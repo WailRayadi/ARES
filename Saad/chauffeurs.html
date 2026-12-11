@@ -25,6 +25,7 @@
       </div>
 
       <nav class="center-seg-nav liquid-glass-seg" aria-label="Navigation principale">
+        <div class="nav-pill-indicator"></div>
         <a href="../Wail/dashboard.html" class="seg-link">Dashboard</a>
         <a href="../Wail/locations.html" class="seg-link">Locations</a>
         <a href="../Wail/factures.html" class="seg-link">Factures</a>
@@ -55,6 +56,7 @@
       <!-- Raccourcis gauche -->
       <aside class="side-rail liquid-glass-rail" aria-label="Raccourcis">
         <div class="rail-group liquid-pill-group">
+          <div class="rail-pill-indicator"></div>
           <a href="../Wail/dashboard.html" class="rail-btn" title="Dashboard & Flotte">
             <span class="mono-icon">🚗&#xFE0E;</span>
           </a>
@@ -105,7 +107,14 @@
               </div>
               <span class="arrow-sq">↗</span>
             </div>
-            <div class="card-body"><div class="chart-canvas-wrap"><canvas id="chauffeursStatusChart"></canvas></div></div>
+            <div class="card-body">
+              <div class="donut-layout">
+                <div class="donut-canvas-wrap">
+                  <canvas id="chauffeursStatusChart"></canvas>
+                </div>
+                <ul class="donut-legend" id="chauffeursStatusLegend"></ul>
+              </div>
+            </div>
           </div>
           <div class="card">
             <div class="card-header">
@@ -127,12 +136,13 @@
             </div>
             <div class="toolbar-filters">
               <input type="search" id="searchChauffeurInput" class="input search-input" placeholder="Rechercher nom, ville, permis...">
-              <select id="filterChauffeurStatus" class="select">
-                <option value="">Tous les statuts</option>
-                <option value="Disponible">Disponible</option>
-                <option value="En mission">En mission</option>
-                <option value="Indisponible">Indisponible</option>
-              </select>
+              <div class="segmented-control" id="chauffeurStatusSegmented" role="tablist">
+                <div class="segmented-indicator"></div>
+                <button type="button" class="segmented-btn active" data-value="">Tous</button>
+                <button type="button" class="segmented-btn" data-value="Disponible">Disponible</button>
+                <button type="button" class="segmented-btn" data-value="En mission">En mission</button>
+                <button type="button" class="segmented-btn" data-value="Indisponible">Indisponible</button>
+              </div>
               <select id="filterChauffeurCity" class="select">
                 <option value="">Toutes les villes</option>
               </select>

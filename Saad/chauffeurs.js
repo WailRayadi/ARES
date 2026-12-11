@@ -29,6 +29,73 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function initSlidingNav(containerSelector, indicatorSelector, itemSelector, vertical) {
+    const container = document.querySelector(containerSelector);
+    if (!container) return;
+
+    const indicator = container.querySelector(indicatorSelector);
+    const items = container.querySelectorAll(itemSelector);
+
+    function positionIndicator(item, animate) {
+      if (!indicator || !item) return;
+      if (!animate) {
+        indicator.style.transition = "none";
+      } else {
+        indicator.style.transition = "";
+      }
+
+      if (vertical) {
+        indicator.style.height = item.offsetHeight + "px";
+        indicator.style.transform = "translateY(" + item.offsetTop + "px)";
+      } else {
+        indicator.style.width = item.offsetWidth + "px";
+        indicator.style.transform = "translateX(" + item.offsetLeft + "px)";
+      }
+
+      if (!animate) {
+        void indicator.offsetWidth;
+        indicator.style.transition = "";
+      }
+    }
+
+    const activeItem = container.querySelector(itemSelector + ".active") || items[0];
+    if (activeItem) {
+      positionIndicator(activeItem, false);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const current = container.querySelector(itemSelector + ".active");
+        if (current) positionIndicator(current, false);
+      });
+    }
+
+    items.forEach((item) => {
+      item.addEventListener("click", (e) => {
+        if (item.classList.contains("active")) return;
+        const targetHref = item.getAttribute("href");
+        if (!targetHref) return;
+
+        e.preventDefault();
+        items.forEach((el) => el.classList.remove("active"));
+        item.classList.add("active");
+        positionIndicator(item, true);
+
+        setTimeout(() => {
+          window.location.href = item.href;
+        }, 220);
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      const current = container.querySelector(itemSelector + ".active");
+      if (current) positionIndicator(current, false);
+    });
+  }
+
+  initSlidingNav(".center-seg-nav", ".nav-pill-indicator", ".seg-link", false);
+  initSlidingNav(".side-rail .rail-group", ".rail-pill-indicator", ".rail-btn", true);
+
   const KPI_ICONS = {
     badge: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4"/><path d="M14 14h4"/></svg>',
     check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
@@ -55,11 +122,45 @@ document.addEventListener("DOMContentLoaded", () => {
   window.Crud.bindModalClose("chauffeurDetailsModal");
 
   const searchInput = document.getElementById("searchChauffeurInput");
-  const statusFilter = document.getElementById("filterChauffeurStatus");
   const cityFilter = document.getElementById("filterChauffeurCity");
   const form = document.getElementById("chauffeurForm");
+  let selectedStatus = "";
   let sortField = "";
   let sortDir = "desc";
+
+  function initSegmentedControl(containerId, onChange) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const indicator = container.querySelector(".segmented-indicator");
+    const buttons = container.querySelectorAll(".segmented-btn");
+
+    function moveIndicator(btn) {
+      if (!indicator || !btn) return;
+      indicator.style.width = btn.offsetWidth + "px";
+      indicator.style.transform = "translateX(" + btn.offsetLeft + "px)";
+    }
+
+    const activeBtn = container.querySelector(".segmented-btn.active") || buttons[0];
+    if (activeBtn) {
+      moveIndicator(activeBtn);
+      requestAnimationFrame(() => moveIndicator(activeBtn));
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        moveIndicator(btn);
+        if (onChange) onChange(btn.dataset.value || "");
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      const current = container.querySelector(".segmented-btn.active");
+      if (current) moveIndicator(current);
+    });
+  }
 
   function populateCityFilter(chauffeurs) {
     const previous = cityFilter.value;
@@ -82,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
     populateCityFilter(chauffeurs);
 
     const q = searchInput.value.trim().toLowerCase();
-    const st = statusFilter.value;
+    const st = selectedStatus;
     const city = cityFilter.value;
 
     const dispo = chauffeurs.filter((c) => c.statut === "Disponible").length;
@@ -139,7 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (window.GraphiquesSaad) {
-      window.GraphiquesSaad.renderChauffeursCharts(chauffeurs);
+      window.GraphiquesSaad.renderChauffeursCharts(chauffeurs, openChauffeurDetails);
     }
   }
 
@@ -292,8 +393,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   searchInput.addEventListener("input", render);
-  statusFilter.addEventListener("change", render);
   cityFilter.addEventListener("change", render);
+  initSegmentedControl("chauffeurStatusSegmented", (value) => {
+    selectedStatus = value;
+    render();
+  });
 
   document.querySelectorAll("th[data-sort]").forEach((th) => {
     th.addEventListener("click", () => {
@@ -322,7 +426,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   window.addEventListener("resize", () => {
-    if (window.GraphiquesSaad) window.GraphiquesSaad.renderChauffeursCharts(window.Stockage.getAll("chauffeurs"));
+    if (window.GraphiquesSaad) {
+      window.GraphiquesSaad.renderChauffeursCharts(window.Stockage.getAll("chauffeurs"), openChauffeurDetails);
+    }
   });
 
   render();

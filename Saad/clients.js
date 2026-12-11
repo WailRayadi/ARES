@@ -29,6 +29,73 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function initSlidingNav(containerSelector, indicatorSelector, itemSelector, vertical) {
+    const container = document.querySelector(containerSelector);
+    if (!container) return;
+
+    const indicator = container.querySelector(indicatorSelector);
+    const items = container.querySelectorAll(itemSelector);
+
+    function positionIndicator(item, animate) {
+      if (!indicator || !item) return;
+      if (!animate) {
+        indicator.style.transition = "none";
+      } else {
+        indicator.style.transition = "";
+      }
+
+      if (vertical) {
+        indicator.style.height = item.offsetHeight + "px";
+        indicator.style.transform = "translateY(" + item.offsetTop + "px)";
+      } else {
+        indicator.style.width = item.offsetWidth + "px";
+        indicator.style.transform = "translateX(" + item.offsetLeft + "px)";
+      }
+
+      if (!animate) {
+        void indicator.offsetWidth;
+        indicator.style.transition = "";
+      }
+    }
+
+    const activeItem = container.querySelector(itemSelector + ".active") || items[0];
+    if (activeItem) {
+      positionIndicator(activeItem, false);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        const current = container.querySelector(itemSelector + ".active");
+        if (current) positionIndicator(current, false);
+      });
+    }
+
+    items.forEach((item) => {
+      item.addEventListener("click", (e) => {
+        if (item.classList.contains("active")) return;
+        const targetHref = item.getAttribute("href");
+        if (!targetHref) return;
+
+        e.preventDefault();
+        items.forEach((el) => el.classList.remove("active"));
+        item.classList.add("active");
+        positionIndicator(item, true);
+
+        setTimeout(() => {
+          window.location.href = item.href;
+        }, 220);
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      const current = container.querySelector(itemSelector + ".active");
+      if (current) positionIndicator(current, false);
+    });
+  }
+
+  initSlidingNav(".center-seg-nav", ".nav-pill-indicator", ".seg-link", false);
+  initSlidingNav(".side-rail .rail-group", ".rail-pill-indicator", ".rail-btn", true);
+
   const KPI_ICONS = {
     users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
     star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
@@ -55,12 +122,46 @@ document.addEventListener("DOMContentLoaded", () => {
   window.Crud.bindModalClose("clientDetailsModal");
 
   const searchInput = document.getElementById("searchClientInput");
-  const statusFilter = document.getElementById("filterClientStatus");
   const cityFilter = document.getElementById("filterClientCity");
   const sortCaHeader = document.getElementById("sortClientCaHeader");
   const sortCaIcon = document.getElementById("sortClientCaIcon");
   const form = document.getElementById("clientForm");
+  let selectedStatus = "";
   let sortCaDir = "";
+
+  function initSegmentedControl(containerId, onChange) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const indicator = container.querySelector(".segmented-indicator");
+    const buttons = container.querySelectorAll(".segmented-btn");
+
+    function moveIndicator(btn) {
+      if (!indicator || !btn) return;
+      indicator.style.width = btn.offsetWidth + "px";
+      indicator.style.transform = "translateX(" + btn.offsetLeft + "px)";
+    }
+
+    const activeBtn = container.querySelector(".segmented-btn.active") || buttons[0];
+    if (activeBtn) {
+      moveIndicator(activeBtn);
+      requestAnimationFrame(() => moveIndicator(activeBtn));
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        buttons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        moveIndicator(btn);
+        if (onChange) onChange(btn.dataset.value || "");
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      const current = container.querySelector(".segmented-btn.active");
+      if (current) moveIndicator(current);
+    });
+  }
 
   function populateCityFilter(clients) {
     const previous = cityFilter.value;
@@ -89,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
     populateCityFilter(clients);
 
     const q = searchInput.value.trim().toLowerCase();
-    const st = statusFilter.value;
+    const st = selectedStatus;
     const city = cityFilter.value;
 
     const vipCount = clients.filter((c) => c.statut === "VIP" || c.statut === "Fidèle").length;
@@ -325,8 +426,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   searchInput.addEventListener("input", render);
-  statusFilter.addEventListener("change", render);
   cityFilter.addEventListener("change", render);
+  initSegmentedControl("clientStatusSegmented", (value) => {
+    selectedStatus = value;
+    render();
+  });
 
   if (sortCaHeader) {
     sortCaHeader.addEventListener("click", () => {
