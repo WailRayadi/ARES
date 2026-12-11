@@ -194,7 +194,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const city = cityFilter.value;
 
     const vipCount = clients.filter((c) => c.statut === "VIP" || c.statut === "Fidèle").length;
-    const citiesCount = new Set(clients.map((c) => c.ville)).size;
+    const citiesCount = new Set(
+      clients.map((c) => String(c.ville || "").trim()).filter(Boolean)
+    ).size;
     const totalCA = locations
       .filter((l) => l.statut !== "Annulée")
       .reduce((sum, l) => sum + Number(l.montantTotal || 0), 0);
@@ -405,6 +407,14 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     if (duplicateCin) {
       showToast("Un client avec ce CIN existe déjà.", "error");
+      return;
+    }
+
+    const duplicatePhone = window.Stockage.getAll("clients").some(
+      (c) => c.id !== id && String(c.telephone || "").replace(/[\s-]/g, "") === cleanTel
+    );
+    if (duplicatePhone) {
+      showToast("Un client avec ce numéro de téléphone existe déjà.", "error");
       return;
     }
 

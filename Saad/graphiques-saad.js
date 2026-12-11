@@ -229,7 +229,7 @@
   function renderClientsCharts(clients, locations) {
     const colors = getThemeColors();
 
-    // 1. Bar chart: clients par ville
+    // 1. Barres : clients par ville
     const cityCanvas = document.getElementById("clientsCityChart");
     if (cityCanvas) {
       const info = prepareCanvas(cityCanvas);
@@ -328,7 +328,7 @@
       }
     }
 
-    // 2. Horizontal bar chart: Top clients par chiffre d'affaires généré
+    // 2. Barres horizontales : top clients par chiffre d'affaires
     const topCanvas = document.getElementById("clientsRevenueChart");
     if (topCanvas) {
       const info = prepareCanvas(topCanvas);
@@ -385,7 +385,7 @@
       expState.onSelect = onSelectChauffeur;
     }
 
-    // 1. Donut chart plat interactif : disponibilité des chauffeurs
+    // 1. Donut interactif : disponibilité des chauffeurs
     const statusCanvas = document.getElementById("chauffeursStatusChart");
     const legendEl = document.getElementById("chauffeursStatusLegend");
     if (statusCanvas) {
@@ -507,7 +507,7 @@
       }
     }
 
-    // 2. Bar chart: années d'expérience par chauffeur
+    // 2. Barres : années d'expérience par chauffeur
     const expCanvas = document.getElementById("chauffeursExpChart");
     if (expCanvas) {
       const info = prepareCanvas(expCanvas);
