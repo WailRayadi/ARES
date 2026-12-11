@@ -133,6 +133,9 @@
                 <option value="En mission">En mission</option>
                 <option value="Indisponible">Indisponible</option>
               </select>
+              <select id="filterChauffeurCity" class="select">
+                <option value="">Toutes les villes</option>
+              </select>
               <button type="button" id="exportChauffeursBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
               <button type="button" id="addChauffeurBtn" class="btn btn-primary btn-sm">+ Ajouter un chauffeur</button>
             </div>
@@ -145,9 +148,19 @@
                   <th>Chauffeur</th>
                   <th>Téléphone</th>
                   <th>Permis</th>
-                  <th>Expérience</th>
+                  <th data-sort="experience" class="sortable-th" title="Cliquer pour trier par expérience">
+                    <span class="sort-pill">
+                      <span>Expérience</span>
+                      <span class="sort-icon" data-sort-icon="experience">⇅</span>
+                    </span>
+                  </th>
                   <th>Ville</th>
-                  <th>Tarif / jour</th>
+                  <th data-sort="tarifJour" class="sortable-th" title="Cliquer pour trier par tarif">
+                    <span class="sort-pill">
+                      <span>Tarif / jour</span>
+                      <span class="sort-icon" data-sort-icon="tarifJour">⇅</span>
+                    </span>
+                  </th>
                   <th>Statut</th>
                   <th>Actions</th>
                 </tr>
@@ -214,6 +227,20 @@
           <button type="submit" class="btn btn-primary">Enregistrer</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal Détails & Historique Chauffeur -->
+  <div class="modal-backdrop" id="chauffeurDetailsModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="chauffeurDetailsTitle">Détails du chauffeur</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body" id="chauffeurDetailsBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal>Fermer</button>
+      </div>
     </div>
   </div>
 

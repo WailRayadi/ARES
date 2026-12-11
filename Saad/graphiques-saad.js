@@ -2,6 +2,14 @@
    graphiques-saad.js — Graphiques analytiques ARES (Lime & Noir) (Saad)
    ========================================================================== */
 (function (global) {
+  let cityBars = [];
+
+  function findCityBar(mx, my) {
+    return cityBars.find(function (b) {
+      return mx >= b.x && mx <= b.x + b.w && my >= b.y - 18 && my <= b.bottom;
+    });
+  }
+
   function prepareCanvas(canvas) {
     if (!canvas || !canvas.parentElement) return null;
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -62,6 +70,10 @@
           ctx.stroke();
         }
 
+        cityBars = [];
+        const cityFilterEl = document.getElementById("filterClientCity");
+        const activeCity = cityFilterEl ? cityFilterEl.value : "";
+
         if (cities.length) {
           const slotW = plotW / cities.length;
           const barW = Math.min(48, slotW * 0.56);
@@ -70,10 +82,29 @@
             const barH = (val / maxVal) * plotH;
             const x = pad.left + idx * slotW + (slotW - barW) / 2;
             const y = pad.top + plotH - barH;
-            ctx.fillStyle = idx % 2 === 0 ? colors.dark : colors.lime;
+            const isSelected = activeCity === city;
+
+            cityBars.push({
+              city: city,
+              x: x,
+              y: y,
+              w: barW,
+              h: barH,
+              bottom: pad.top + plotH
+            });
+
+            ctx.save();
+            if (activeCity && !isSelected) ctx.globalAlpha = 0.4;
+            ctx.fillStyle = isSelected ? colors.lime : (idx % 2 === 0 ? colors.dark : colors.lime);
             ctx.beginPath();
             ctx.roundRect(x, y, barW, barH, [8, 8, 0, 0]);
             ctx.fill();
+            if (isSelected) {
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = colors.dark;
+              ctx.stroke();
+            }
+            ctx.restore();
 
             ctx.fillStyle = colors.text;
             ctx.textAlign = "center";
@@ -82,6 +113,24 @@
             ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(String(val), x + barW / 2, Math.max(14, y - 6));
             ctx.font = "12px 'Plus Jakarta Sans', sans-serif";
+          });
+        }
+
+        if (!cityCanvas.dataset.clickBound) {
+          cityCanvas.dataset.clickBound = "1";
+          cityCanvas.addEventListener("mousemove", function (e) {
+            const rect = cityCanvas.getBoundingClientRect();
+            const hit = findCityBar(e.clientX - rect.left, e.clientY - rect.top);
+            cityCanvas.style.cursor = hit ? "pointer" : "default";
+          });
+          cityCanvas.addEventListener("click", function (e) {
+            const rect = cityCanvas.getBoundingClientRect();
+            const hit = findCityBar(e.clientX - rect.left, e.clientY - rect.top);
+            const select = document.getElementById("filterClientCity");
+            if (hit && select) {
+              select.value = select.value === hit.city ? "" : hit.city;
+              select.dispatchEvent(new Event("change"));
+            }
           });
         }
       }

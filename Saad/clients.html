@@ -133,6 +133,10 @@
                 <option value="Fidèle">Fidèle</option>
                 <option value="VIP">VIP</option>
               </select>
+              <select id="filterClientCity" class="select">
+                <option value="">Toutes les villes</option>
+              </select>
+              <button type="button" id="recalcLoyaltyBtn" class="btn btn-secondary btn-sm">↻ Recalculer statuts</button>
               <button type="button" id="exportClientsBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
               <button type="button" id="addClientBtn" class="btn btn-primary btn-sm">+ Nouveau client</button>
             </div>
@@ -147,7 +151,12 @@
                   <th>Téléphone</th>
                   <th>Email</th>
                   <th>Ville</th>
-                  <th>Locations / CA</th>
+                  <th id="sortClientCaHeader" class="sortable-th" title="Cliquer pour trier par CA">
+                    <span class="sort-pill">
+                      <span>Locations / CA</span>
+                      <span id="sortClientCaIcon" class="sort-icon">⇅</span>
+                    </span>
+                  </th>
                   <th>Statut</th>
                   <th>Actions</th>
                 </tr>
@@ -210,6 +219,20 @@
           <button type="submit" class="btn btn-primary">Enregistrer</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal Détails & Historique Client -->
+  <div class="modal-backdrop" id="clientDetailsModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="clientDetailsTitle">Détails du client</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body" id="clientDetailsBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal>Fermer</button>
+      </div>
     </div>
   </div>
 
