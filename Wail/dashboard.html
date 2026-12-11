@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — AutoFleet Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body class="dash-body">
+  <div class="dash-shell">
+    <!-- TOP NAVBAR -->
+    <header class="dash-topbar">
+      <div class="brand-box">
+        <a href="dashboard.html" class="brand-logo">autofleet</a>
+        <span class="brand-tag">MAD</span>
+      </div>
+
+      <nav class="top-tabs" aria-label="Navigation principale">
+        <a href="dashboard.html" class="tab-pill active">Dashboard</a>
+        <a href="../Marwan/voitures.html" class="tab-pill">Voitures</a>
+        <a href="../Marwan/maintenances.html" class="tab-pill">Maintenances</a>
+        <a href="../Saad/clients.html" class="tab-pill">Clients</a>
+        <a href="locations.html" class="tab-pill">Locations</a>
+        <a href="../Saad/chauffeurs.html" class="tab-pill">Chauffeurs</a>
+        <a href="factures.html" class="tab-pill">Factures</a>
+      </nav>
+
+      <div class="topbar-right">
+        <select id="agencyFilter" class="mini-select" aria-label="Filtrer par agence">
+          <option value="all">Toutes agences</option>
+          <option value="casablanca">Casablanca</option>
+          <option value="rabat">Rabat</option>
+          <option value="marrakech">Marrakech</option>
+        </select>
+
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Changer le thème">☀️</button>
+
+        <div class="user-chip" id="userChip">
+          <div class="user-avatar" id="userAvatar">WR</div>
+          <div class="user-meta">
+            <strong id="currentUserName">Wail Rayadi</strong>
+            <span id="currentUserRole">Administrateur</span>
+          </div>
+          <button type="button" class="logout-pill" id="logoutBtn" title="Déconnexion">Quitter</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- GRILLE PRINCIPALE DU DASHBOARD -->
+    <main class="dash-main">
+      <!-- LIGNE 1 : REVENUS + CALENDRIER & CAISSE + ROTATION FLOTTE -->
+      <section class="row-top">
+        <!-- CARTE 1 : REVENUS EN DH -->
+        <article class="dash-card card-revenue">
+          <div class="card-top">
+            <div>
+              <h2 class="card-title">Revenus locatifs</h2>
+              <p class="card-sub" id="revenueSubLabel">Ce mois-ci (en DH)</p>
+            </div>
+            <div class="seg-pills" id="revenueRangePills">
+              <button type="button" class="seg-btn" data-range="today">Jour</button>
+              <button type="button" class="seg-btn" data-range="week">Semaine</button>
+              <button type="button" class="seg-btn active" data-range="month">Mois</button>
+              <button type="button" class="seg-btn" data-range="year">Année</button>
+            </div>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-block">
+              <div class="kpi-value-group">
+                <span class="kpi-big" id="kpiRevenueMain">184 500 DH</span>
+                <span class="badge-pos" id="kpiRevenueGrowth">↗ +12.5%</span>
+              </div>
+              <span class="kpi-caption">Chiffre d'affaires encaissé</span>
+            </div>
+
+            <div class="kpi-block">
+              <div class="kpi-value-group">
+                <span class="kpi-big" id="kpiActiveRentals">42</span>
+                <span class="badge-teal" id="kpiRentalsGrowth">↗ +8.2%</span>
+              </div>
+              <span class="kpi-caption">Locations actives</span>
+            </div>
+          </div>
+
+          <div class="chart-wrap-line">
+            <canvas id="chartRevenueLine"></canvas>
+          </div>
+        </article>
+
+        <!-- CARTE 2 : CALENDRIER INTERACTIF + RECETTE JOURNALIÈRE (DH) -->
+        <article class="dash-card card-calendar">
+          <div class="cal-header">
+            <select id="monthSelect" class="cal-select" aria-label="Choisir le mois">
+              <option value="11" selected>Décembre 2026</option>
+              <option value="10">Novembre 2026</option>
+              <option value="9">Octobre 2026</option>
+            </select>
+            <button type="button" class="arrow-circle" id="resetDateBtn" title="Aujourd'hui">↗</button>
+          </div>
+
+          <div class="cal-weekdays">
+            <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          </div>
+          <div class="cal-grid" id="calendarGrid"></div>
+
+          <div class="cal-footer-kpi">
+            <div>
+              <span class="cal-kpi-label" id="selectedDayLabel">Recette du 11 déc.</span>
+              <strong class="cal-kpi-amount" id="selectedDayAmount">14 850 DH</strong>
+            </div>
+            <div class="mini-bars-icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARTE 3 : ROTATION FLOTTE -->
+        <article class="dash-card card-fleet-activity">
+          <div class="card-top">
+            <div>
+              <h2 class="card-title">Rotation flotte</h2>
+              <p class="card-sub" id="fleetSubLabel">Cette semaine</p>
+            </div>
+            <div class="seg-pills" id="fleetRangePills">
+              <button type="button" class="seg-btn" data-range="today">Jour</button>
+              <button type="button" class="seg-btn active" data-range="week">Semaine</button>
+              <button type="button" class="seg-btn" data-range="month">Mois</button>
+            </div>
+          </div>
+
+          <div class="kpi-row compact">
+            <div class="kpi-block">
+              <div class="kpi-value-group">
+                <span class="kpi-big" id="kpiTotalVehicles">68</span>
+              </div>
+              <span class="kpi-caption">Véhicules au parc</span>
+            </div>
+
+            <div class="stat-mini-box">
+              <span class="dot-emerald"></span>
+              <div>
+                <strong id="kpiRentedCount">42</strong>
+                <small>Loués</small>
+              </div>
+            </div>
+
+            <div class="stat-mini-box">
+              <span class="dot-amber"></span>
+              <div>
+                <strong id="kpiMaintenanceCount">6</strong>
+                <small>Maintenance</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-wrap-bar">
+            <canvas id="chartFleetBar"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- LIGNE 2 : TOP VÉHICULES + PROFIL CLIENTS + VILLES & FACTURES -->
+      <section class="row-bottom">
+        <!-- CARTE 4 : VÉHICULES LES PLUS LOUÉS -->
+        <article class="dash-card card-top-cars">
+          <div class="card-top">
+            <h2 class="card-title">Top véhicules</h2>
+            <select id="carCategoryFilter" class="mini-select">
+              <option value="all">Toutes cat.</option>
+              <option value="citadine">Citadine</option>
+              <option value="suv">SUV</option>
+              <option value="berline">Berline</option>
+            </select>
+          </div>
+
+          <ul class="top-cars-list" id="topCarsList"></ul>
+        </article>
+
+        <!-- CARTE 5 : RÉPARTITION CLIENTS & CHAUFFEURS -->
+        <article class="dash-card card-clients-mix">
+          <div class="card-top">
+            <h2 class="card-title">Profil clients</h2>
+            <span class="pill-badge" id="totalClientsBadge">312 clients</span>
+          </div>
+
+          <div class="chart-wrap-doughnut">
+            <canvas id="chartClientsDoughnut"></canvas>
+            <div class="doughnut-center">
+              <strong id="doughnutMainPct">54%</strong>
+              <span>Particuliers</span>
+            </div>
+          </div>
+
+          <div class="legend-pills" id="clientLegend">
+            <span class="lg-item"><i class="lg-emerald"></i> Particuliers (54%)</span>
+            <span class="lg-item"><i class="lg-teal"></i> Entreprises (31%)</span>
+            <span class="lg-item"><i class="lg-blue"></i> Chauffeurs (15%)</span>
+          </div>
+        </article>
+
+        <!-- CARTE 6 : REVENUS PAR VILLE & FACTURATION -->
+        <article class="dash-card card-agencies">
+          <div class="agencies-left">
+            <div class="card-top">
+              <div>
+                <h2 class="card-title">Revenus par ville</h2>
+                <p class="card-sub">Répartition mensuelle (DH)</p>
+              </div>
+              <button type="button" class="arrow-circle sm" id="switchSubChartBtn"
+                title="Basculer indicateur DH">↻</button>
+            </div>
+
+            <div class="chart-wrap-agency">
+              <canvas id="chartAgencyBar"></canvas>
+            </div>
+
+            <div class="chart-wrap-saad" title="Évolution panier moyen & factures (DH)">
+              <canvas id="chartSaadTrend"></canvas>
+            </div>
+          </div>
+
+          <div class="agencies-right">
+            <div class="total-world-box">
+              <span class="big-dh" id="kpiTotalMadYear">1 482 900 DH</span>
+              <span class="kpi-caption">Volume annuel cumulé</span>
+            </div>
+
+            <div class="city-ranking" id="cityRankingList"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="stockage.js"></script>
+  <script src="donnees.js"></script>
+  <script src="auth.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,10 @@
+/* ==========================================================================
+   maintenances.css — Styles de la page Maintenances (Marwan)
+   ========================================================================== */
+
+.maint-desc {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}

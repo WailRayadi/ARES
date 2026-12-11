@@ -1,0 +1,28 @@
+/* ==========================================================================
+   voitures.css — Styles de la page Voitures (Marwan)
+   ========================================================================== */
+
+.car-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.car-thumb {
+  width: 54px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.car-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.car-meta small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locations — AutoFleet Manager</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="locations.css">
+</head>
+<body>
+  <div id="appShell">
+    <section class="kpi-grid" id="locationsKpis"></section>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Contrats de location</h2>
+        <div class="toolbar-filters">
+          <input type="search" id="searchLocationInput" class="input search-input" placeholder="Rechercher client, voiture, réf...">
+          <select id="filterLocationStatus" class="select">
+            <option value="">Tous les statuts</option>
+            <option value="En cours">En cours</option>
+            <option value="Réservée">Réservée</option>
+            <option value="Terminée">Terminée</option>
+            <option value="Annulée">Annulée</option>
+          </select>
+          <button type="button" id="exportLocationsBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
+          <button type="button" id="addLocationBtn" class="btn btn-primary btn-sm">+ Nouvelle location</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Réf.</th>
+              <th>Client</th>
+              <th>Véhicule</th>
+              <th>Chauffeur</th>
+              <th>Dates</th>
+              <th>Montant</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="locationsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Location -->
+  <div class="modal-backdrop" id="locationModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="locationModalTitle">Nouvelle location</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="locationForm">
+        <div class="modal-body">
+          <input type="hidden" id="locationId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="locClientId">Client *</label>
+              <select id="locClientId" class="select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="locVoitureId">Véhicule *</label>
+              <select id="locVoitureId" class="select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="locChauffeurId">Chauffeur (optionnel)</label>
+              <select id="locChauffeurId" class="select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="locStatut">Statut</label>
+              <select id="locStatut" class="select">
+                <option value="En cours">En cours</option>
+                <option value="Réservée">Réservée</option>
+                <option value="Terminée">Terminée</option>
+                <option value="Annulée">Annulée</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="locDateDebut">Date de début *</label>
+              <input type="date" id="locDateDebut" class="input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="locDateFin">Date de fin *</label>
+              <input type="date" id="locDateFin" class="input" required>
+            </div>
+            <div class="form-group full">
+              <div class="price-preview-box">
+                <span>Estimation automatique (<strong id="locDaysCount">1</strong> jour(s)) :</span>
+                <strong id="locTotalPreview">0 DH</strong>
+              </div>
+              <input type="hidden" id="locMontantTotal" value="0">
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="locNotes">Notes</label>
+              <textarea id="locNotes" class="textarea" rows="2" placeholder="Observations, lieu de livraison..."></textarea>
+            </div>
+            <div class="form-group full" id="autoInvoiceWrap">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="locAutoInvoice" checked>
+                <span>Générer automatiquement la facture correspondante</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="stockage.js"></script>
+  <script src="donnees.js"></script>
+  <script src="auth.js"></script>
+  <script src="theme.js"></script>
+  <script src="crud.js"></script>
+  <script src="layout.js"></script>
+  <script src="locations.js"></script>
+</body>
+</html>

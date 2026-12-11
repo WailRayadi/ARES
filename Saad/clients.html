@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clients — AutoFleet Manager</title>
+  <link rel="stylesheet" href="../Wail/theme.css">
+  <link rel="stylesheet" href="clients.css">
+</head>
+<body>
+  <div id="appShell">
+    <section class="kpi-grid" id="clientsKpis"></section>
+
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Répartition des clients par ville</h3></div>
+        <div class="card-body"><div class="chart-canvas-wrap"><canvas id="clientsCityChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Top clients par chiffre d'affaires</h3></div>
+        <div class="card-body"><div class="chart-canvas-wrap"><canvas id="clientsRevenueChart"></canvas></div></div>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Portefeuille Clients (Saad)</h2>
+        <div class="toolbar-filters">
+          <input type="search" id="searchClientInput" class="input search-input" placeholder="Rechercher nom, CIN, ville, email...">
+          <select id="filterClientStatus" class="select">
+            <option value="">Tous les statuts</option>
+            <option value="Actif">Actif</option>
+            <option value="Fidèle">Fidèle</option>
+            <option value="VIP">VIP</option>
+          </select>
+          <button type="button" id="exportClientsBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
+          <button type="button" id="addClientBtn" class="btn btn-primary btn-sm">+ Nouveau client</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>CIN / Permis</th>
+              <th>Téléphone</th>
+              <th>Email</th>
+              <th>Ville</th>
+              <th>Locations</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="clientsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Client -->
+  <div class="modal-backdrop" id="clientModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="clientModalTitle">Nouveau client</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="clientForm">
+        <div class="modal-body">
+          <input type="hidden" id="clientId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="cliNom">Nom *</label>
+              <input type="text" id="cliNom" class="input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cliPrenom">Prénom *</label>
+              <input type="text" id="cliPrenom" class="input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cliCin">CIN / Passeport *</label>
+              <input type="text" id="cliCin" class="input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cliTel">Téléphone *</label>
+              <input type="tel" id="cliTel" class="input" required placeholder="0661-000000">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cliEmail">Email *</label>
+              <input type="email" id="cliEmail" class="input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cliVille">Ville *</label>
+              <input type="text" id="cliVille" class="input" required placeholder="Ex : Casablanca">
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="cliStatut">Statut</label>
+              <select id="cliStatut" class="select">
+                <option value="Actif">Actif</option>
+                <option value="Fidèle">Fidèle</option>
+                <option value="VIP">VIP</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../Wail/stockage.js"></script>
+  <script src="../Wail/donnees.js"></script>
+  <script src="../Wail/auth.js"></script>
+  <script src="../Wail/theme.js"></script>
+  <script src="../Wail/crud.js"></script>
+  <script src="../Wail/layout.js"></script>
+  <script src="graphiques-saad.js"></script>
+  <script src="clients.js"></script>
+</body>
+</html>

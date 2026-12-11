@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voitures — AutoFleet Manager</title>
+  <link rel="stylesheet" href="../Wail/theme.css">
+  <link rel="stylesheet" href="voitures.css">
+</head>
+<body>
+  <div id="appShell">
+    <section class="kpi-grid" id="voituresKpis"></section>
+
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Répartition par catégorie</h3></div>
+        <div class="card-body"><div class="chart-canvas-wrap"><canvas id="voituresCategoryChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Motorisations du parc</h3></div>
+        <div class="card-body"><div class="chart-canvas-wrap"><canvas id="voituresFuelChart"></canvas></div></div>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Parc Automobile (Marwan)</h2>
+        <div class="toolbar-filters">
+          <input type="search" id="searchVoitureInput" class="input search-input" placeholder="Rechercher marque, modèle, matricule...">
+          <select id="filterVoitureStatus" class="select">
+            <option value="">Tous les statuts</option>
+            <option value="Disponible">Disponible</option>
+            <option value="Louée">Louée</option>
+            <option value="En maintenance">En maintenance</option>
+          </select>
+          <select id="filterVoitureCat" class="select">
+            <option value="">Toutes catégories</option>
+            <option value="Économique">Économique</option>
+            <option value="Citadine">Citadine</option>
+            <option value="Berline">Berline</option>
+            <option value="SUV">SUV</option>
+            <option value="Luxe">Luxe</option>
+          </select>
+          <button type="button" id="exportVoituresBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
+          <button type="button" id="addVoitureBtn" class="btn btn-primary btn-sm">+ Ajouter un véhicule</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Véhicule</th>
+              <th>Immatriculation</th>
+              <th>Catégorie</th>
+              <th>Carburant</th>
+              <th>Kilométrage</th>
+              <th>Tarif / jour</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="voituresTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Voiture -->
+  <div class="modal-backdrop" id="voitureModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="voitureModalTitle">Ajouter un véhicule</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="voitureForm">
+        <div class="modal-body">
+          <input type="hidden" id="voitureId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="voiMarque">Marque *</label>
+              <input type="text" id="voiMarque" class="input" required placeholder="Ex : Dacia">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="voiModele">Modèle *</label>
+              <input type="text" id="voiModele" class="input" required placeholder="Ex : Sandero">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="voiAnnee">Année *</label>
+              <input type="number" id="voiAnnee" class="input" min="2010" max="2030" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="voiMatricule">Immatriculation *</label>
+              <input type="text" id="voiMatricule" class="input" required placeholder="Ex : 12345-A-1">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="voiCategorie">Catégorie</label>
+              <select id="voiCategorie" class="select">
+                <option value="Économique">Économique</option>
+                <option value="Citadine">Citadine</option>
+                <option value="Berline">Berline</option>
+                <option value="SUV">SUV</option>
+                <option value="Luxe">Luxe</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="voiCarburant">Carburant</label>
+              <select id="voiCarburant" class="select">
+                <option value="Diesel">Diesel</option>
+                <option value="Essence">Essence</option>
+                <option value="Hybride">Hybride</option>
+                <option value="Électrique">Électrique</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="voiPrixJour">Prix / jour (DH) *</label>
+              <input type="number" id="voiPrixJour" class="input" min="50" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="voiKilometrage">Kilométrage (km) *</label>
+              <input type="number" id="voiKilometrage" class="input" min="0" required>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="voiStatut">Statut</label>
+              <select id="voiStatut" class="select">
+                <option value="Disponible">Disponible</option>
+                <option value="Louée">Louée</option>
+                <option value="En maintenance">En maintenance</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../Wail/stockage.js"></script>
+  <script src="../Wail/donnees.js"></script>
+  <script src="../Wail/auth.js"></script>
+  <script src="../Wail/theme.js"></script>
+  <script src="../Wail/crud.js"></script>
+  <script src="../Wail/layout.js"></script>
+  <script src="graphiques-marwan.js"></script>
+  <script src="voitures.js"></script>
+</body>
+</html>

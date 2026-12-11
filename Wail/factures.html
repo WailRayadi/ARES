@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Factures — AutoFleet Manager</title>
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="factures.css">
+</head>
+<body>
+  <div id="appShell">
+    <section class="kpi-grid" id="facturesKpis"></section>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Facturation &amp; Paiements</h2>
+        <div class="toolbar-filters">
+          <input type="search" id="searchFactureInput" class="input search-input" placeholder="Rechercher numéro, client...">
+          <select id="filterFactureStatus" class="select">
+            <option value="">Tous les statuts</option>
+            <option value="Payée">Payée</option>
+            <option value="En attente">En attente</option>
+            <option value="En retard">En retard</option>
+          </select>
+          <button type="button" id="exportFacturesBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
+          <button type="button" id="addFactureBtn" class="btn btn-primary btn-sm">+ Nouvelle facture</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Numéro</th>
+              <th>Client</th>
+              <th>Location</th>
+              <th>Date émission</th>
+              <th>HT</th>
+              <th>TVA (20%)</th>
+              <th>TTC</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="facturesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edition Facture -->
+  <div class="modal-backdrop" id="factureModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="factureModalTitle">Nouvelle facture</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="factureForm">
+        <div class="modal-body">
+          <input type="hidden" id="factureId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="facNumero">Numéro *</label>
+              <input type="text" id="facNumero" class="input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="facDate">Date d'émission *</label>
+              <input type="date" id="facDate" class="input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="facClientId">Client *</label>
+              <select id="facClientId" class="select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="facLocationId">Location associée</label>
+              <select id="facLocationId" class="select"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="facMontantHT">Montant HT (DH) *</label>
+              <input type="number" id="facMontantHT" class="input" min="0" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="facStatut">Statut</label>
+              <select id="facStatut" class="select">
+                <option value="En attente">En attente</option>
+                <option value="Payée">Payée</option>
+                <option value="En retard">En retard</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <div class="invoice-summary-line">
+                <span>TVA (20%) : <strong id="facTvaPreview">0 DH</strong></span>
+                <span>Total TTC : <strong id="facTtcPreview">0 DH</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Aperçu Imprimable -->
+  <div class="modal-backdrop" id="invoicePreviewModal">
+    <div class="modal invoice-preview-modal">
+      <div class="modal-header no-print">
+        <h3 class="modal-title">Aperçu de facture</h3>
+        <button type="button" class="modal-close" data-close-modal>&times;</button>
+      </div>
+      <div class="modal-body" id="invoicePreviewBody"></div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-secondary" data-close-modal>Fermer</button>
+        <button type="button" class="btn btn-primary" id="printInvoiceBtn">🖨 Imprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="stockage.js"></script>
+  <script src="donnees.js"></script>
+  <script src="auth.js"></script>
+  <script src="theme.js"></script>
+  <script src="crud.js"></script>
+  <script src="layout.js"></script>
+  <script src="factures.js"></script>
+</body>
+</html>

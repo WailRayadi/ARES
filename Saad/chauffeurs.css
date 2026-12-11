@@ -1,0 +1,22 @@
+/* ==========================================================================
+   chauffeurs.css — Styles de la page Chauffeurs (Saad)
+   ========================================================================== */
+
+.driver-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.driver-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--info-soft);
+  color: var(--info);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
