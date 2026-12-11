@@ -103,7 +103,7 @@
       name: 'Volkswagen Touareg',
       baseCount: 14,
       rate: 2400,
-      img: 'https://www.robertsonvolkswagen.co.nz/wp-content/uploads/2025/05/Touareg.png'
+      img: 'https://www.lloydmotorgroup.com/ImageLibrary/images/Volkswagen/New-Cars/vw-touareg-range-card-2026.png?height=359.8840579710145&heightratio=0.5623188405797102&mode=pad&upscale=true&width=640'
     },
     {
       match: 'range rover',
