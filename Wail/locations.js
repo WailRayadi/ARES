@@ -1,248 +1,774 @@
-/* ==========================================================================
-   locations.js — Gestion CRUD des locations (Wail)
-   ========================================================================== */
-document.addEventListener("DOMContentLoaded", function () {
-  const user = window.Layout.render({
-    basePrefix: "../",
-    activePage: "locations",
-    pageTitle: "Gestion des Locations"
-  });
-  if (!user) return;
+(() => {
+  const STORAGE_KEY = 'autofleet_locations_list';
+  const MAX_DATE_STR = '2026-12-11';
+  const formatMAD = (v) => `${Number(v || 0).toLocaleString('fr-FR')} DH`;
 
-  window.Crud.bindModalClose("locationModal");
-
-  const searchInput = document.getElementById("searchLocationInput");
-  const statusFilter = document.getElementById("filterLocationStatus");
-  const form = document.getElementById("locationForm");
-
-  function getRefs() {
-    return {
-      locations: window.Stockage.getAll("locations"),
-      clients: window.Stockage.getAll("clients"),
-      voitures: window.Stockage.getAll("voitures"),
-      chauffeurs: window.Stockage.getAll("chauffeurs")
-    };
-  }
-
-  function populateSelects(selectedClient, selectedVoiture, selectedChauffeur) {
-    const refs = getRefs();
-    document.getElementById("locClientId").innerHTML = refs.clients.map(function (c) {
-      return '<option value="' + c.id + '">' + window.Crud.escapeHtml(c.prenom + " " + c.nom + " (" + c.ville + ")") + "</option>";
-    }).join("");
-
-    document.getElementById("locVoitureId").innerHTML = refs.voitures.map(function (v) {
-      return '<option value="' + v.id + '">' + window.Crud.escapeHtml(v.marque + " " + v.modele + " — " + v.prixJour + " DH/j (" + v.statut + ")") + "</option>";
-    }).join("");
-
-    document.getElementById("locChauffeurId").innerHTML =
-      '<option value="">Sans chauffeur</option>' +
-      refs.chauffeurs.map(function (ch) {
-        return '<option value="' + ch.id + '">' + window.Crud.escapeHtml(ch.prenom + " " + ch.nom + " — +" + ch.tarifJour + " DH/j") + "</option>";
-      }).join("");
-
-    if (selectedClient) document.getElementById("locClientId").value = selectedClient;
-    if (selectedVoiture) document.getElementById("locVoitureId").value = selectedVoiture;
-    if (selectedChauffeur !== undefined) document.getElementById("locChauffeurId").value = selectedChauffeur;
-  }
-
-  function recalculateTotal() {
-    const refs = getRefs();
-    const voitureId = document.getElementById("locVoitureId").value;
-    const chauffeurId = document.getElementById("locChauffeurId").value;
-    const start = document.getElementById("locDateDebut").value;
-    const end = document.getElementById("locDateFin").value;
-
-    const days = start && end ? window.Crud.daysBetween(start, end) : 1;
-    const voiture = refs.voitures.find(function (v) { return v.id === voitureId; });
-    const chauffeur = refs.chauffeurs.find(function (ch) { return ch.id === chauffeurId; });
-    const dailyRate = (voiture ? Number(voiture.prixJour) : 0) + (chauffeur ? Number(chauffeur.tarifJour) : 0);
-    const total = days * dailyRate;
-
-    document.getElementById("locDaysCount").textContent = String(days);
-    document.getElementById("locTotalPreview").textContent = window.Crud.formatMoney(total);
-    document.getElementById("locMontantTotal").value = String(total);
-  }
-
-  ["locVoitureId", "locChauffeurId", "locDateDebut", "locDateFin"].forEach(function (id) {
-    document.getElementById(id).addEventListener("change", recalculateTotal);
-  });
-
-  function syncFleetAndDriverStatus(voitureId, chauffeurId, locationStatus) {
-    if (locationStatus === "En cours") {
-      window.Crud.updateRecord("voitures", voitureId, { statut: "Louée" });
-      if (chauffeurId) window.Crud.updateRecord("chauffeurs", chauffeurId, { statut: "En mission" });
-    } else if (locationStatus === "Terminée" || locationStatus === "Annulée") {
-      window.Crud.updateRecord("voitures", voitureId, { statut: "Disponible" });
-      if (chauffeurId) window.Crud.updateRecord("chauffeurs", chauffeurId, { statut: "Disponible" });
+  const seedLocations = [
+    {
+      id: 'LOC-2026-084',
+      client: 'Youssef El Mansouri',
+      vehicle: 'Dacia Bigster (2026)',
+      agency: 'Casablanca — Roudani',
+      startDate: '2026-12-11',
+      days: 4,
+      dailyRate: 1050,
+      status: 'En cours'
+    },
+    {
+      id: 'LOC-2026-083',
+      client: 'Salma Benjelloun',
+      vehicle: 'Renault Clio 5',
+      agency: 'Casablanca — Maarif',
+      startDate: '2026-12-10',
+      days: 3,
+      dailyRate: 620,
+      status: 'En cours'
+    },
+    {
+      id: 'LOC-2026-082',
+      client: 'Atlas Logistique',
+      vehicle: 'Hyundai Tucson',
+      agency: 'Rabat — Agdal',
+      startDate: '2026-12-08',
+      days: 7,
+      dailyRate: 1200,
+      status: 'Réservée'
+    },
+    {
+      id: 'LOC-2026-081',
+      client: 'Mehdi Tazi',
+      vehicle: 'Dacia Duster',
+      agency: 'Marrakech — Guéliz',
+      startDate: '2026-12-05',
+      days: 5,
+      dailyRate: 700,
+      status: 'Terminée'
+    },
+    {
+      id: 'LOC-2026-080',
+      client: 'Nadia Alaoui',
+      vehicle: 'Peugeot 208',
+      agency: 'Casablanca — Roudani',
+      startDate: '2026-12-04',
+      days: 2,
+      dailyRate: 580,
+      status: 'Terminée'
+    },
+    {
+      id: 'LOC-2026-079',
+      client: 'Karim Berrada',
+      vehicle: 'Volkswagen Touareg (LUX)',
+      agency: 'Casablanca — Maarif',
+      startDate: '2026-12-03',
+      days: 3,
+      dailyRate: 2400,
+      status: 'En cours'
     }
+  ];
+
+  const mostRentedCatalog = [
+    {
+      match: 'duster',
+      name: 'Dacia Duster',
+      baseCount: 38,
+      rate: 700,
+      img: 'https://www.greenncap.com/wp-content/uploads/dacia-duster-2024-0182.png'
+    },
+    {
+      match: '208',
+      name: 'Peugeot 208',
+      baseCount: 34,
+      rate: 580,
+      img: 'https://kifalstorage.s3.amazonaws.com/new/img/peugeot/208/principal.png'
+    },
+    {
+      match: 'clio',
+      name: 'Renault Clio 5',
+      baseCount: 29,
+      rate: 620,
+      img: 'https://www.marouanerentcar.com/wp-content/uploads/2025/04/renault_24cliohevtechnohb5rb_grisschiste.png'
+    },
+    {
+      match: 'tucson',
+      name: 'Hyundai Tucson',
+      baseCount: 24,
+      rate: 1200,
+      img: 'https://medias24.com/content/uploads/2022/04/26/7.-Hyundai-Tucson.png'
+    }
+  ];
+
+  const luxCatalog = [
+    {
+      match: 'touareg',
+      name: 'Volkswagen Touareg',
+      baseCount: 14,
+      rate: 2400,
+      img: 'https://www.robertsonvolkswagen.co.nz/wp-content/uploads/2025/05/Touareg.png'
+    },
+    {
+      match: 'range rover',
+      name: 'Range Rover Sport PHEV',
+      baseCount: 11,
+      rate: 3200,
+      img: 'https://img.sm360.ca/images/newcar/ca/2025/land-rover/range-rover-sport-phev/dynamic-se/suv/main/2025_Land-Rover_Ranger-Rover-Sport_Mphev_1-SE_EXT_001_main.png'
+    },
+    {
+      match: 'cayenne',
+      name: 'Porsche Cayenne',
+      baseCount: 9,
+      rate: 3600,
+      img: 'https://a.storyblok.com/f/329189/1000x392/8a9b5ece7e/westwoodnew-cayenne01.png'
+    }
+  ];
+
+  let items = [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      items = parsed;
+    }
+  } catch (_) {
+    items = [];
+  }
+
+  if (items.length === 0) {
+    items = [...seedLocations];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }
+
+  function clampDate(dateStr) {
+    if (!dateStr) return MAX_DATE_STR;
+    return dateStr > MAX_DATE_STR ? MAX_DATE_STR : dateStr;
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Session utilisateur
+  let sessionUser = { name: 'Wail Rayadi' };
+  if (window.AutoFleetAuth && typeof window.AutoFleetAuth.getSession === 'function') {
+    const s = window.AutoFleetAuth.getSession();
+    if (s && (s.name || s.username)) sessionUser = { ...sessionUser, ...s };
+  } else {
+    const raw =
+      localStorage.getItem('autofleet_session') ||
+      sessionStorage.getItem('autofleet_temp_session') ||
+      localStorage.getItem('currentUser');
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.name || parsed.username)) {
+          sessionUser = { ...sessionUser, ...parsed };
+        }
+      } catch (_) { }
+    }
+  }
+
+  const displayName = sessionUser.name || sessionUser.username || 'Wail Rayadi';
+  const nameEl = document.getElementById('locUserName');
+  const avatarEl = document.getElementById('locUserAvatar');
+  if (nameEl) nameEl.textContent = displayName;
+  if (avatarEl) {
+    avatarEl.textContent =
+      displayName
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((p) => p[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase() || 'WR';
+  }
+
+  const doLogout = (e) => {
+    if (e) e.preventDefault();
+    if (window.AutoFleetAuth && typeof window.AutoFleetAuth.logout === 'function') {
+      window.AutoFleetAuth.logout('../index.html');
+      return;
+    }
+    localStorage.removeItem('autofleet_session');
+    localStorage.removeItem('currentUser');
+    sessionStorage.removeItem('autofleet_temp_session');
+    window.location.href = '../index.html';
+  };
+  document.getElementById('locLogoutBtn')?.addEventListener('click', doLogout);
+  document.getElementById('locLogoutRailBtn')?.addEventListener('click', doLogout);
+
+  // Éléments DOM
+  const form = document.getElementById('locationForm');
+  const editIdInput = document.getElementById('locEditId');
+  const errorBanner = document.getElementById('locFormError');
+  const clientInput = document.getElementById('locClient');
+  const vehicleSelect = document.getElementById('locVehicle');
+  const agencySelect = document.getElementById('locAgency');
+  const startDateInput = document.getElementById('locStartDate');
+  const daysInput = document.getElementById('locDays');
+  const rateInput = document.getElementById('locDailyRate');
+  const statusSelect = document.getElementById('locStatus');
+  const formTitle = document.getElementById('locFormTitle');
+  const submitBtn = document.getElementById('locSubmitBtn');
+  const resetBtn = document.getElementById('locResetBtn');
+
+  const searchInput = document.getElementById('locSearchInput');
+  const statusFilter = document.getElementById('locStatusFilter');
+  const agencyFilter = document.getElementById('locAgencyFilter');
+  const topAgencyPill = document.getElementById('locTopAgencyPill');
+  const pageSizeSelect = document.getElementById('locPageSize');
+  const tbody = document.getElementById('locationsTableBody');
+
+  const paginationInfo = document.getElementById('locPaginationInfo');
+  const pageBadge = document.getElementById('locPageBadge');
+  const prevPageBtn = document.getElementById('locPrevPage');
+  const nextPageBtn = document.getElementById('locNextPage');
+
+  const detailsModal = document.getElementById('detailsModal');
+  const detailsModalTitle = document.getElementById('detailsModalTitle');
+  const detailsModalBody = document.getElementById('detailsModalBody');
+  const modalInvoiceLink = document.getElementById('modalInvoiceLink');
+
+  const deleteModal = document.getElementById('deleteModal');
+  const deleteModalText = document.getElementById('deleteModalText');
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+  let sortField = 'id';
+  let sortDir = 'desc';
+  let currentPage = 1;
+  let pendingDeleteId = null;
+
+  function showFormError(msg) {
+    if (!errorBanner) return;
+    errorBanner.textContent = msg;
+    errorBanner.hidden = false;
+  }
+
+  function clearFormError() {
+    if (!errorBanner) return;
+    errorBanner.textContent = '';
+    errorBanner.hidden = true;
+  }
+
+  function resetForm() {
+    editIdInput.value = '';
+    form.reset();
+    clearFormError();
+    startDateInput.value = MAX_DATE_STR;
+    daysInput.value = '4';
+    rateInput.value = '1050';
+    statusSelect.value = 'En cours';
+    formTitle.textContent = 'Nouvelle Location';
+    submitBtn.textContent = 'Enregistrer';
+  }
+
+  function getFilteredAndSorted() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    const st = statusFilter?.value || 'all';
+    const ag = agencyFilter?.value || 'all';
+
+    const filtered = items.filter((item) => {
+      const matchStatus = st === 'all' || item.status === st;
+      const matchAgency = ag === 'all' || item.agency === ag;
+      const matchQuery =
+        !q ||
+        item.id.toLowerCase().includes(q) ||
+        item.client.toLowerCase().includes(q) ||
+        item.vehicle.toLowerCase().includes(q) ||
+        item.agency.toLowerCase().includes(q) ||
+        item.status.toLowerCase().includes(q);
+      return matchStatus && matchAgency && matchQuery;
+    });
+
+    const factor = sortDir === 'asc' ? 1 : -1;
+    return [...filtered].sort((a, b) => {
+      const totalA = Number(a.days || 0) * Number(a.dailyRate || 0);
+      const totalB = Number(b.days || 0) * Number(b.dailyRate || 0);
+
+      let valA = a[sortField];
+      let valB = b[sortField];
+      if (sortField === 'total') {
+        valA = totalA;
+        valB = totalB;
+      }
+
+      if (typeof valA === 'number' || sortField === 'days') {
+        return (Number(valA || 0) - Number(valB || 0)) * factor;
+      }
+      return String(valA || '').localeCompare(String(valB || ''), 'fr') * factor;
+    });
+  }
+
+  function updateKpis(scopedItems) {
+    const list = Array.isArray(scopedItems) ? scopedItems : items;
+    const countEl = document.getElementById('kpiLocCount');
+    const activeEl = document.getElementById('kpiLocActive');
+    const daysEl = document.getElementById('kpiLocDays');
+    const totalEl = document.getElementById('kpiLocTotalDh');
+
+    const activeCount = list.filter((i) => i.status === 'En cours').length;
+    const totalDays = list.reduce((acc, i) => acc + Number(i.days || 0), 0);
+    const totalMad = list.reduce(
+      (acc, i) => acc + Number(i.days || 0) * Number(i.dailyRate || 0),
+      0
+    );
+
+    if (countEl) countEl.textContent = String(list.length);
+    if (activeEl) activeEl.textContent = String(activeCount);
+    if (daysEl) daysEl.textContent = `${totalDays} j`;
+    if (totalEl) totalEl.textContent = formatMAD(totalMad);
+  }
+
+  function statusBadgeClass(status) {
+    if (status === 'En cours') return 'status-active';
+    if (status === 'Terminée') return 'status-done';
+    return 'status-pending';
+  }
+
+  function renderShowcases() {
+    const mostGrid = document.getElementById('mostRentedGrid');
+    const luxGrid = document.getElementById('luxFleetGrid');
+
+    if (mostGrid) {
+      mostGrid.innerHTML = mostRentedCatalog
+        .map((car) => {
+          const liveMatches = items.filter((i) =>
+            (i.vehicle || '').toLowerCase().includes(car.match)
+          ).length;
+          const totalTrips = car.baseCount + liveMatches;
+          return `
+            <article class="fleet-model-card">
+              <div class="fleet-model-top">
+                <strong class="fleet-model-name">${escapeHtml(car.name)}</strong>
+                <span class="out-count-badge">${totalTrips} sorties</span>
+              </div>
+              <div class="fleet-model-img-wrap">
+                <img src="${car.img}" alt="${escapeHtml(car.name)}" class="fleet-model-img" loading="lazy">
+              </div>
+              <div class="fleet-model-footer">
+                <span>Tarif moyen</span>
+                <strong>${formatMAD(car.rate)} / j</strong>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    if (luxGrid) {
+      luxGrid.innerHTML = luxCatalog
+        .map((lux) => {
+          const liveMatches = items.filter((i) =>
+            (i.vehicle || '').toLowerCase().includes(lux.match)
+          ).length;
+          const totalTrips = lux.baseCount + liveMatches;
+          return `
+            <article class="fleet-model-card lux-model-card">
+              <div class="fleet-model-top">
+                <strong class="fleet-model-name">${escapeHtml(lux.name)}</strong>
+                <span class="out-count-badge">${totalTrips} sorties</span>
+              </div>
+              <div class="fleet-model-img-wrap">
+                <img src="${lux.img}" alt="${escapeHtml(lux.name)}" class="fleet-model-img" loading="lazy">
+              </div>
+              <div class="fleet-model-footer">
+                <span>LUX • À partir de</span>
+                <strong>${formatMAD(lux.rate)} / j</strong>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+  }
+
+  function updateSortIndicators() {
+    document.querySelectorAll('.sort-btn').forEach((btn) => {
+      const field = btn.dataset.sort;
+      const ind = btn.querySelector('.sort-ind');
+      if (field === sortField) {
+        btn.classList.add('sorted');
+        if (ind) ind.textContent = sortDir === 'asc' ? '▲' : '▼';
+      } else {
+        btn.classList.remove('sorted');
+        if (ind) ind.textContent = '';
+      }
+    });
+  }
+
+  function openDetailsModal(item) {
+    if (!detailsModal || !item) return;
+    const total = Number(item.days || 0) * Number(item.dailyRate || 0);
+    detailsModalTitle.textContent = `Contrat ${item.id}`;
+    detailsModalBody.innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-box"><small>Client</small><strong>${escapeHtml(item.client)}</strong></div>
+        <div class="detail-box"><small>Statut</small><strong>${escapeHtml(item.status)}</strong></div>
+        <div class="detail-box"><small>Véhicule</small><strong>${escapeHtml(item.vehicle)}</strong></div>
+        <div class="detail-box"><small>Agence</small><strong>${escapeHtml(item.agency)}</strong></div>
+        <div class="detail-box"><small>Date de début</small><strong>${escapeHtml(item.startDate)}</strong></div>
+        <div class="detail-box"><small>Durée</small><strong>${Number(item.days)} jours</strong></div>
+        <div class="detail-box"><small>Tarif journalier</small><strong>${formatMAD(item.dailyRate)}</strong></div>
+        <div class="detail-box"><small>Montant total</small><strong>${formatMAD(total)}</strong></div>
+      </div>
+    `;
+    if (modalInvoiceLink) {
+      modalInvoiceLink.href = `factures.html?ref=${encodeURIComponent(item.id)}&client=${encodeURIComponent(item.client)}&amount=${encodeURIComponent(total)}`;
+    }
+    detailsModal.hidden = false;
+  }
+
+  function closeDetailsModal() {
+    if (detailsModal) detailsModal.hidden = true;
+  }
+
+  function openDeleteModal(item) {
+    if (!deleteModal || !item) return;
+    pendingDeleteId = item.id;
+    deleteModalText.textContent = `Confirmer la suppression du contrat ${item.id} (${item.client} — ${item.vehicle}) ?`;
+    deleteModal.hidden = false;
+  }
+
+  function closeDeleteModal() {
+    pendingDeleteId = null;
+    if (deleteModal) deleteModal.hidden = true;
   }
 
   function renderTable() {
-    const refs = getRefs();
-    const q = searchInput.value.trim().toLowerCase();
-    const st = statusFilter.value;
+    if (!tbody) return;
+    const sorted = getFilteredAndSorted();
+    updateKpis(sorted);
+    renderShowcases();
+    updateSortIndicators();
 
-    const totalRevenue = refs.locations
-      .filter(function (l) { return l.statut !== "Annulée"; })
-      .reduce(function (s, l) { return s + Number(l.montantTotal || 0); }, 0);
-    const enCours = refs.locations.filter(function (l) { return l.statut === "En cours"; }).length;
-    const reservees = refs.locations.filter(function (l) { return l.statut === "Réservée"; }).length;
+    const pageSize = Math.max(1, Number(pageSizeSelect?.value || 10));
+    const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
 
-    document.getElementById("locationsKpis").innerHTML =
-      '<div class="kpi-card"><div><div class="kpi-label">Total locations</div><div class="kpi-value">' + refs.locations.length + '</div></div><div class="kpi-icon blue">🔑</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">En cours</div><div class="kpi-value">' + enCours + '</div></div><div class="kpi-icon cyan">🚘</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">Réservées</div><div class="kpi-value">' + reservees + '</div></div><div class="kpi-icon amber">📅</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">Volume contrats</div><div class="kpi-value">' + window.Crud.formatMoney(totalRevenue) + '</div></div><div class="kpi-icon green">💵</div></div>';
+    const startIdx = (currentPage - 1) * pageSize;
+    const endIdx = Math.min(sorted.length, startIdx + pageSize);
+    const pageRows = sorted.slice(startIdx, endIdx);
 
-    const filtered = refs.locations.filter(function (loc) {
-      if (st && loc.statut !== st) return false;
-      if (!q) return true;
-      const cli = refs.clients.find(function (c) { return c.id === loc.clientId; });
-      const voi = refs.voitures.find(function (v) { return v.id === loc.voitureId; });
-      const haystack = [
-        loc.id,
-        cli ? cli.prenom + " " + cli.nom : "",
-        voi ? voi.marque + " " + voi.modele + " " + voi.immatriculation : "",
-        loc.statut
-      ].join(" ").toLowerCase();
-      return haystack.indexOf(q) !== -1;
+    if (paginationInfo) {
+      if (sorted.length === 0) {
+        paginationInfo.textContent = 'Affichage 0–0 sur 0';
+      } else {
+        paginationInfo.textContent = `Affichage ${startIdx + 1}–${endIdx} sur ${sorted.length}`;
+      }
+    }
+    if (pageBadge) {
+      pageBadge.textContent = `${currentPage} / ${totalPages}`;
+    }
+    if (prevPageBtn) prevPageBtn.disabled = currentPage <= 1;
+    if (nextPageBtn) nextPageBtn.disabled = currentPage >= totalPages;
+
+    if (pageRows.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="9" style="text-align:center;color:#6c737b;padding:18px;">Aucune location trouvée.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = pageRows
+      .map((item) => {
+        const total = Number(item.days || 0) * Number(item.dailyRate || 0);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(item.id)}</strong></td>
+            <td>${escapeHtml(item.client)}</td>
+            <td>${escapeHtml(item.vehicle)}</td>
+            <td>${escapeHtml(item.agency)}</td>
+            <td>${escapeHtml(item.startDate)}</td>
+            <td>${Number(item.days)} j</td>
+            <td><strong>${formatMAD(total)}</strong></td>
+            <td><span class="status-badge ${statusBadgeClass(item.status)}">${escapeHtml(item.status)}</span></td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="act-btn" data-detail="${escapeHtml(item.id)}">Détails</button>
+                <button type="button" class="act-btn" data-edit="${escapeHtml(item.id)}">Modifier</button>
+                <button type="button" class="act-btn act-btn-del" data-del="${escapeHtml(item.id)}">Suppr.</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.querySelectorAll('[data-detail]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = items.find((i) => i.id === btn.dataset.detail);
+        openDetailsModal(target);
+      });
     });
 
-    const tbody = document.getElementById("locationsTableBody");
-    if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucune location trouvée.</td></tr>';
-      return;
-    }
+    tbody.querySelectorAll('[data-edit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = items.find((i) => i.id === btn.dataset.edit);
+        if (!target) return;
+        clearFormError();
+        editIdInput.value = target.id;
+        clientInput.value = target.client;
+        vehicleSelect.value = target.vehicle;
+        agencySelect.value = target.agency;
+        startDateInput.value = clampDate(target.startDate);
+        daysInput.value = target.days;
+        rateInput.value = target.dailyRate;
+        statusSelect.value = target.status;
+        formTitle.textContent = `Modifier ${target.id}`;
+        submitBtn.textContent = 'Mettre à jour';
+      });
+    });
 
-    tbody.innerHTML = filtered.map(function (loc) {
-      const cli = refs.clients.find(function (c) { return c.id === loc.clientId; });
-      const voi = refs.voitures.find(function (v) { return v.id === loc.voitureId; });
-      const chf = refs.chauffeurs.find(function (ch) { return ch.id === loc.chauffeurId; });
-      return (
-        "<tr>" +
-        "<td><strong>" + window.Crud.escapeHtml(loc.id) + "</strong></td>" +
-        "<td>" + window.Crud.escapeHtml(cli ? cli.prenom + " " + cli.nom : loc.clientId) + "</td>" +
-        "<td>" + window.Crud.escapeHtml(voi ? voi.marque + " " + voi.modele : loc.voitureId) + "</td>" +
-        "<td>" + window.Crud.escapeHtml(chf ? chf.prenom + " " + chf.nom : "—") + "</td>" +
-        "<td>" + window.Crud.formatDate(loc.dateDebut) + " → " + window.Crud.formatDate(loc.dateFin) + "</td>" +
-        "<td><strong>" + window.Crud.formatMoney(loc.montantTotal) + "</strong></td>" +
-        "<td>" + window.Crud.getStatusBadge(loc.statut) + "</td>" +
-        '<td class="table-actions">' +
-        '  <button type="button" class="btn btn-secondary btn-sm" data-edit="' + loc.id + '">Modifier</button>' +
-        '  <button type="button" class="btn btn-danger btn-sm" data-delete="' + loc.id + '">Suppr.</button>' +
-        "</td>" +
-        "</tr>"
-      );
-    }).join("");
+    tbody.querySelectorAll('[data-del]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = items.find((i) => i.id === btn.dataset.del);
+        openDeleteModal(target);
+      });
+    });
   }
 
-  document.getElementById("addLocationBtn").addEventListener("click", function () {
-    form.reset();
-    document.getElementById("locationId").value = "";
-    document.getElementById("locationModalTitle").textContent = "Nouvelle location";
-    document.getElementById("autoInvoiceWrap").style.display = "block";
-    populateSelects();
-    const today = new Date().toISOString().slice(0, 10);
-    const tomorrow = new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10);
-    document.getElementById("locDateDebut").value = today;
-    document.getElementById("locDateFin").value = tomorrow;
-    recalculateTotal();
-    window.Crud.openModal("locationModal");
-  });
+  function exportCsv() {
+    const rows = getFilteredAndSorted();
+    const headers = [
+      'Reference',
+      'Client',
+      'Vehicule',
+      'Agence',
+      'Date_Debut',
+      'Duree_Jours',
+      'Tarif_Journalier_DH',
+      'Total_DH',
+      'Statut'
+    ];
+    const csvLines = [
+      headers.join(';'),
+      ...rows.map((r) => {
+        const total = Number(r.days || 0) * Number(r.dailyRate || 0);
+        const cols = [
+          r.id,
+          r.client,
+          r.vehicle,
+          r.agency,
+          r.startDate,
+          r.days,
+          r.dailyRate,
+          total,
+          r.status
+        ];
+        return cols.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';');
+      })
+    ];
+    const blob = new Blob(['\uFEFF' + csvLines.join('\n')], {
+      type: 'text/csv;charset=utf-8;'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ares_locations_2026-12-11.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
 
-  document.getElementById("locationsTableBody").addEventListener("click", function (e) {
-    const editId = e.target.getAttribute("data-edit");
-    const delId = e.target.getAttribute("data-delete");
-    if (editId) {
-      const loc = window.Stockage.getAll("locations").find(function (l) { return l.id === editId; });
-      if (!loc) return;
-      document.getElementById("locationId").value = loc.id;
-      document.getElementById("locationModalTitle").textContent = "Modifier la location " + loc.id;
-      document.getElementById("autoInvoiceWrap").style.display = "none";
-      populateSelects(loc.clientId, loc.voitureId, loc.chauffeurId || "");
-      document.getElementById("locStatut").value = loc.statut;
-      document.getElementById("locDateDebut").value = loc.dateDebut;
-      document.getElementById("locDateFin").value = loc.dateFin;
-      document.getElementById("locNotes").value = loc.notes || "";
-      recalculateTotal();
-      window.Crud.openModal("locationModal");
-    } else if (delId) {
-      if (confirm("Supprimer la location " + delId + " ?")) {
-        window.Crud.deleteRecord("locations", delId);
-        renderTable();
-        window.Layout.showToast("Location supprimée.", "warning");
-      }
-    }
-  });
-
-  form.addEventListener("submit", function (e) {
+  form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const id = document.getElementById("locationId").value;
-    const payload = {
-      clientId: document.getElementById("locClientId").value,
-      voitureId: document.getElementById("locVoitureId").value,
-      chauffeurId: document.getElementById("locChauffeurId").value,
-      statut: document.getElementById("locStatut").value,
-      dateDebut: document.getElementById("locDateDebut").value,
-      dateFin: document.getElementById("locDateFin").value,
-      montantTotal: Number(document.getElementById("locMontantTotal").value) || 0,
-      notes: document.getElementById("locNotes").value.trim()
-    };
+    clearFormError();
 
-    if (payload.dateFin < payload.dateDebut) {
-      window.Layout.showToast("La date de fin doit être postérieure à la date de début.", "error");
+    const client = clientInput.value.trim();
+    const days = Number(daysInput.value);
+    const dailyRate = Number(rateInput.value);
+    const rawDate = startDateInput.value;
+
+    if (client.length < 2) {
+      showFormError('Veuillez saisir un nom de client valide (au moins 2 caractères).');
+      clientInput.focus();
+      return;
+    }
+    if (!rawDate) {
+      showFormError('Veuillez sélectionner une date de début.');
+      startDateInput.focus();
+      return;
+    }
+    if (!Number.isFinite(days) || days < 1 || days > 365) {
+      showFormError('La durée doit être comprise entre 1 et 365 jours.');
+      daysInput.focus();
+      return;
+    }
+    if (!Number.isFinite(dailyRate) || dailyRate < 50) {
+      showFormError('Le tarif journalier doit être d’au moins 50 DH.');
+      rateInput.focus();
       return;
     }
 
-    if (id) {
-      window.Crud.updateRecord("locations", id, payload);
-      syncFleetAndDriverStatus(payload.voitureId, payload.chauffeurId, payload.statut);
-      window.Layout.showToast("Location mise à jour.", "success");
+    const startDate = clampDate(rawDate);
+    const existingId = editIdInput.value;
+
+    if (existingId) {
+      items = items.map((i) =>
+        i.id === existingId
+          ? {
+            ...i,
+            client,
+            vehicle: vehicleSelect.value,
+            agency: agencySelect.value,
+            startDate,
+            days: Math.round(days),
+            dailyRate: Math.round(dailyRate),
+            status: statusSelect.value
+          }
+          : i
+      );
     } else {
-      const created = window.Crud.createRecord("locations", "LOC", payload);
-      syncFleetAndDriverStatus(payload.voitureId, payload.chauffeurId, payload.statut);
-      if (document.getElementById("locAutoInvoice").checked && payload.statut !== "Annulée") {
-        const ht = payload.montantTotal;
-        const tva = Math.round(ht * 0.2 * 100) / 100;
-        const facList = window.Stockage.getAll("factures");
-        const num = "FAC-2026-" + String(facList.length + 1).padStart(3, "0");
-        window.Crud.createRecord("factures", "FAC", {
-          numero: num,
-          locationId: created.id,
-          clientId: payload.clientId,
-          dateEmission: new Date().toISOString().slice(0, 10),
-          montantHT: ht,
-          tva: tva,
-          montantTTC: ht + tva,
-          statut: "En attente"
-        });
-      }
-      window.Layout.showToast("Location créée avec succès.", "success");
+      const nextNum = 85 + items.length;
+      items.unshift({
+        id: `LOC-2026-0${nextNum}`,
+        client,
+        vehicle: vehicleSelect.value,
+        agency: agencySelect.value,
+        startDate,
+        days: Math.round(days),
+        dailyRate: Math.round(dailyRate),
+        status: statusSelect.value
+      });
     }
 
-    window.Crud.closeModal("locationModal");
+    save();
+    resetForm();
+    currentPage = 1;
     renderTable();
   });
 
-  document.getElementById("exportLocationsBtn").addEventListener("click", function () {
-    const refs = getRefs();
-    const rows = refs.locations.map(function (l) {
-      const cli = refs.clients.find(function (c) { return c.id === l.clientId; });
-      const voi = refs.voitures.find(function (v) { return v.id === l.voitureId; });
-      return [
-        l.id,
-        cli ? cli.prenom + " " + cli.nom : l.clientId,
-        voi ? voi.marque + " " + voi.modele : l.voitureId,
-        l.dateDebut,
-        l.dateFin,
-        l.montantTotal,
-        l.statut
-      ];
+  document.querySelectorAll('.sort-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const field = btn.dataset.sort;
+      if (!field) return;
+      if (sortField === field) {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortField = field;
+        sortDir = 'asc';
+      }
+      renderTable();
     });
-    window.Crud.exportCsv("locations.csv", ["Ref", "Client", "Vehicule", "Debut", "Fin", "Montant_DH", "Statut"], rows);
   });
 
-  searchInput.addEventListener("input", renderTable);
-  statusFilter.addEventListener("change", renderTable);
+  resetBtn?.addEventListener('click', resetForm);
+  searchInput?.addEventListener('input', () => {
+    currentPage = 1;
+    renderTable();
+  });
+  statusFilter?.addEventListener('change', () => {
+    currentPage = 1;
+    renderTable();
+  });
+  agencyFilter?.addEventListener('change', () => {
+    if (topAgencyPill) topAgencyPill.value = agencyFilter.value;
+    currentPage = 1;
+    renderTable();
+  });
+  topAgencyPill?.addEventListener('change', () => {
+    if (agencyFilter) agencyFilter.value = topAgencyPill.value;
+    currentPage = 1;
+    renderTable();
+  });
+  pageSizeSelect?.addEventListener('change', () => {
+    currentPage = 1;
+    renderTable();
+  });
+  prevPageBtn?.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      renderTable();
+    }
+  });
+  nextPageBtn?.addEventListener('click', () => {
+    currentPage += 1;
+    renderTable();
+  });
+
+  document.getElementById('exportCsvBtn')?.addEventListener('click', exportCsv);
+  document.getElementById('locResetDateBtn')?.addEventListener('click', () => {
+    startDateInput.value = MAX_DATE_STR;
+  });
+
+  document.getElementById('closeDetailsModal')?.addEventListener('click', closeDetailsModal);
+  document.getElementById('dismissDetailsBtn')?.addEventListener('click', closeDetailsModal);
+  detailsModal?.addEventListener('click', (e) => {
+    if (e.target === detailsModal) closeDetailsModal();
+  });
+
+  document.getElementById('closeDeleteModal')?.addEventListener('click', closeDeleteModal);
+  document.getElementById('cancelDeleteBtn')?.addEventListener('click', closeDeleteModal);
+  deleteModal?.addEventListener('click', (e) => {
+    if (e.target === deleteModal) closeDeleteModal();
+  });
+
+  confirmDeleteBtn?.addEventListener('click', () => {
+    if (!pendingDeleteId) return;
+    items = items.filter((i) => i.id !== pendingDeleteId);
+    save();
+    closeDeleteModal();
+    renderTable();
+  });
+
+  // Animation directionnelle de navigation
+  const NAV_DIR_KEY = 'autofleet_nav_dir';
+  const mainEl = document.querySelector('.module-main');
+  const navLinks = Array.from(
+    document.querySelectorAll('.center-seg-nav .seg-link, .side-rail a.rail-btn')
+  );
+
+  const savedDir = sessionStorage.getItem(NAV_DIR_KEY);
+  if (savedDir && mainEl) {
+    sessionStorage.removeItem(NAV_DIR_KEY);
+    const enterClass = savedDir === 'up' ? 'nav-enter-from-up' : 'nav-enter-from-down';
+    mainEl.classList.add(enterClass);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        mainEl.classList.remove(enterClass);
+      });
+    });
+  }
+
+  const activeIndex = navLinks.findIndex((el) => el.classList.contains('active'));
+
+  navLinks.forEach((link, idx) => {
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#')) return;
+
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === '_blank') {
+        return;
+      }
+      const currentFile = window.location.pathname.split('/').pop() || 'locations.html';
+      const targetFile = href.split('/').pop().split('?')[0];
+      if (targetFile === currentFile) return;
+
+      const dir = activeIndex !== -1 && idx > activeIndex ? 'up' : 'down';
+      sessionStorage.setItem(NAV_DIR_KEY, dir);
+
+      if (!mainEl) return;
+      e.preventDefault();
+
+      mainEl.classList.add(dir === 'up' ? 'nav-leave-up' : 'nav-leave-down');
+      let navigated = false;
+      const go = () => {
+        if (navigated) return;
+        navigated = true;
+        window.location.href = href;
+      };
+
+      mainEl.addEventListener('transitionend', go, { once: true });
+      setTimeout(go, 280);
+    });
+  });
+
+  resetForm();
   renderTable();
-});
+})();

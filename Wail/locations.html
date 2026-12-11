@@ -1,126 +1,337 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Locations — AutoFleet Manager</title>
-  <link rel="stylesheet" href="theme.css">
+  <title>ARES — Locations AutoFleet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="locations.css">
 </head>
-<body>
-  <div id="appShell">
-    <section class="kpi-grid" id="locationsKpis"></section>
 
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Contrats de location</h2>
-        <div class="toolbar-filters">
-          <input type="search" id="searchLocationInput" class="input search-input" placeholder="Rechercher client, voiture, réf...">
-          <select id="filterLocationStatus" class="select">
-            <option value="">Tous les statuts</option>
-            <option value="En cours">En cours</option>
-            <option value="Réservée">Réservée</option>
-            <option value="Terminée">Terminée</option>
-            <option value="Annulée">Annulée</option>
+<body class="fleet-ui-body">
+  <div class="fleet-app-frame">
+    <!-- TOP HEADER LIQUID GLASS -->
+    <header class="top-bar liquid-glass-bar">
+      <div class="top-brand">
+        <a href="dashboard.html" class="brand-link" aria-label="ARES">
+          <span class="brand-hex">A</span>
+          <img src="../assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1)_2.jpeg" alt="ARES"
+            class="dash-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+          <span class="dash-logo-text">ARES</span>
+        </a>
+      </div>
+
+      <nav class="center-seg-nav liquid-glass-seg" aria-label="Navigation principale">
+        <a href="dashboard.html" class="seg-link">Dashboard</a>
+        <a href="locations.html" class="seg-link active">Locations</a>
+        <a href="factures.html" class="seg-link">Factures</a>
+        <a href="../Marwan/voitures.html" class="seg-link">Voitures</a>
+        <a href="../Marwan/maintenances.html" class="seg-link">Maintenances</a>
+        <a href="../Saad/clients.html" class="seg-link">Clients</a>
+        <a href="../Saad/chauffeurs.html" class="seg-link">Chauffeurs</a>
+      </nav>
+
+      <div class="top-right-tools">
+        <div class="loc-pill liquid-glass-pill">
+          <img src="https://static.thenounproject.com/png/1629327-200.png" alt="Localisation" class="pin-icon-img">
+          <select id="locTopAgencyPill" class="loc-select-clean" aria-label="Agence rapide">
+            <option value="all">Casablanca, MA</option>
+            <option value="Casablanca — Roudani">Casablanca — Roudani</option>
+            <option value="Casablanca — Maarif">Casablanca — Maarif</option>
+            <option value="Rabat — Agdal">Rabat — Agdal</option>
+            <option value="Marrakech — Guéliz">Marrakech — Guéliz</option>
           </select>
-          <button type="button" id="exportLocationsBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
-          <button type="button" id="addLocationBtn" class="btn btn-primary btn-sm">+ Nouvelle location</button>
+        </div>
+
+        <div class="user-pill liquid-glass-pill">
+          <div class="avatar-circle" id="locUserAvatar">WR</div>
+          <div class="user-info">
+            <strong id="locUserName">Wail Rayadi</strong>
+            <span>Administrateur</span>
+          </div>
+          <button type="button" class="exit-btn" id="locLogoutBtn">Quitter</button>
         </div>
       </div>
+    </header>
 
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Réf.</th>
-              <th>Client</th>
-              <th>Véhicule</th>
-              <th>Chauffeur</th>
-              <th>Dates</th>
-              <th>Montant</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="locationsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    <div class="workspace-body">
+      <!-- SIDEBAR ICONES GAUCHE LIQUID GLASS -->
+      <aside class="side-rail liquid-glass-rail" aria-label="Raccourcis">
+        <div class="rail-group liquid-pill-group">
+          <a href="dashboard.html" class="rail-btn" title="Accueil / Dashboard">
+            <span class="mono-icon">&#x2302;&#xFE0E;</span>
+          </a>
+          <a href="locations.html" class="rail-btn active" title="Locations">
+            <span class="mono-icon mono-light">&#x26A1;&#xFE0E;</span>
+          </a>
+          <a href="factures.html" class="rail-btn" title="Factures & Documents">
+            <span class="mono-icon">&#x1F4C4;&#xFE0E;</span>
+          </a>
+          <a href="../Marwan/voitures.html" class="rail-btn" title="Parc & Réseau">
+            <span class="mono-icon">&#x25CE;</span>
+          </a>
+          <a href="../Saad/clients.html" class="rail-btn" title="Clients & Messages">
+            <span class="mono-icon">&#x1F4AC;&#xFE0E;</span>
+          </a>
+          <a href="factures.html" class="rail-btn" title="Tarifs & DH">
+            <span class="mono-icon">$</span>
+          </a>
+          <button type="button" class="rail-btn" id="locResetDateBtn" title="Réinitialiser au 11 déc. 2026">
+            <span class="mono-icon">&#x2699;&#xFE0E;</span>
+          </button>
+        </div>
 
-  <!-- Modal Location -->
-  <div class="modal-backdrop" id="locationModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title" id="locationModalTitle">Nouvelle location</h3>
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
-      </div>
-      <form id="locationForm">
-        <div class="modal-body">
-          <input type="hidden" id="locationId">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label" for="locClientId">Client *</label>
-              <select id="locClientId" class="select" required></select>
+        <div class="rail-group liquid-pill-group bottom">
+          <a href="dashboard.html" class="rail-btn" title="Retour Dashboard">
+            <span class="mono-icon">?</span>
+          </a>
+          <button type="button" class="rail-btn" id="locLogoutRailBtn" title="Déconnexion">
+            <span class="mono-icon">&#x21A9;&#xFE0E;</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="module-main">
+        <section class="module-header-card">
+          <div>
+            <h1>Gestion des Locations</h1>
+            <p>Contrats de location en Dirhams (DH) • Date de référence plafonnée au 11 déc. 2026</p>
+          </div>
+          <div class="header-badges">
+            <button type="button" class="btn-export-csv" id="exportCsvBtn">Exporter CSV</button>
+            <span class="lime-badge-sm">MAD • 2026</span>
+          </div>
+        </section>
+
+        <section class="kpi-strip">
+          <div class="kpi-mini-card">
+            <small>Total Contrats</small>
+            <strong id="kpiLocCount">0</strong>
+          </div>
+          <div class="kpi-mini-card">
+            <small>Locations en cours</small>
+            <strong id="kpiLocActive">0</strong>
+          </div>
+          <div class="kpi-mini-card">
+            <small>Jours cumulés</small>
+            <strong id="kpiLocDays">0 j</strong>
+          </div>
+          <div class="kpi-mini-card kpi-mini-dark">
+            <small>Volume Locations (DH)</small>
+            <strong id="kpiLocTotalDh">0 DH</strong>
+          </div>
+        </section>
+
+        <!-- VITRINE 1 : VOITURES LES PLUS SORTIES -->
+        <section class="top-fleet-showcase">
+          <div class="showcase-head">
+            <div>
+              <h2>Voitures les plus sorties</h2>
+              <p>Classement des modèles les plus loués avec compteur de sorties</p>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="locVoitureId">Véhicule *</label>
-              <select id="locVoitureId" class="select" required></select>
+            <span class="lime-badge-sm">Top Flotte • DH</span>
+          </div>
+          <div class="car-cards-grid" id="mostRentedGrid"></div>
+        </section>
+
+        <!-- SÉPARATEUR DYNAMIQUE LUX -->
+        <div class="lux-dynamic-divider" aria-label="Séparateur LUX">
+          <span class="lux-divider-line"></span>
+          <div class="lux-badge-pill">
+            <span class="lux-pulse-dot"></span>
+            <span class="lux-badge-label">LUX</span>
+            <span class="lux-badge-sub">Collection Prestige</span>
+          </div>
+          <span class="lux-divider-line"></span>
+        </div>
+
+        <!-- VITRINE 2 : PARTIE LUX -->
+        <section class="lux-fleet-showcase">
+          <div class="showcase-head">
+            <div>
+              <h2>Flotte LUX</h2>
+              <p>Modèles premium disponibles sur demande en Dirhams (DH)</p>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="locChauffeurId">Chauffeur (optionnel)</label>
-              <select id="locChauffeurId" class="select"></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="locStatut">Statut</label>
-              <select id="locStatut" class="select">
-                <option value="En cours">En cours</option>
-                <option value="Réservée">Réservée</option>
-                <option value="Terminée">Terminée</option>
-                <option value="Annulée">Annulée</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="locDateDebut">Date de début *</label>
-              <input type="date" id="locDateDebut" class="input" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="locDateFin">Date de fin *</label>
-              <input type="date" id="locDateFin" class="input" required>
-            </div>
-            <div class="form-group full">
-              <div class="price-preview-box">
-                <span>Estimation automatique (<strong id="locDaysCount">1</strong> jour(s)) :</span>
-                <strong id="locTotalPreview">0 DH</strong>
+            <span class="lux-dark-pill">Édition LUX</span>
+          </div>
+          <div class="car-cards-grid lux-cards-grid" id="luxFleetGrid"></div>
+        </section>
+
+        <!-- FORMULAIRE + TABLEAU CRUD CONFORME CAHIER DES CHARGES -->
+        <section class="crud-layout-grid">
+          <div class="crud-form-card">
+            <h2 id="locFormTitle">Nouvelle Location</h2>
+            <form id="locationForm" class="crud-form" novalidate>
+              <input type="hidden" id="locEditId">
+
+              <div class="form-error-banner" id="locFormError" role="alert" hidden></div>
+
+              <div class="field-row">
+                <label for="locClient">Client *</label>
+                <input id="locClient" class="field-input" type="text" placeholder="Ex : Youssef El Mansouri" required>
               </div>
-              <input type="hidden" id="locMontantTotal" value="0">
+
+              <div class="field-row">
+                <label for="locVehicle">Véhicule *</label>
+                <select id="locVehicle" class="field-select">
+                  <option value="Dacia Bigster (2026)">Dacia Bigster (2026)</option>
+                  <option value="Dacia Duster">Dacia Duster</option>
+                  <option value="Peugeot 208">Peugeot 208</option>
+                  <option value="Renault Clio 5">Renault Clio 5</option>
+                  <option value="Hyundai Tucson">Hyundai Tucson</option>
+                  <option value="Volkswagen Touareg (LUX)">Volkswagen Touareg (LUX)</option>
+                  <option value="Range Rover Sport PHEV (LUX)">Range Rover Sport PHEV (LUX)</option>
+                  <option value="Porsche Cayenne (LUX)">Porsche Cayenne (LUX)</option>
+                </select>
+              </div>
+
+              <div class="field-row">
+                <label for="locAgency">Agence *</label>
+                <select id="locAgency" class="field-select">
+                  <option value="Casablanca — Roudani">Casablanca — Roudani</option>
+                  <option value="Casablanca — Maarif">Casablanca — Maarif</option>
+                  <option value="Rabat — Agdal">Rabat — Agdal</option>
+                  <option value="Marrakech — Guéliz">Marrakech — Guéliz</option>
+                </select>
+              </div>
+
+              <div class="field-row">
+                <label for="locStartDate">Date de début (max 2026-12-11) *</label>
+                <input id="locStartDate" class="field-input" type="date" max="2026-12-11" value="2026-12-11" required>
+              </div>
+
+              <div class="field-row">
+                <label for="locDays">Durée (jours) *</label>
+                <input id="locDays" class="field-input" type="number" min="1" max="365" value="4" required>
+              </div>
+
+              <div class="field-row">
+                <label for="locDailyRate">Tarif journalier (DH / jour) *</label>
+                <input id="locDailyRate" class="field-input" type="number" min="50" step="10" value="1050" required>
+              </div>
+
+              <div class="field-row">
+                <label for="locStatus">Statut *</label>
+                <select id="locStatus" class="field-select">
+                  <option value="En cours">En cours</option>
+                  <option value="Réservée">Réservée</option>
+                  <option value="Terminée">Terminée</option>
+                </select>
+              </div>
+
+              <div class="form-actions-row">
+                <button type="submit" class="btn-lime-submit" id="locSubmitBtn">Enregistrer</button>
+                <button type="button" class="btn-ghost-reset" id="locResetBtn">Annuler</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="crud-table-card">
+            <div class="table-toolbar">
+              <h2>Contrats de Location</h2>
+              <div class="toolbar-filters">
+                <input id="locSearchInput" class="field-input" type="search" placeholder="Recherche instantanée...">
+                <select id="locStatusFilter" class="field-select" aria-label="Filtre statut">
+                  <option value="all">Tous statuts</option>
+                  <option value="En cours">En cours</option>
+                  <option value="Réservée">Réservée</option>
+                  <option value="Terminée">Terminée</option>
+                </select>
+                <select id="locAgencyFilter" class="field-select" aria-label="Filtre agence">
+                  <option value="all">Toutes agences</option>
+                  <option value="Casablanca — Roudani">Casablanca — Roudani</option>
+                  <option value="Casablanca — Maarif">Casablanca — Maarif</option>
+                  <option value="Rabat — Agdal">Rabat — Agdal</option>
+                  <option value="Marrakech — Guéliz">Marrakech — Guéliz</option>
+                </select>
+                <select id="locPageSize" class="field-select" aria-label="Lignes par page">
+                  <option value="10" selected>10 lignes</option>
+                  <option value="25">25 lignes</option>
+                  <option value="50">50 lignes</option>
+                </select>
+              </div>
             </div>
-            <div class="form-group full">
-              <label class="form-label" for="locNotes">Notes</label>
-              <textarea id="locNotes" class="textarea" rows="2" placeholder="Observations, lieu de livraison..."></textarea>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th><button type="button" class="sort-btn" data-sort="id">Réf. <span class="sort-ind"
+                          data-ind="id"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="client">Client <span class="sort-ind"
+                          data-ind="client"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="vehicle">Véhicule <span class="sort-ind"
+                          data-ind="vehicle"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="agency">Agence <span class="sort-ind"
+                          data-ind="agency"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="startDate">Début <span class="sort-ind"
+                          data-ind="startDate"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="days">Durée <span class="sort-ind"
+                          data-ind="days"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="total">Total (DH) <span class="sort-ind"
+                          data-ind="total"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="status">Statut <span class="sort-ind"
+                          data-ind="status"></span></button></th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="locationsTableBody"></tbody>
+              </table>
             </div>
-            <div class="form-group full" id="autoInvoiceWrap">
-              <label class="checkbox-inline">
-                <input type="checkbox" id="locAutoInvoice" checked>
-                <span>Générer automatiquement la facture correspondante</span>
-              </label>
+
+            <div class="pagination-bar">
+              <span class="pagination-info" id="locPaginationInfo">Affichage 0–0 sur 0</span>
+              <div class="pagination-controls">
+                <button type="button" class="page-btn" id="locPrevPage">Précédent</button>
+                <span class="page-current" id="locPageBadge">1 / 1</span>
+                <button type="button" class="page-btn" id="locNextPage">Suivant</button>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
-          <button type="submit" class="btn btn-primary">Enregistrer</button>
-        </div>
-      </form>
+        </section>
+      </main>
     </div>
   </div>
 
-  <script src="stockage.js"></script>
-  <script src="donnees.js"></script>
+  <!-- MODALE VOIR DÉTAILS -->
+  <div class="modal-backdrop" id="detailsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
+      <div class="modal-head">
+        <h3 id="detailsModalTitle">Détails du contrat</h3>
+        <button type="button" class="modal-close" id="closeDetailsModal" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body" id="detailsModalBody"></div>
+      <div class="modal-foot">
+        <a href="factures.html" class="btn-lime-link" id="modalInvoiceLink">Ouvrir Facture</a>
+        <button type="button" class="btn-ghost-reset" id="dismissDetailsBtn">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CONFIRMATION SUPPRESSION -->
+  <div class="modal-backdrop" id="deleteModal" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-head">
+        <h3 id="deleteModalTitle">Confirmer la suppression</h3>
+        <button type="button" class="modal-close" id="closeDeleteModal" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalText">Voulez-vous vraiment supprimer cette location ? Cette action est irréversible.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-danger-confirm" id="confirmDeleteBtn">Supprimer</button>
+        <button type="button" class="btn-ghost-reset" id="cancelDeleteBtn">Annuler</button>
+      </div>
+    </div>
+  </div>
+
   <script src="auth.js"></script>
-  <script src="theme.js"></script>
-  <script src="crud.js"></script>
-  <script src="layout.js"></script>
   <script src="locations.js"></script>
 </body>
+
 </html>
