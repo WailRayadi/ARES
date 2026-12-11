@@ -1,7 +1,5 @@
-/* ==========================================================================
-   clients.js — Gestion CRUD des clients (Saad — Design ARES)
-   ========================================================================== */
-document.addEventListener("DOMContentLoaded", function () {
+// Gestion des clients
+document.addEventListener("DOMContentLoaded", () => {
   const session = window.AutoFleetAuth ? window.AutoFleetAuth.getSession() : null;
   if (!session) {
     window.location.replace("../index.html");
@@ -14,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map(function (p) { return p[0].toUpperCase(); })
+    .map((part) => part[0].toUpperCase())
     .join("") || "U";
 
   const nameEl = document.getElementById("currentUserName");
@@ -26,10 +24,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const logoutRailBtn = document.getElementById("logoutRailBtn");
   if (logoutRailBtn) {
-    logoutRailBtn.addEventListener("click", function () {
+    logoutRailBtn.addEventListener("click", () => {
       if (window.AutoFleetAuth) window.AutoFleetAuth.logout("../index.html");
     });
   }
+
+  const KPI_ICONS = {
+    users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+    revenue: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>'
+  };
 
   function showToast(message, type) {
     let container = document.getElementById("toastContainer");
@@ -43,9 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
     toast.className = "toast " + (type || "success");
     toast.textContent = message;
     container.appendChild(toast);
-    setTimeout(function () {
-      toast.remove();
-    }, 3400);
+    setTimeout(() => toast.remove(), 3400);
   }
 
   window.Crud.bindModalClose("clientModal");
@@ -62,23 +65,22 @@ document.addEventListener("DOMContentLoaded", function () {
   function populateCityFilter(clients) {
     const previous = cityFilter.value;
     const cities = [];
-    clients.forEach(function (c) {
+    clients.forEach((c) => {
       const ville = String(c.ville || "").trim();
-      if (ville && cities.indexOf(ville) === -1) cities.push(ville);
+      if (ville && !cities.includes(ville)) cities.push(ville);
     });
-    cities.sort(function (a, b) { return a.localeCompare(b, "fr"); });
+    cities.sort((a, b) => a.localeCompare(b, "fr"));
+
     cityFilter.innerHTML =
       '<option value="">Toutes les villes</option>' +
-      cities.map(function (v) {
-        return '<option value="' + window.Crud.escapeHtml(v) + '">' + window.Crud.escapeHtml(v) + "</option>";
-      }).join("");
-    cityFilter.value = cities.indexOf(previous) !== -1 ? previous : "";
+      cities.map((v) => '<option value="' + window.Crud.escapeHtml(v) + '">' + window.Crud.escapeHtml(v) + "</option>").join("");
+    cityFilter.value = cities.includes(previous) ? previous : "";
   }
 
   function getClientCa(locations, clientId) {
     return locations
-      .filter(function (l) { return l.clientId === clientId && l.statut !== "Annulée"; })
-      .reduce(function (sum, l) { return sum + Number(l.montantTotal || 0); }, 0);
+      .filter((l) => l.clientId === clientId && l.statut !== "Annulée")
+      .reduce((sum, l) => sum + Number(l.montantTotal || 0), 0);
   }
 
   function render() {
@@ -90,27 +92,27 @@ document.addEventListener("DOMContentLoaded", function () {
     const st = statusFilter.value;
     const city = cityFilter.value;
 
-    const vipCount = clients.filter(function (c) { return c.statut === "VIP" || c.statut === "Fidèle"; }).length;
-    const citiesCount = new Set(clients.map(function (c) { return c.ville; })).size;
+    const vipCount = clients.filter((c) => c.statut === "VIP" || c.statut === "Fidèle").length;
+    const citiesCount = new Set(clients.map((c) => c.ville)).size;
     const totalCA = locations
-      .filter(function (l) { return l.statut !== "Annulée"; })
-      .reduce(function (sum, l) { return sum + Number(l.montantTotal || 0); }, 0);
+      .filter((l) => l.statut !== "Annulée")
+      .reduce((sum, l) => sum + Number(l.montantTotal || 0), 0);
 
     document.getElementById("clientsKpis").innerHTML =
-      '<div class="kpi-card"><div><div class="kpi-label">Total clients</div><div class="kpi-value">' + clients.length + '</div></div><div class="kpi-icon blue">👥</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">Clients VIP / Fidèles</div><div class="kpi-value">' + vipCount + '</div></div><div class="kpi-icon green">⭐</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">Villes couvertes</div><div class="kpi-value">' + citiesCount + '</div></div><div class="kpi-icon cyan">📍</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">Chiffre d\'affaires</div><div class="kpi-value">' + window.Crud.formatMoney(totalCA) + '</div></div><div class="kpi-icon amber">💵</div></div>';
+      '<div class="kpi-card"><div><div class="kpi-label">Total clients</div><div class="kpi-value">' + clients.length + '</div></div><div class="kpi-icon blue">' + KPI_ICONS.users + "</div></div>" +
+      '<div class="kpi-card"><div><div class="kpi-label">Clients VIP / Fidèles</div><div class="kpi-value">' + vipCount + '</div></div><div class="kpi-icon green">' + KPI_ICONS.star + "</div></div>" +
+      '<div class="kpi-card"><div><div class="kpi-label">Villes couvertes</div><div class="kpi-value">' + citiesCount + '</div></div><div class="kpi-icon cyan">' + KPI_ICONS.pin + "</div></div>" +
+      '<div class="kpi-card"><div><div class="kpi-label">Chiffre d\'affaires</div><div class="kpi-value">' + window.Crud.formatMoney(totalCA) + '</div></div><div class="kpi-icon amber">' + KPI_ICONS.revenue + "</div></div>";
 
-    const filtered = clients.filter(function (c) {
+    const filtered = clients.filter((c) => {
       if (st && c.statut !== st) return false;
       if (city && String(c.ville || "").trim() !== city) return false;
       if (!q) return true;
-      return [c.nom, c.prenom, c.cin, c.ville, c.email, c.telephone].join(" ").toLowerCase().indexOf(q) !== -1;
+      return [c.nom, c.prenom, c.cin, c.ville, c.email, c.telephone].join(" ").toLowerCase().includes(q);
     });
 
     if (sortCaDir) {
-      filtered.sort(function (a, b) {
+      filtered.sort((a, b) => {
         const caA = getClientCa(locations, a.id);
         const caB = getClientCa(locations, b.id);
         return sortCaDir === "desc" ? caB - caA : caA - caB;
@@ -121,11 +123,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!filtered.length) {
       tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucun client trouvé.</td></tr>';
     } else {
-      tbody.innerHTML = filtered.map(function (c) {
-        const clientLocs = locations.filter(function (l) { return l.clientId === c.id; });
-        const clientCa = clientLocs
-          .filter(function (l) { return l.statut !== "Annulée"; })
-          .reduce(function (sum, l) { return sum + Number(l.montantTotal || 0); }, 0);
+      tbody.innerHTML = filtered.map((c) => {
+        const clientLocs = locations.filter((l) => l.clientId === c.id);
+        const clientCa = getClientCa(locations, c.id);
         const initials = ((c.prenom || "")[0] || "") + ((c.nom || "")[0] || "");
         return (
           "<tr>" +
@@ -152,21 +152,19 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function openClientDetails(clientId) {
-    const c = window.Stockage.getAll("clients").find(function (x) { return x.id === clientId; });
+    const c = window.Stockage.getAll("clients").find((x) => x.id === clientId);
     if (!c) return;
 
-    const locations = window.Stockage.getAll("locations").filter(function (l) { return l.clientId === c.id; });
+    const locations = window.Stockage.getAll("locations").filter((l) => l.clientId === c.id);
     const voitures = window.Stockage.getAll("voitures");
-    const totalCa = locations
-      .filter(function (l) { return l.statut !== "Annulée"; })
-      .reduce(function (sum, l) { return sum + Number(l.montantTotal || 0); }, 0);
+    const totalCa = getClientCa(locations, c.id);
 
     document.getElementById("clientDetailsTitle").textContent = "Détails — " + c.prenom + " " + c.nom;
 
     let historyHtml = '<p class="empty-state">Aucune location enregistrée pour ce client.</p>';
     if (locations.length) {
-      const rowsHtml = locations.map(function (l) {
-        const v = voitures.find(function (x) { return x.id === l.voitureId; });
+      const rowsHtml = locations.map((l) => {
+        const v = voitures.find((x) => x.id === l.voitureId);
         const carName = v ? v.marque + " " + v.modele : l.voitureId;
         return (
           "<tr>" +
@@ -205,25 +203,21 @@ document.addEventListener("DOMContentLoaded", function () {
     window.Crud.openModal("clientDetailsModal");
   }
 
-  document.getElementById("addClientBtn").addEventListener("click", function () {
+  document.getElementById("addClientBtn").addEventListener("click", () => {
     form.reset();
     document.getElementById("clientId").value = "";
     document.getElementById("clientModalTitle").textContent = "Nouveau client";
     window.Crud.openModal("clientModal");
   });
 
-  document.getElementById("recalcLoyaltyBtn").addEventListener("click", function () {
+  document.getElementById("recalcLoyaltyBtn").addEventListener("click", () => {
     const clients = window.Stockage.getAll("clients");
     const locations = window.Stockage.getAll("locations");
     let updatedCount = 0;
 
-    clients.forEach(function (c) {
-      const validLocs = locations.filter(function (l) {
-        return l.clientId === c.id && l.statut !== "Annulée";
-      });
-      const ca = validLocs.reduce(function (sum, l) {
-        return sum + Number(l.montantTotal || 0);
-      }, 0);
+    clients.forEach((c) => {
+      const validLocs = locations.filter((l) => l.clientId === c.id && l.statut !== "Annulée");
+      const ca = validLocs.reduce((sum, l) => sum + Number(l.montantTotal || 0), 0);
 
       let nextStatus = "Actif";
       if (ca >= 6000 || validLocs.length >= 3) {
@@ -243,14 +237,15 @@ document.addEventListener("DOMContentLoaded", function () {
     showToast(updatedCount + " statut(s) client mis à jour.", "success");
   });
 
-  document.getElementById("clientsTableBody").addEventListener("click", function (e) {
+  document.getElementById("clientsTableBody").addEventListener("click", (e) => {
     const detailsId = e.target.getAttribute("data-details");
     const editId = e.target.getAttribute("data-edit");
     const delId = e.target.getAttribute("data-delete");
+
     if (detailsId) {
       openClientDetails(detailsId);
     } else if (editId) {
-      const c = window.Stockage.getAll("clients").find(function (x) { return x.id === editId; });
+      const c = window.Stockage.getAll("clients").find((x) => x.id === editId);
       if (!c) return;
       document.getElementById("clientId").value = c.id;
       document.getElementById("clientModalTitle").textContent = "Modifier " + c.prenom + " " + c.nom;
@@ -263,9 +258,9 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("cliStatut").value = c.statut;
       window.Crud.openModal("clientModal");
     } else if (delId) {
-      const hasActiveLocation = window.Stockage.getAll("locations").some(function (l) {
-        return l.clientId === delId && (l.statut === "En cours" || l.statut === "Réservée");
-      });
+      const hasActiveLocation = window.Stockage.getAll("locations").some(
+        (l) => l.clientId === delId && (l.statut === "En cours" || l.statut === "Réservée")
+      );
       if (hasActiveLocation) {
         showToast("Impossible de supprimer un client ayant une location en cours ou réservée.", "error");
         return;
@@ -278,7 +273,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  form.addEventListener("submit", function (e) {
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
     const id = document.getElementById("clientId").value;
     const payload = {
@@ -304,9 +299,9 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
-    const duplicateCin = window.Stockage.getAll("clients").some(function (c) {
-      return c.id !== id && String(c.cin || "").trim().toLowerCase() === payload.cin.toLowerCase();
-    });
+    const duplicateCin = window.Stockage.getAll("clients").some(
+      (c) => c.id !== id && String(c.cin || "").trim().toLowerCase() === payload.cin.toLowerCase()
+    );
     if (duplicateCin) {
       showToast("Un client avec ce CIN existe déjà.", "error");
       return;
@@ -323,19 +318,18 @@ document.addEventListener("DOMContentLoaded", function () {
     render();
   });
 
-  document.getElementById("exportClientsBtn").addEventListener("click", function () {
+  document.getElementById("exportClientsBtn").addEventListener("click", () => {
     const clients = window.Stockage.getAll("clients");
-    const rows = clients.map(function (c) {
-      return [c.id, c.prenom, c.nom, c.cin, c.telephone, c.email, c.ville, c.statut];
-    });
+    const rows = clients.map((c) => [c.id, c.prenom, c.nom, c.cin, c.telephone, c.email, c.ville, c.statut]);
     window.Crud.exportCsv("clients.csv", ["ID", "Prenom", "Nom", "CIN", "Telephone", "Email", "Ville", "Statut"], rows);
   });
 
   searchInput.addEventListener("input", render);
   statusFilter.addEventListener("change", render);
   cityFilter.addEventListener("change", render);
+
   if (sortCaHeader) {
-    sortCaHeader.addEventListener("click", function () {
+    sortCaHeader.addEventListener("click", () => {
       if (sortCaDir === "") {
         sortCaDir = "desc";
       } else if (sortCaDir === "desc") {
@@ -351,7 +345,8 @@ document.addEventListener("DOMContentLoaded", function () {
       render();
     });
   }
-  window.addEventListener("resize", function () {
+
+  window.addEventListener("resize", () => {
     if (window.GraphiquesSaad) {
       window.GraphiquesSaad.renderClientsCharts(window.Stockage.getAll("clients"), window.Stockage.getAll("locations"));
     }

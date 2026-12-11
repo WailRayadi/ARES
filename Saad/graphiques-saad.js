@@ -1,6 +1,4 @@
-/* ==========================================================================
-   graphiques-saad.js — Graphiques analytiques ARES (Lime & Noir) (Saad)
-   ========================================================================== */
+// Graphiques analytiques Clients & Chauffeurs
 (function (global) {
   let cityBars = [];
 
