@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard — AutoFleet Manager</title>
+  <title>ARES — Dashboard AutoFleet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
@@ -15,10 +15,15 @@
 
 <body class="dash-body">
   <div class="dash-shell">
-    <!-- TOP NAVBAR -->
+    <!-- TOP NAVBAR ARES -->
     <header class="dash-topbar">
       <div class="brand-box">
-        <a href="dashboard.html" class="brand-logo">autofleet</a>
+        <a href="dashboard.html" class="brand-logo-wrap" aria-label="ARES Dashboard">
+          <img src="../assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1)_2.jpeg" alt="ARES"
+            class="dash-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+          <span class="dash-logo-text">ARES</span>
+        </a>
         <span class="brand-tag">MAD</span>
       </div>
 
@@ -53,9 +58,8 @@
       </div>
     </header>
 
-    <!-- GRILLE PRINCIPALE DU DASHBOARD -->
+    <!-- GRILLE PRINCIPALE -->
     <main class="dash-main">
-      <!-- LIGNE 1 : REVENUS + CALENDRIER & CAISSE + ROTATION FLOTTE -->
       <section class="row-top">
         <!-- CARTE 1 : REVENUS EN DH -->
         <article class="dash-card card-revenue">
@@ -103,7 +107,7 @@
               <option value="10">Novembre 2026</option>
               <option value="9">Octobre 2026</option>
             </select>
-            <button type="button" class="arrow-circle" id="resetDateBtn" title="Aujourd'hui">↗</button>
+            <button type="button" class="arrow-circle" id="resetDateBtn" title="Réinitialiser au 11">↗</button>
           </div>
 
           <div class="cal-weekdays">
@@ -167,9 +171,8 @@
         </article>
       </section>
 
-      <!-- LIGNE 2 : TOP VÉHICULES + PROFIL CLIENTS + VILLES & FACTURES -->
       <section class="row-bottom">
-        <!-- CARTE 4 : VÉHICULES LES PLUS LOUÉS -->
+        <!-- CARTE 4 : TOP VÉHICULES -->
         <article class="dash-card card-top-cars">
           <div class="card-top">
             <h2 class="card-title">Top véhicules</h2>
@@ -184,7 +187,7 @@
           <ul class="top-cars-list" id="topCarsList"></ul>
         </article>
 
-        <!-- CARTE 5 : RÉPARTITION CLIENTS & CHAUFFEURS -->
+        <!-- CARTE 5 : PROFIL CLIENTS -->
         <article class="dash-card card-clients-mix">
           <div class="card-top">
             <h2 class="card-title">Profil clients</h2>
@@ -240,8 +243,6 @@
     </main>
   </div>
 
-  <script src="stockage.js"></script>
-  <script src="donnees.js"></script>
   <script src="auth.js"></script>
   <script src="dashboard.js"></script>
 </body>

@@ -34,29 +34,27 @@
     sessionStorage.setItem('autofleet_logged_out', '1');
   }
 
-  function logout(redirectUrl = '../index.html') {
+  function logout(redirectUrl) {
+    const isSubfolder =
+      window.location.pathname.includes('/Wail/') ||
+      window.location.pathname.includes('/Marwan/') ||
+      window.location.pathname.includes('/Saad/');
+    const target = redirectUrl || (isSubfolder ? '../index.html' : 'index.html');
     clearSession();
-    window.location.replace(redirectUrl);
+    window.location.replace(target);
   }
 
-  // Expose des helpers globaux utiles pour les autres pages (locations, factures, etc.)
   window.AutoFleetAuth = {
     getSession,
     clearSession,
     logout
   };
 
-  // Attache automatiquement tout bouton ayant [data-logout] ou #logoutBtn
   document.addEventListener('DOMContentLoaded', () => {
-    const isInSubfolder = window.location.pathname.includes('/Wail/') ||
-      window.location.pathname.includes('/Marwan/') ||
-      window.location.pathname.includes('/Saad/');
-    const homePath = isInSubfolder ? '../index.html' : 'index.html';
-
     document.querySelectorAll('#logoutBtn, [data-logout]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        logout(homePath);
+        logout();
       });
     });
   });

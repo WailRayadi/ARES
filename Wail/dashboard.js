@@ -1,7 +1,6 @@
 (() => {
   const formatMAD = (val) => `${Number(val || 0).toLocaleString('fr-FR')} DH`;
 
-  // --- 1. THÈME (SOMBRE PAR DÉFAUT / CLAIR) ---
   const themeBtn = document.getElementById('themeToggleBtn');
   const savedTheme = localStorage.getItem('autofleet_theme') || 'dark';
   document.documentElement.setAttribute('data-theme', savedTheme);
@@ -9,7 +8,6 @@
     themeBtn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
   }
 
-  // --- 2. INFOS UTILISATEUR CONNECTÉ ---
   const sessionUser =
     (window.AutoFleetAuth && window.AutoFleetAuth.getSession()) || {
       name: 'Wail Rayadi',
@@ -33,7 +31,6 @@
     avatarEl.textContent = initials || 'WR';
   }
 
-  // --- 3. JEUX DE DONNÉES (DH / MAD) ---
   const revenueDatasets = {
     today: {
       label: "Aujourd'hui (en DH)",
@@ -106,7 +103,6 @@
     marrakech: 0.22
   };
 
-  // --- 4. GRAPHIQUES CHART.JS ---
   const revCanvas = document.getElementById('chartRevenueLine');
   const fleetCanvas = document.getElementById('chartFleetBar');
   const clientCanvas = document.getElementById('chartClientsDoughnut');
@@ -285,7 +281,6 @@
     });
   }
 
-  // --- 5. LISTES & CALENDRIER ---
   function renderTopCars(cat = 'all') {
     const list = document.getElementById('topCarsList');
     if (!list) return;
@@ -333,6 +328,15 @@
   const monthSelect = document.getElementById('monthSelect');
   let selectedDay = 11;
 
+  function updateDayKpi(day) {
+    const dailyMad = 9500 + ((day * 730) % 11500);
+    const monthText = monthSelect ? monthSelect.options[monthSelect.selectedIndex].text.split(' ')[0].slice(0, 4) : 'déc.';
+    const lbl = document.getElementById('selectedDayLabel');
+    const amt = document.getElementById('selectedDayAmount');
+    if (lbl) lbl.textContent = `Recette du ${day} ${monthText}.`;
+    if (amt) amt.textContent = formatMAD(dailyMad);
+  }
+
   function renderCalendar() {
     if (!calendarGrid) return;
     const daysInMonth = 31;
@@ -347,12 +351,7 @@
       btn.addEventListener('click', () => {
         selectedDay = d;
         renderCalendar();
-        const dailyMad = 9500 + ((d * 730) % 11500);
-        const monthText = monthSelect ? monthSelect.options[monthSelect.selectedIndex].text.split(' ')[0].slice(0, 4) : 'déc.';
-        const lbl = document.getElementById('selectedDayLabel');
-        const amt = document.getElementById('selectedDayAmount');
-        if (lbl) lbl.textContent = `Recette du ${d} ${monthText}.`;
-        if (amt) amt.textContent = formatMAD(dailyMad);
+        updateDayKpi(d);
       });
       calendarGrid.appendChild(btn);
     }
@@ -398,13 +397,18 @@
     renderCityRanking(factor);
   }
 
-  // --- 6. ÉVÉNEMENTS ---
   themeBtn?.addEventListener('click', () => {
     const current = document.documentElement.getAttribute('data-theme');
     const next = current === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('autofleet_theme', next);
     themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+
+  document.getElementById('resetDateBtn')?.addEventListener('click', () => {
+    selectedDay = 11;
+    renderCalendar();
+    updateDayKpi(selectedDay);
   });
 
   document.querySelectorAll('#revenueRangePills .seg-btn').forEach((btn) => {
@@ -427,7 +431,10 @@
 
   document.getElementById('agencyFilter')?.addEventListener('change', refreshDashboard);
   document.getElementById('carCategoryFilter')?.addEventListener('change', (e) => renderTopCars(e.target.value));
-  monthSelect?.addEventListener('change', renderCalendar);
+  monthSelect?.addEventListener('change', () => {
+    renderCalendar();
+    updateDayKpi(selectedDay);
+  });
 
   document.getElementById('switchSubChartBtn')?.addEventListener('click', () => {
     if (!chartSaad) return;
@@ -440,19 +447,6 @@
     chartSaad.update();
   });
 
-  document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (window.AutoFleetAuth) {
-      window.AutoFleetAuth.logout('../index.html');
-    } else {
-      localStorage.removeItem('autofleet_session');
-      localStorage.removeItem('currentUser');
-      sessionStorage.setItem('autofleet_logged_out', '1');
-      window.location.replace('../index.html');
-    }
-  });
-
-  // Initialisation
   renderCalendar();
   renderTopCars('all');
   refreshDashboard();

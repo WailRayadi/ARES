@@ -4,79 +4,109 @@ document.addEventListener('DOMContentLoaded', () => {
   const passwordInput = document.getElementById('passwordInput');
   const errorBox = document.getElementById('loginError');
   const rememberMe = document.getElementById('rememberMe');
+  const themeBtn = document.getElementById('themeToggleBtn');
+  const togglePassBtn = document.getElementById('togglePassBtn');
+  const aboutDialog = document.getElementById('aboutDialog');
 
-  // Si l'utilisateur vient de se déconnecter, on ne redirige jamais automatiquement
+  // Synchronisation du thème sur la page de login
+  const savedTheme = localStorage.getItem('autofleet_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  if (themeBtn) {
+    themeBtn.textContent = savedTheme === 'dark' ? '☀️ Clair' : '🌙 Sombre';
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('autofleet_theme', next);
+      themeBtn.textContent = next === 'dark' ? '☀️ Clair' : '🌙 Sombre';
+    });
+  }
+
+  // Affichage / masquage mot de passe
+  if (togglePassBtn && passwordInput) {
+    togglePassBtn.addEventListener('click', () => {
+      const isPass = passwordInput.type === 'password';
+      passwordInput.type = isPass ? 'text' : 'password';
+      togglePassBtn.textContent = isPass ? '🙈' : '👁️';
+    });
+  }
+
+  // Modale À propos
+  document.getElementById('aboutModalBtn')?.addEventListener('click', () => aboutDialog?.showModal());
+  document.getElementById('closeAboutBtn')?.addEventListener('click', () => aboutDialog?.close());
+  aboutDialog?.addEventListener('click', (e) => {
+    if (e.target === aboutDialog) aboutDialog.close();
+  });
+
+  document.getElementById('forgotPassLink')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    showError('Astuce démo : le mot de passe pour wail, marwan et saad est 123.');
+  });
+
+  // Consomme le marqueur de déconnexion sans jamais rediriger automatiquement
   if (sessionStorage.getItem('autofleet_logged_out') === '1') {
     sessionStorage.removeItem('autofleet_logged_out');
   }
 
-  // Comptes autorisés (identifiant ou email + mot de passe "123")
   const accounts = {
     wail: {
       id: 'u-wail',
       username: 'wail',
-      email: 'wail@autofleet.ma',
+      email: 'wail@ares-fleet.ma',
       name: 'Wail Rayadi',
       role: 'Administrateur'
     },
     marwan: {
       id: 'u-marwan',
       username: 'marwan',
-      email: 'marwan@autofleet.ma',
+      email: 'marwan@ares-fleet.ma',
       name: 'Marwan',
       role: 'Gestionnaire Flotte'
     },
     saad: {
       id: 'u-saad',
       username: 'saad',
-      email: 'saad@autofleet.ma',
+      email: 'saad@ares-fleet.ma',
       name: 'Saad',
       role: 'Gestionnaire Clients'
     }
   };
 
   function showError(message) {
-    if (!errorBox) {
-      alert(message);
-      return;
-    }
+    if (!errorBox) return;
     errorBox.textContent = message;
     errorBox.hidden = false;
   }
 
   function hideError() {
-    if (errorBox) {
-      errorBox.textContent = '';
-      errorBox.hidden = true;
-    }
+    if (!errorBox) return;
+    errorBox.textContent = '';
+    errorBox.hidden = true;
   }
 
-  // Remplissage rapide des comptes démo / équipe (sans soumettre ni rediriger seul)
+  // Boutons rapides équipe / démo : remplissent les champs uniquement
   document.querySelectorAll('.demo-fill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const u = (btn.dataset.user || '').trim();
-      const p = (btn.dataset.pass || '123').trim();
-      if (usernameInput) usernameInput.value = u;
-      if (passwordInput) passwordInput.value = p;
+      if (usernameInput) usernameInput.value = (btn.dataset.user || '').trim();
+      if (passwordInput) passwordInput.value = (btn.dataset.pass || '123').trim();
       hideError();
     });
   });
 
-  // Soumission du formulaire de connexion
+  // Soumission du formulaire uniquement
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     hideError();
 
-    const rawInput = (usernameInput?.value || '').trim().toLowerCase();
+    const rawUser = (usernameInput?.value || '').trim().toLowerCase();
     const passVal = (passwordInput?.value || '').trim();
 
-    if (!rawInput || !passVal) {
+    if (!rawUser || !passVal) {
       showError('Veuillez saisir votre identifiant et votre mot de passe.');
       return;
     }
 
-    // Permet de saisir "wail" ou "wail@autofleet.ma"
-    const key = rawInput.includes('@') ? rawInput.split('@')[0] : rawInput;
+    const key = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
     const matchedUser = accounts[key];
 
     if (!matchedUser || passVal !== '123') {
@@ -84,16 +114,17 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const sessionPayload = {
+    const payload = {
       ...matchedUser,
+      brand: 'ARES',
       loginAt: new Date().toISOString()
     };
 
-    localStorage.setItem('autofleet_session', JSON.stringify(sessionPayload));
-    localStorage.setItem('currentUser', JSON.stringify(sessionPayload));
+    localStorage.setItem('autofleet_session', JSON.stringify(payload));
+    localStorage.setItem('currentUser', JSON.stringify(payload));
 
     if (rememberMe && !rememberMe.checked) {
-      sessionStorage.setItem('autofleet_temp_session', JSON.stringify(sessionPayload));
+      sessionStorage.setItem('autofleet_temp_session', JSON.stringify(payload));
     }
 
     window.location.href = 'Wail/dashboard.html';

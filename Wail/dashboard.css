@@ -1,4 +1,3 @@
-/* PALETTE SOMBRE (inspirée de ta capture : noir profond, émeraude, teal, bleu, ambre — sans rose) */
 :root,
 [data-theme="dark"] {
   --bg-outer: #080909;
@@ -14,12 +13,12 @@
   --accent-teal: #14b8a6;
   --accent-blue: #2563eb;
   --accent-amber: #eab308;
+  --logo-filter: invert(1) brightness(1.05);
   --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.45);
   --radius-card: 20px;
   --radius-pill: 999px;
 }
 
-/* PALETTE CLAIRE (lorsqu'on clique sur le bouton de thème) */
 [data-theme="light"] {
   --bg-outer: #f1f5f3;
   --bg-card: #ffffff;
@@ -34,6 +33,7 @@
   --accent-teal: #0d9488;
   --accent-blue: #2563eb;
   --accent-amber: #d97706;
+  --logo-filter: none;
   --shadow-card: 0 8px 24px rgba(15, 23, 20, 0.06);
 }
 
@@ -60,7 +60,6 @@ body.dash-body {
   gap: 14px;
 }
 
-/* TOP NAVBAR */
 .dash-topbar {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -80,12 +79,27 @@ body.dash-body {
   gap: 10px;
 }
 
-.brand-logo {
-  font-size: 1.32rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
+.brand-logo-wrap {
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
+}
+
+.dash-logo-img {
+  height: 24px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  filter: var(--logo-filter);
+  transition: filter 0.25s ease;
+}
+
+.dash-logo-text {
+  display: none;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
 }
 
 .brand-tag {
@@ -227,7 +241,6 @@ body.dash-body {
   background: rgba(234, 179, 8, 0.24);
 }
 
-/* GRILLES */
 .dash-main {
   display: flex;
   flex-direction: column;
@@ -256,6 +269,11 @@ body.dash-body {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  transition: transform 0.18s ease, border-color 0.2s ease;
+}
+
+.dash-card:hover {
+  border-color: rgba(16, 185, 129, 0.25);
 }
 
 .card-top {
@@ -276,7 +294,6 @@ body.dash-body {
   margin-top: 2px;
 }
 
-/* SEGMENTED PILLS */
 .seg-pills {
   display: flex;
   background: var(--bg-card-2);
@@ -303,7 +320,6 @@ body.dash-body {
   font-weight: 700;
 }
 
-/* KPIs */
 .kpi-row {
   display: flex;
   align-items: center;
@@ -390,7 +406,6 @@ body.dash-body {
   background: var(--accent-amber);
 }
 
-/* CHART CONTAINERS */
 .chart-wrap-line,
 .chart-wrap-bar,
 .chart-wrap-doughnut {
@@ -421,7 +436,6 @@ body.dash-body {
   color: var(--text-secondary);
 }
 
-/* CALENDRIER */
 .cal-header {
   display: flex;
   justify-content: space-between;
@@ -540,7 +554,6 @@ body.dash-body {
   height: 11px;
 }
 
-/* TOP CARS LIST */
 .top-cars-list {
   list-style: none;
   display: flex;
@@ -597,7 +610,6 @@ body.dash-body {
   white-space: nowrap;
 }
 
-/* LEGEND & AGENCIES */
 .pill-badge {
   background: var(--bg-pill);
   border: 1px solid var(--border-subtle);
@@ -702,7 +714,6 @@ body.dash-body {
   color: var(--accent-emerald);
 }
 
-/* RESPONSIVE */
 @media (max-width: 1150px) {
 
   .row-top,

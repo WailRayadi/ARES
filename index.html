@@ -1,42 +1,42 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Connexion — AutoFleet Manager</title>
+  <title>ARES — Connexion AutoFleet Manager</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="Wail/theme.css">
   <link rel="stylesheet" href="login.css">
 </head>
 
 <body class="login-page">
-  <!-- Arrière-plan studio automobile haute définition -->
   <div class="studio-bg" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
 
-  <!-- Barre supérieure minimaliste (comme ARES / À propos) -->
+  <!-- Topbar ARES -->
   <header class="top-nav">
-    <div class="login-logo">
-      <img src="assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1).jpeg" alt="AutoGest" class="login-logo-img"
-        onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
-      <span class="login-logo-texte">AutoGest</span>
-    </div>
+    <a href="index.html" class="login-logo" aria-label="ARES">
+      <img src="assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1)_2.jpeg" alt="ARES" class="login-logo-img"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+      <span class="login-logo-texte">ARES</span>
+    </a>
 
     <div class="top-actions">
       <button type="button" class="pill-btn" id="aboutModalBtn">À propos</button>
-      <button type="button" class="pill-btn" id="themeToggleBtn" title="Changer le thème">🌙 Mode sombre</button>
+      <button type="button" class="pill-btn" id="themeToggleBtn" title="Changer le thème">☀️ Clair</button>
     </div>
   </header>
 
-  <!-- Carte centrale en verre dépoli (Glassmorphism) -->
+  <!-- Carte centrale Glassmorphism ARES -->
   <main class="login-stage">
     <div class="glass-card">
+      <div class="card-badge">ARES FLEET OS • MAD</div>
       <div class="card-header">
         <h1>Bienvenue !</h1>
-        <p>Connectez-vous à votre espace AutoFleet Manager.</p>
+        <p>Connectez-vous à votre espace de gestion AutoFleet.</p>
       </div>
 
       <form id="loginForm" class="login-form" novalidate>
@@ -67,7 +67,6 @@
 
         <div id="loginError" class="login-error" role="alert" hidden></div>
 
-        <!-- Double bouton côte à côte comme sur la maquette -->
         <div class="action-buttons">
           <button type="submit" class="btn-solid-dark">Connexion</button>
           <button type="button" class="btn-solid-light demo-fill-btn" data-user="wail" data-pass="123">
@@ -76,28 +75,25 @@
         </div>
       </form>
 
-      <!-- Séparateur "ou accès rapide équipe" -->
       <div class="divider">
         <span>ou accès rapide équipe</span>
       </div>
 
-      <!-- Boutons équipe stylisés comme les boutons SSO de la maquette -->
       <div class="team-buttons">
         <button type="button" class="team-btn demo-fill-btn" data-user="wail" data-pass="123"
-          title="Locations & Facturation">
-          <span class="dot dot-blue"></span> Wail
+          title="Locations & Factures">
+          <span class="dot dot-emerald"></span> Wail
         </button>
         <button type="button" class="team-btn demo-fill-btn" data-user="marwan" data-pass="123"
-          title="Parc & Maintenance">
-          <span class="dot dot-green"></span> Marwan
+          title="Voitures & Maintenances">
+          <span class="dot dot-teal"></span> Marwan
         </button>
         <button type="button" class="team-btn demo-fill-btn" data-user="saad" data-pass="123"
           title="Clients & Chauffeurs">
-          <span class="dot dot-amber"></span> Saad
+          <span class="dot dot-blue"></span> Saad
         </button>
       </div>
 
-      <!-- Mention discrète en bas de carte -->
       <p class="test-hint">
         Test : <code>wail</code> / <code>123</code> — <code>marwan</code> / <code>123</code> — <code>saad</code> /
         <code>123</code>
@@ -105,55 +101,27 @@
     </div>
   </main>
 
-  <!-- Modale "À propos" pour conserver les infos de ton projet -->
+  <!-- Modale À propos -->
   <dialog id="aboutDialog" class="about-dialog">
     <div class="dialog-content">
       <div class="dialog-header">
-        <h3>AutoFleet Manager</h3>
-        <button type="button" class="close-dialog" id="closeAboutBtn">✕</button>
+        <h3>ARES — AutoFleet Manager</h3>
+        <button type="button" class="close-dialog" id="closeAboutBtn" aria-label="Fermer">✕</button>
       </div>
       <p>
-        Plateforme collaborative modulaire de location automobile avec persistance locale instantanée via
+        Plateforme modulaire de location automobile en Dirhams (DH) avec persistance locale instantanée via
         <code>localStorage</code>.
       </p>
       <ul class="modules-list">
-        <li><strong>Wail :</strong> Tableau de bord, Locations &amp; Facturation</li>
-        <li><strong>Marwan :</strong> Parc Automobile, Maintenances &amp; Graphiques</li>
-        <li><strong>Saad :</strong> Clients, Chauffeurs &amp; Statistiques</li>
+        <li><strong>Wail :</strong> Dashboard, Locations, Factures &amp; base commune</li>
+        <li><strong>Marwan :</strong> Voitures, Maintenances &amp; graphiques flotte</li>
+        <li><strong>Saad :</strong> Clients, Chauffeurs &amp; graphiques clients</li>
       </ul>
     </div>
   </dialog>
 
-  <script src="Wail/stockage.js"></script>
-  <script src="Wail/donnees.js"></script>
   <script src="Wail/auth.js"></script>
-  <script src="Wail/theme.js"></script>
   <script src="login.js"></script>
-
-  <!-- Micro-script UI (affichage mot de passe & modale À propos) -->
-  <script>
-    const togglePassBtn = document.getElementById('togglePassBtn');
-    const passwordInput = document.getElementById('passwordInput');
-    if (togglePassBtn && passwordInput) {
-      togglePassBtn.addEventListener('click', () => {
-        const isPass = passwordInput.type === 'password';
-        passwordInput.type = isPass ? 'text' : 'password';
-        togglePassBtn.textContent = isPass ? '🙈' : '👁️';
-      });
-    }
-
-    const aboutDialog = document.getElementById('aboutDialog');
-    document.getElementById('aboutModalBtn')?.addEventListener('click', () => aboutDialog?.showModal());
-    document.getElementById('closeAboutBtn')?.addEventListener('click', () => aboutDialog?.close());
-    aboutDialog?.addEventListener('click', (e) => {
-      if (e.target === aboutDialog) aboutDialog.close();
-    });
-
-    document.getElementById('forgotPassLink')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      alert('Astuce démo : le mot de passe pour wail, marwan et saad est 123.');
-    });
-  </script>
 </body>
 
 </html>
