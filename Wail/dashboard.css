@@ -5,8 +5,9 @@
   --card-dark: #111315;
   --text-main: #111315;
   --text-muted: #6c737b;
-  --accent-red: #ef4444;
-  --accent-red-soft: rgba(239, 68, 68, 0.14);
+  --accent-lime: #c7f432;
+  --accent-lime-hover: #b6e61e;
+  --accent-lime-soft: rgba(199, 244, 50, 0.24);
   --border-soft: rgba(17, 19, 21, 0.08);
   --radius-card: 26px;
 }
@@ -17,12 +18,19 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body.fleet-ui-body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--bg-outer);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(199, 244, 50, 0.24), transparent 36%),
+    radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.14), transparent 38%),
+    var(--bg-outer);
   color: var(--text-main);
   min-height: 100vh;
-  padding: 14px;
+  padding: 14px 14px 56px;
 }
 
 .fleet-app-frame {
@@ -33,14 +41,32 @@ body.fleet-ui-body {
   gap: 14px;
 }
 
-/* Topbar */
+/* --- EFFET LIQUID GLASS (NAVBAR & BARRE LATÉRALE) --- */
+.liquid-glass-bar,
+.liquid-glass-seg,
+.liquid-glass-pill,
+.liquid-pill-group {
+  position: relative;
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.78),
+      rgba(255, 255, 255, 0.36));
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 14px 32px rgba(17, 19, 21, 0.09),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -4px 12px rgba(17, 19, 21, 0.06);
+}
+
 .top-bar {
+  border-radius: 30px;
+  padding: 10px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  padding: 6px 10px;
 }
 
 .brand-link {
@@ -60,6 +86,7 @@ body.fleet-ui-body {
   font-size: 0.95rem;
   display: grid;
   place-items: center;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35);
 }
 
 .dash-logo-img {
@@ -77,19 +104,17 @@ body.fleet-ui-body {
 }
 
 .center-seg-nav {
-  background: var(--card-white);
   padding: 5px;
   border-radius: 999px;
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
-  box-shadow: 0 4px 16px rgba(17, 19, 21, 0.04);
 }
 
 .seg-link {
   text-decoration: none;
-  color: var(--text-muted);
+  color: var(--text-main);
   font-size: 0.78rem;
   font-weight: 700;
   padding: 7px 14px;
@@ -98,12 +123,15 @@ body.fleet-ui-body {
 }
 
 .seg-link:hover {
-  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.65);
 }
 
 .seg-link.active {
   background: var(--card-dark);
   color: #ffffff;
+  box-shadow:
+    0 6px 16px rgba(17, 19, 21, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3);
 }
 
 .top-right-tools {
@@ -113,11 +141,30 @@ body.fleet-ui-body {
   flex-wrap: wrap;
 }
 
+/* Capsule localisation avec icône pin monochrome */
 .loc-pill {
-  background: var(--card-white);
-  border: 1px solid var(--border-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.pin-icon-img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  filter: grayscale(100%) contrast(1.4) brightness(0.1);
+  pointer-events: none;
+}
+
+.loc-select-clean {
+  border: none;
+  background: transparent;
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 700;
@@ -127,7 +174,6 @@ body.fleet-ui-body {
 }
 
 .user-pill {
-  background: var(--card-white);
   border-radius: 999px;
   padding: 4px 12px 4px 5px;
   display: flex;
@@ -139,12 +185,13 @@ body.fleet-ui-body {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--accent-red);
-  color: #ffffff;
+  background: var(--accent-lime);
+  color: #111315;
   font-size: 0.75rem;
   font-weight: 800;
   display: grid;
   place-items: center;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8);
 }
 
 .user-info {
@@ -163,9 +210,9 @@ body.fleet-ui-body {
 }
 
 .exit-btn {
-  background: var(--accent-red-soft);
-  color: var(--accent-red);
-  border: none;
+  background: var(--accent-lime-soft);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 999px;
   padding: 5px 10px;
   font-size: 0.72rem;
@@ -173,61 +220,84 @@ body.fleet-ui-body {
   cursor: pointer;
 }
 
-/* Workspace */
+/* --- WORKSPACE & BARRE LATÉRALE LIQUID GLASS --- */
 .workspace-body {
   display: grid;
-  grid-template-columns: 52px 1fr;
+  grid-template-columns: 56px 1fr;
   gap: 14px;
   align-items: start;
 }
 
 .side-rail {
+  position: sticky;
+  top: 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
-  padding-top: 8px;
+  gap: 20px;
+  padding-top: 4px;
 }
 
-.rail-group {
-  background: var(--card-white);
+.liquid-pill-group {
   border-radius: 999px;
-  padding: 6px;
+  padding: 8px 6px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  box-shadow: 0 4px 16px rgba(17, 19, 21, 0.04);
+  gap: 8px;
 }
 
 .rail-btn {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: none;
-  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.5);
   text-decoration: none;
   display: grid;
   place-items: center;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   cursor: pointer;
   color: var(--text-main);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rail-btn:hover {
+  transform: scale(1.06);
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .rail-btn.active {
   background: var(--card-dark);
   color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 8px 18px rgba(17, 19, 21, 0.22),
+    inset 0 1px 2px rgba(255, 255, 255, 0.35);
 }
 
-/* Main Grid */
+.mono-icon {
+  display: inline-block;
+  font-style: normal;
+  filter: grayscale(100%) contrast(1.4) brightness(0.08);
+  line-height: 1;
+}
+
+.mono-light,
+.rail-btn.active .mono-icon {
+  filter: grayscale(100%) contrast(1.4) brightness(2.2);
+}
+
+/* --- GRILLE PRINCIPALE --- */
 .main-grid {
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: repeat(6, 1fr);
   gap: 14px;
 }
 
-/* Carte Dacia Bigster (style carte grise centrale BMW 4) */
 .hero-car-card {
+  grid-column: span 4;
   background: var(--card-gray);
   border-radius: var(--radius-card);
   padding: 22px 24px;
@@ -286,8 +356,8 @@ body.fleet-ui-body {
 }
 
 .r-btn.active {
-  background: var(--accent-red);
-  color: #ffffff;
+  background: var(--accent-lime);
+  color: #111315;
 }
 
 .hero-car-content {
@@ -321,26 +391,35 @@ body.fleet-ui-body {
   margin-bottom: 10px;
 }
 
-.stat-icon-red {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: var(--accent-red);
-  color: #ffffff;
+.stat-icon-lime-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--accent-lime);
   display: grid;
   place-items: center;
-  font-size: 0.9rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.bolt-3d-img {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 6px;
+  mix-blend-mode: multiply;
 }
 
 .stat-icon-dark {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
   background: var(--card-dark);
   color: #ffffff;
   display: grid;
   place-items: center;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  flex-shrink: 0;
 }
 
 .stat-float-card small {
@@ -406,8 +485,8 @@ body.fleet-ui-body {
   background: #111315;
 }
 
-.sw-red {
-  background: var(--accent-red);
+.sw-lime {
+  background: var(--accent-lime);
 }
 
 .sw-gray {
@@ -424,22 +503,25 @@ body.fleet-ui-body {
   color: var(--text-muted);
 }
 
-.cta-red-btn {
+.cta-lime-btn {
   text-decoration: none;
-  background: var(--accent-red);
-  color: #ffffff;
+  background: var(--accent-lime);
+  color: #111315;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
   padding: 9px 16px;
   border-radius: 12px;
   transition: background-color 0.2s ease;
 }
 
-.cta-red-btn:hover {
-  background: #dc2626;
+.cta-lime-btn:hover {
+  background: var(--accent-lime-hover);
 }
 
-/* Panneau droit */
+.right-panel {
+  grid-column: span 2;
+}
+
 .concierge-card {
   background: var(--card-white);
   border-radius: var(--radius-card);
@@ -467,13 +549,14 @@ body.fleet-ui-body {
   color: var(--text-muted);
 }
 
-.red-badge-sm {
-  background: var(--accent-red-soft);
-  color: var(--accent-red);
+.lime-badge-sm {
+  background: var(--accent-lime);
+  color: #111315;
   font-size: 0.74rem;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .quick-tiles-grid {
@@ -491,14 +574,14 @@ body.fleet-ui-body {
   gap: 3px;
 }
 
-.q-tile-red {
-  background: var(--accent-red);
-  color: #ffffff;
+.q-tile-lime {
+  background: var(--accent-lime);
+  color: #111315;
 }
 
-.q-tile-red span {
+.q-tile-lime span {
   font-size: 0.7rem;
-  opacity: 0.9;
+  opacity: 0.85;
 }
 
 .q-tile-soft {
@@ -516,7 +599,6 @@ body.fleet-ui-body {
   color: var(--text-muted);
 }
 
-/* Calendrier plafonné */
 .cal-box {
   background: #f6f7f8;
   border-radius: 18px;
@@ -542,7 +624,10 @@ body.fleet-ui-body {
 
 .cal-hint {
   font-size: 0.68rem;
-  color: var(--accent-red);
+  color: var(--text-main);
+  background: var(--accent-lime-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
   font-weight: 700;
 }
 
@@ -577,27 +662,14 @@ body.fleet-ui-body {
 }
 
 .cal-day.selected {
-  background: var(--accent-red);
-  color: #ffffff;
+  background: var(--accent-lime);
+  color: #111315;
 }
 
 .cal-day.future-day,
 .cal-day:disabled {
   opacity: 0.24;
   cursor: not-allowed;
-}
-
-/* Cartes du bas (3 colonnes) */
-.main-grid {
-  grid-template-columns: repeat(6, 1fr);
-}
-
-.hero-car-card {
-  grid-column: span 4;
-}
-
-.right-panel {
-  grid-column: span 2;
 }
 
 .bottom-card {
@@ -655,7 +727,7 @@ body.fleet-ui-body {
 }
 
 .chart-box {
-  height: 145px;
+  height: 150px;
   position: relative;
 }
 
@@ -675,7 +747,7 @@ body.fleet-ui-body {
 }
 
 .city-row strong {
-  color: var(--accent-red);
+  color: var(--accent-lime);
 }
 
 .dark-bottom-stat {
@@ -692,21 +764,133 @@ body.fleet-ui-body {
   color: #9ca3af;
 }
 
-.red-highlight {
-  color: var(--accent-red);
+.lime-highlight {
+  color: var(--accent-lime);
   font-size: 0.92rem;
+  font-weight: 800;
+}
+
+/* --- SECTIONS SUPPLÉMENTAIRES POUR UN SCROLL PROLONGÉ --- */
+.scroll-section-card {
+  grid-column: span 6;
+  background: var(--card-white);
+  border-radius: var(--radius-card);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scroll-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.scroll-section-head h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.scroll-section-head p {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.activity-rows {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.activity-item {
+  background: #f6f7f8;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.activity-item strong {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.activity-item span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.amount-lime {
+  background: var(--accent-lime);
+  color: #111315;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.amount-dark {
+  background: var(--card-dark);
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dark-scroll-card {
+  background: var(--card-dark);
+  color: #ffffff;
+}
+
+.dark-scroll-card p {
+  color: #9ca3af;
+}
+
+.ops-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.ops-box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ops-box small {
+  font-size: 0.72rem;
+  color: #9ca3af;
+}
+
+.ops-box strong {
+  font-size: 1.05rem;
   font-weight: 800;
 }
 
 @media (max-width: 1120px) {
 
   .hero-car-card,
-  .right-panel {
+  .right-panel,
+  .bottom-card,
+  .scroll-section-card {
     grid-column: span 6;
   }
 
-  .bottom-card {
-    grid-column: span 6;
+  .ops-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -719,7 +903,9 @@ body.fleet-ui-body {
     display: none;
   }
 
-  .hero-car-content {
+  .hero-car-content,
+  .activity-rows,
+  .ops-metrics-grid {
     grid-template-columns: 1fr;
   }
 }

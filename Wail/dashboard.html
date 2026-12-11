@@ -15,8 +15,8 @@
 
 <body class="fleet-ui-body">
   <div class="fleet-app-frame">
-    <!-- TOP HEADER (style Discover / Lease / Garage + Casablanca + Profil) -->
-    <header class="top-bar">
+    <!-- TOP HEADER LIQUID GLASS -->
+    <header class="top-bar liquid-glass-bar">
       <div class="top-brand">
         <a href="dashboard.html" class="brand-link" aria-label="ARES">
           <span class="brand-hex">A</span>
@@ -27,7 +27,7 @@
         </a>
       </div>
 
-      <nav class="center-seg-nav" aria-label="Navigation principale">
+      <nav class="center-seg-nav liquid-glass-seg" aria-label="Navigation principale">
         <a href="dashboard.html" class="seg-link active">Dashboard</a>
         <a href="locations.html" class="seg-link">Locations</a>
         <a href="factures.html" class="seg-link">Factures</a>
@@ -38,14 +38,17 @@
       </nav>
 
       <div class="top-right-tools">
-        <select id="agencyFilter" class="loc-pill" aria-label="Agence">
-          <option value="all">📍 Casablanca, MA</option>
-          <option value="casablanca">📍 Casablanca</option>
-          <option value="rabat">📍 Rabat</option>
-          <option value="marrakech">📍 Marrakech</option>
-        </select>
+        <div class="loc-pill liquid-glass-pill">
+          <img src="https://static.thenounproject.com/png/1629327-200.png" alt="Localisation" class="pin-icon-img">
+          <select id="agencyFilter" class="loc-select-clean" aria-label="Agence">
+            <option value="all">Casablanca, MA</option>
+            <option value="casablanca">Casablanca</option>
+            <option value="rabat">Rabat</option>
+            <option value="marrakech">Marrakech</option>
+          </select>
+        </div>
 
-        <div class="user-pill">
+        <div class="user-pill liquid-glass-pill">
           <div class="avatar-circle" id="userAvatar">WR</div>
           <div class="user-info">
             <strong id="currentUserName">Wail Rayadi</strong>
@@ -57,22 +60,43 @@
     </header>
 
     <div class="workspace-body">
-      <!-- SIDEBAR ICONES GAUCHE -->
-      <aside class="side-rail" aria-label="Raccourcis">
-        <div class="rail-group">
-          <a href="dashboard.html" class="rail-btn active" title="Dashboard">🚗</a>
-          <a href="locations.html" class="rail-btn" title="Locations">📅</a>
-          <a href="factures.html" class="rail-btn" title="Factures">🧾</a>
-          <a href="../Marwan/voitures.html" class="rail-btn" title="Parc auto">🚘</a>
-          <a href="../Saad/clients.html" class="rail-btn" title="Clients">👥</a>
+      <!-- SIDEBAR ICONES GAUCHE LIQUID GLASS -->
+      <aside class="side-rail liquid-glass-rail" aria-label="Raccourcis">
+        <div class="rail-group liquid-pill-group">
+          <a href="dashboard.html" class="rail-btn active" title="Dashboard & Flotte">
+            <span class="mono-icon">🚗&#xFE0E;</span>
+          </a>
+          <a href="locations.html" class="rail-btn" title="Locations & Performance">
+            <span class="mono-icon">⚡&#xFE0E;</span>
+          </a>
+          <a href="factures.html" class="rail-btn" title="Factures & Documents">
+            <span class="mono-icon">📄&#xFE0E;</span>
+          </a>
+          <a href="../Marwan/voitures.html" class="rail-btn" title="Parc & Réseau">
+            <span class="mono-icon">◎</span>
+          </a>
+          <a href="../Saad/clients.html" class="rail-btn" title="Clients & Messages">
+            <span class="mono-icon">💬&#xFE0E;</span>
+          </a>
+          <a href="factures.html" class="rail-btn" title="Tarifs & DH">
+            <span class="mono-icon">$</span>
+          </a>
+          <button type="button" class="rail-btn" id="resetTodayBtn" title="Réinitialiser au 11 déc. 2026">
+            <span class="mono-icon">⚙&#xFE0E;</span>
+          </button>
         </div>
-        <div class="rail-group bottom">
-          <button type="button" class="rail-btn" id="resetTodayBtn" title="Aujourd'hui (11 déc. 2026)">⏱️</button>
-          <button type="button" class="rail-btn" id="logoutRailBtn" title="Déconnexion">↩</button>
+
+        <div class="rail-group liquid-pill-group bottom">
+          <a href="locations.html" class="rail-btn" title="Aide & Guide">
+            <span class="mono-icon">?</span>
+          </a>
+          <button type="button" class="rail-btn" id="logoutRailBtn" title="Déconnexion">
+            <span class="mono-icon">↩&#xFE0E;</span>
+          </button>
         </div>
       </aside>
 
-      <!-- GRILLE CENTRALE + COLONNE DROITE -->
+      <!-- GRILLE CENTRALE + COLONNE DROITE + SECTION SCROLL -->
       <main class="main-grid">
         <!-- HAUT GAUCHE : CARTE VÉHICULE VEDETTE DACIA BIGSTER -->
         <section class="hero-car-card">
@@ -95,7 +119,11 @@
               <p class="car-model-sub">SUV Familial Hybride • Location longue &amp; courte durée</p>
 
               <div class="stat-float-card">
-                <span class="stat-icon-red">⚡</span>
+                <span class="stat-icon-lime-img">
+                  <img
+                    src="https://media.istockphoto.com/id/2261952690/vector/transparent-3d-glass-lightning-bolt-icon-with-holographic-gradient-effect-on-black.jpg?s=612x612&w=0&k=20&c=G8MEZu2N3bC1U0K1mNJbj2YcftISG_-3CK4Qai0PWuE="
+                    alt="Performance" class="bolt-3d-img">
+                </span>
                 <div>
                   <small>CA Période</small>
                   <strong id="kpiRevenueMain">184 500 DH</strong>
@@ -103,7 +131,9 @@
               </div>
 
               <div class="stat-float-card">
-                <span class="stat-icon-dark">🚗</span>
+                <span class="stat-icon-dark">
+                  <span class="mono-icon mono-light">🚗&#xFE0E;</span>
+                </span>
                 <div>
                   <small>Locations Actives</small>
                   <strong id="kpiActiveRentals">42 contrats</strong>
@@ -121,7 +151,7 @@
             <div class="swatches-info">
               <span class="swatches-dots">
                 <i class="sw-black"></i>
-                <i class="sw-red"></i>
+                <i class="sw-lime"></i>
                 <i class="sw-gray"></i>
               </span>
               <div>
@@ -130,11 +160,11 @@
               </div>
             </div>
 
-            <a href="locations.html" class="cta-red-btn">Gérer Locations ↗</a>
+            <a href="locations.html" class="cta-lime-btn">Gérer Locations ↗</a>
           </div>
         </section>
 
-        <!-- HAUT DROITE : CONCIERGE / ACTIONS RAPIDES + CALENDRIER PLAFONNÉ -->
+        <!-- HAUT DROITE : PILOTAGE + CALENDRIER PLAFONNÉ -->
         <section class="right-panel">
           <div class="concierge-card">
             <div class="concierge-head">
@@ -142,11 +172,11 @@
                 <h2>Pilotage ARES</h2>
                 <p>Accès direct aux opérations &amp; recette du jour</p>
               </div>
-              <span class="red-badge-sm" id="kpiRevenueGrowth">+12.5%</span>
+              <span class="lime-badge-sm" id="kpiRevenueGrowth">+12.5%</span>
             </div>
 
             <div class="quick-tiles-grid">
-              <a href="locations.html" class="q-tile q-tile-red">
+              <a href="locations.html" class="q-tile q-tile-lime">
                 <strong>Nouvelle location</strong>
                 <span>Créer un contrat en DH</span>
               </a>
@@ -164,7 +194,6 @@
               </div>
             </div>
 
-            <!-- Calendrier strictement jusqu'à aujourd'hui (11 déc. 2026) -->
             <div class="cal-box">
               <div class="cal-top">
                 <select id="monthSelect" class="cal-select">
@@ -210,7 +239,7 @@
           </div>
         </section>
 
-        <!-- BAS DROITE : CARTE SOMBRE RÉPARTITION & TOP MODÈLES -->
+        <!-- BAS DROITE : CARTE SOMBRE RÉPARTITION -->
         <section class="bottom-card dark-feature-card">
           <div class="card-head-row">
             <div>
@@ -227,7 +256,78 @@
               <small>Clients actifs</small>
               <strong>312 dossiers</strong>
             </div>
-            <strong class="red-highlight">3 150 DH / loc.</strong>
+            <strong class="lime-highlight">3 150 DH / loc.</strong>
+          </div>
+        </section>
+
+        <!-- SECTION SUPPLÉMENTAIRE POUR SCROLL CONFORTABLE -->
+        <section class="scroll-section-card">
+          <div class="scroll-section-head">
+            <div>
+              <h3>Activité Récente — 11 déc. 2026</h3>
+              <p>Derniers contrats et règlements enregistrés en Dirhams (DH)</p>
+            </div>
+            <span class="lime-badge-sm">Temps réel • MAD</span>
+          </div>
+
+          <div class="activity-rows">
+            <div class="activity-item">
+              <div>
+                <strong>LOC-2026-084 • Dacia Bigster</strong>
+                <span>Client : Youssef El Mansouri • Casablanca Roudani • Départ 11 déc. 2026</span>
+              </div>
+              <strong class="amount-lime">4 200 DH</strong>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>LOC-2026-083 • Renault Clio 5</strong>
+                <span>Client : Salma Benjelloun • Casablanca Maarif • Retour 11 déc. 2026</span>
+              </div>
+              <strong class="amount-dark">1 850 DH</strong>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>FAC-2026-192 • Contrat Corporate</strong>
+                <span>Client : Atlas Logistique • Rabat Agdal • Réglé le 10 déc. 2026</span>
+              </div>
+              <strong class="amount-lime">12 600 DH</strong>
+            </div>
+            <div class="activity-item">
+              <div>
+                <strong>LOC-2026-081 • Hyundai Tucson</strong>
+                <span>Client : Mehdi Tazi • Marrakech Guéliz • Départ 09 déc. 2026</span>
+              </div>
+              <strong class="amount-dark">5 400 DH</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="scroll-section-card dark-scroll-card">
+          <div class="scroll-section-head">
+            <div>
+              <h3>Indicateurs Opérationnels Flotte</h3>
+              <p>Synthèse des disponibilités et facturation au 11 décembre 2026</p>
+            </div>
+            <span class="lime-highlight">Taux d'occupation : 81%</span>
+          </div>
+
+          <div class="ops-metrics-grid">
+            <div class="ops-box">
+              <small>Véhicules disponibles</small>
+              <strong>34 unités</strong>
+            </div>
+            <div class="ops-box">
+              <small>En maintenance préventive</small>
+              <strong>6 unités</strong>
+            </div>
+            <div class="ops-box">
+              <small>Factures encaissées (déc.)</small>
+              <strong class="lime-highlight">168 900 DH</strong>
+            </div>
+            <div class="ops-box">
+              <small>Reste à encaisser</small>
+              <strong>15 600 DH</strong>
+            </div>
           </div>
         </section>
       </main>

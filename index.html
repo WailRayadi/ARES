@@ -30,8 +30,13 @@
   </header>
 
   <main class="login-3d-stage">
-    <!-- Scène 3D interactive avec le PNG véhicule -->
+    <!-- Scène through-depth sans interaction souris sur l'image -->
     <section class="car-3d-panel" id="car3dPanel" aria-label="Aperçu véhicule 3D">
+      <div class="depth-back-layer" aria-hidden="true">
+        <span class="depth-ghost-word">ARES</span>
+        <div class="depth-red-aura"></div>
+      </div>
+
       <div class="car-3d-badge">
         <span class="pulse-red"></span>
         <span>ARES FLEET 3D</span>
@@ -47,7 +52,7 @@
       <div class="car-3d-caption">
         <div>
           <h2>Pilotez votre parc en temps réel</h2>
-          <p>Bougez la souris pour incliner le véhicule en 3D — Tarifs &amp; facturation en DH.</p>
+          <p>Gestion de flotte, locations et facturation en DH.</p>
         </div>
         <span class="red-chip">MAD • 2026</span>
       </div>

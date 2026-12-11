@@ -7,24 +7,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const togglePassBtn = document.getElementById('togglePassBtn');
   const aboutDialog = document.getElementById('aboutDialog');
   const carPanel = document.getElementById('car3dPanel');
-  const carImg = document.getElementById('car3dImg');
 
-  // --- EFFET 3D INTERACTIF SUR LE VÉHICULE ---
-  if (carPanel && carImg) {
-    carPanel.addEventListener('mousemove', (e) => {
-      const rect = carPanel.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      const rotY = (nx * 24).toFixed(2);
-      const rotX = (-ny * 14).toFixed(2);
-      carImg.style.setProperty('--tilt-x', `${rotX}deg`);
-      carImg.style.setProperty('--tilt-y', `${rotY}deg`);
-    });
-
-    carPanel.addEventListener('mouseleave', () => {
-      carImg.style.setProperty('--tilt-x', '4deg');
-      carImg.style.setProperty('--tilt-y', '-6deg');
-    });
+  // --- THROUGH-DEPTH AUTOMATIQUE (SANS INTERACTION SOURIS) ---
+  if (carPanel) {
+    let phase = 0;
+    setInterval(() => {
+      phase += 0.04;
+      const mx = Math.sin(phase) * 0.25;
+      const my = Math.cos(phase * 0.8) * 0.15;
+      carPanel.style.setProperty('--mx', mx.toFixed(3));
+      carPanel.style.setProperty('--my', my.toFixed(3));
+    }, 45);
   }
 
   // --- MOT DE PASSE & MODALE À PROPOS ---
