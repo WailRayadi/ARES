@@ -1,5 +1,5 @@
 /* ==========================================================================
-   graphiques-saad.js — Graphiques analytiques Clients & Chauffeurs (Saad)
+   graphiques-saad.js — Graphiques analytiques ARES (Lime & Noir) (Saad)
    ========================================================================== */
 (function (global) {
   function prepareCanvas(canvas) {
@@ -18,9 +18,11 @@
   function getThemeColors() {
     const styles = getComputedStyle(document.documentElement);
     return {
-      text: styles.getPropertyValue("--text-secondary").trim() || "#475569",
-      grid: styles.getPropertyValue("--border-color").trim() || "#e2e8f0",
-      surface: styles.getPropertyValue("--bg-surface").trim() || "#ffffff"
+      text: styles.getPropertyValue("--text-muted").trim() || "#6c737b",
+      dark: styles.getPropertyValue("--card-dark").trim() || "#111315",
+      lime: styles.getPropertyValue("--accent-lime").trim() || "#c7f432",
+      grid: styles.getPropertyValue("--border-soft").trim() || "rgba(17, 19, 21, 0.08)",
+      surface: styles.getPropertyValue("--card-white").trim() || "#ffffff"
     };
   }
 
@@ -51,7 +53,7 @@
 
         ctx.strokeStyle = colors.grid;
         ctx.fillStyle = colors.text;
-        ctx.font = "12px sans-serif";
+        ctx.font = "12px 'Plus Jakarta Sans', sans-serif";
         for (let i = 0; i <= 4; i++) {
           const y = pad.top + (plotH * i) / 4;
           ctx.beginPath();
@@ -68,17 +70,18 @@
             const barH = (val / maxVal) * plotH;
             const x = pad.left + idx * slotW + (slotW - barW) / 2;
             const y = pad.top + plotH - barH;
-            ctx.fillStyle = "#0ea5e9";
+            ctx.fillStyle = idx % 2 === 0 ? colors.dark : colors.lime;
             ctx.beginPath();
-            ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+            ctx.roundRect(x, y, barW, barH, [8, 8, 0, 0]);
             ctx.fill();
 
             ctx.fillStyle = colors.text;
             ctx.textAlign = "center";
             ctx.fillText(city, x + barW / 2, h - 12);
-            ctx.font = "bold 12px sans-serif";
+            ctx.fillStyle = colors.dark;
+            ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(String(val), x + barW / 2, Math.max(14, y - 6));
-            ctx.font = "12px sans-serif";
+            ctx.font = "12px 'Plus Jakarta Sans', sans-serif";
           });
         }
       }
@@ -112,23 +115,23 @@
           const bw = (item.total / maxRev) * barAreaW;
 
           ctx.fillStyle = colors.text;
-          ctx.font = "12px sans-serif";
+          ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
           ctx.textAlign = "right";
           ctx.fillText(item.name, padLeft - 10, cy + 14);
 
-          ctx.fillStyle = colors.grid;
+          ctx.fillStyle = "#f1f5f9";
           ctx.beginPath();
           ctx.roundRect(padLeft, cy, barAreaW, 18, 6);
           ctx.fill();
 
-          ctx.fillStyle = "#16a34a";
+          ctx.fillStyle = idx === 0 ? colors.lime : colors.dark;
           ctx.beginPath();
           ctx.roundRect(padLeft, cy, Math.max(6, bw), 18, 6);
           ctx.fill();
 
-          ctx.fillStyle = colors.text;
+          ctx.fillStyle = colors.dark;
           ctx.textAlign = "left";
-          ctx.font = "bold 11px sans-serif";
+          ctx.font = "bold 11px 'Plus Jakarta Sans', sans-serif";
           ctx.fillText(item.total + " DH", padLeft + barAreaW + 8, cy + 13);
         });
       }
@@ -149,9 +152,9 @@
         ctx.clearRect(0, 0, w, h);
 
         const states = [
-          { label: "Disponible", color: "#16a34a" },
-          { label: "En mission", color: "#2563eb" },
-          { label: "Indisponible", color: "#dc2626" }
+          { label: "Disponible", color: colors.lime },
+          { label: "En mission", color: colors.dark },
+          { label: "Indisponible", color: "#64748b" }
         ];
         const counts = states.map(function (s) {
           return chauffeurs.filter(function (c) { return c.statut === s.label; }).length;
@@ -179,19 +182,21 @@
         ctx.fillStyle = colors.surface;
         ctx.fill();
 
-        ctx.fillStyle = colors.text;
+        ctx.fillStyle = colors.dark;
         ctx.textAlign = "center";
-        ctx.font = "bold 16px sans-serif";
-        ctx.fillText(String(chauffeurs.length), cx, cy + 4);
+        ctx.font = "bold 16px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(String(chauffeurs.length), cx, cy + 5);
 
         const legendX = cx + radius + 24;
         states.forEach(function (st, idx) {
           const ly = cy - 30 + idx * 30;
           ctx.fillStyle = st.color;
-          ctx.fillRect(legendX, ly - 10, 14, 14);
+          ctx.beginPath();
+          ctx.roundRect(legendX, ly - 10, 14, 14, 4);
+          ctx.fill();
           ctx.fillStyle = colors.text;
           ctx.textAlign = "left";
-          ctx.font = "13px sans-serif";
+          ctx.font = "600 13px 'Plus Jakarta Sans', sans-serif";
           ctx.fillText(st.label + " (" + counts[idx] + ")", legendX + 22, ly + 2);
         });
       }
@@ -215,7 +220,7 @@
 
         ctx.strokeStyle = colors.grid;
         ctx.fillStyle = colors.text;
-        ctx.font = "12px sans-serif";
+        ctx.font = "12px 'Plus Jakarta Sans', sans-serif";
         for (let i = 0; i <= 4; i++) {
           const y = pad.top + (plotH * i) / 4;
           ctx.beginPath();
@@ -232,17 +237,18 @@
             const barH = (val / maxExp) * plotH;
             const x = pad.left + idx * slotW + (slotW - barW) / 2;
             const y = pad.top + plotH - barH;
-            ctx.fillStyle = "#8b5cf6";
+            ctx.fillStyle = idx % 2 === 0 ? colors.dark : colors.lime;
             ctx.beginPath();
-            ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+            ctx.roundRect(x, y, barW, barH, [8, 8, 0, 0]);
             ctx.fill();
 
             ctx.fillStyle = colors.text;
             ctx.textAlign = "center";
             ctx.fillText(ch.prenom, x + barW / 2, h - 12);
-            ctx.font = "bold 12px sans-serif";
+            ctx.fillStyle = colors.dark;
+            ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
             ctx.fillText(val + " ans", x + barW / 2, Math.max(14, y - 6));
-            ctx.font = "12px sans-serif";
+            ctx.font = "12px 'Plus Jakarta Sans', sans-serif";
           });
         }
       }

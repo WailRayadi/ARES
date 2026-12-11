@@ -1,13 +1,52 @@
 /* ==========================================================================
-   chauffeurs.js — Gestion CRUD des chauffeurs (Saad)
+   chauffeurs.js — Gestion CRUD des chauffeurs (Saad — Design ARES)
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", function () {
-  const user = window.Layout.render({
-    basePrefix: "../",
-    activePage: "chauffeurs",
-    pageTitle: "Gestion des Chauffeurs"
-  });
-  if (!user) return;
+  const session = window.AutoFleetAuth ? window.AutoFleetAuth.getSession() : null;
+  if (!session) {
+    window.location.replace("../index.html");
+    return;
+  }
+
+  const displayName = session.nom || session.name || session.username || "Utilisateur";
+  const displayRole = session.role || "Gestionnaire Clients";
+  const userInitials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(function (p) { return p[0].toUpperCase(); })
+    .join("") || "U";
+
+  const nameEl = document.getElementById("currentUserName");
+  const roleEl = document.getElementById("currentUserRole");
+  const avatarEl = document.getElementById("userAvatar");
+  if (nameEl) nameEl.textContent = displayName;
+  if (roleEl) roleEl.textContent = displayRole;
+  if (avatarEl) avatarEl.textContent = userInitials;
+
+  const logoutRailBtn = document.getElementById("logoutRailBtn");
+  if (logoutRailBtn) {
+    logoutRailBtn.addEventListener("click", function () {
+      if (window.AutoFleetAuth) window.AutoFleetAuth.logout("../index.html");
+    });
+  }
+
+  function showToast(message, type) {
+    let container = document.getElementById("toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toastContainer";
+      container.className = "toast-container";
+      document.body.appendChild(container);
+    }
+    const toast = document.createElement("div");
+    toast.className = "toast " + (type || "success");
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(function () {
+      toast.remove();
+    }, 3400);
+  }
 
   window.Crud.bindModalClose("chauffeurModal");
 
@@ -17,6 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function render() {
     const chauffeurs = window.Stockage.getAll("chauffeurs");
+    const locations = window.Stockage.getAll("locations");
     const q = searchInput.value.trim().toLowerCase();
     const st = statusFilter.value;
 
@@ -44,9 +84,12 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       tbody.innerHTML = filtered.map(function (ch) {
         const initials = ((ch.prenom || "")[0] || "") + ((ch.nom || "")[0] || "");
+        const missionsCount = locations.filter(function (l) {
+          return l.chauffeurId === ch.id && l.statut !== "Annulée";
+        }).length;
         return (
           "<tr>" +
-          '<td><div class="driver-badge"><span class="driver-avatar">' + window.Crud.escapeHtml(initials.toUpperCase()) + "</span><strong>" + window.Crud.escapeHtml(ch.prenom + " " + ch.nom) + "</strong></div></td>" +
+          '<td><div class="driver-badge"><span class="driver-avatar">' + window.Crud.escapeHtml(initials.toUpperCase()) + '</span><div><strong>' + window.Crud.escapeHtml(ch.prenom + " " + ch.nom) + '</strong><br><small style="color:var(--text-muted);">' + missionsCount + " mission(s)</small></div></div></td>" +
           "<td>" + window.Crud.escapeHtml(ch.telephone) + "</td>" +
           "<td><code>" + window.Crud.escapeHtml(ch.permis) + "</code></td>" +
           "<td>" + window.Crud.escapeHtml(ch.experience) + " ans</td>" +
@@ -92,10 +135,18 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("chfStatut").value = ch.statut;
       window.Crud.openModal("chauffeurModal");
     } else if (delId) {
+      const ch = window.Stockage.getAll("chauffeurs").find(function (x) { return x.id === delId; });
+      const hasActiveMission = window.Stockage.getAll("locations").some(function (l) {
+        return l.chauffeurId === delId && (l.statut === "En cours" || l.statut === "Réservée");
+      });
+      if ((ch && ch.statut === "En mission") || hasActiveMission) {
+        showToast("Impossible de supprimer un chauffeur en mission ou lié à une location active.", "error");
+        return;
+      }
       if (confirm("Supprimer ce chauffeur ?")) {
         window.Crud.deleteRecord("chauffeurs", delId);
         render();
-        window.Layout.showToast("Chauffeur supprimé.", "warning");
+        showToast("Chauffeur supprimé.", "warning");
       }
     }
   });
@@ -114,12 +165,20 @@ document.addEventListener("DOMContentLoaded", function () {
       statut: document.getElementById("chfStatut").value
     };
 
+    const duplicatePhone = window.Stockage.getAll("chauffeurs").some(function (c) {
+      return c.id !== id && String(c.telephone || "").trim() === payload.telephone;
+    });
+    if (duplicatePhone) {
+      showToast("Un chauffeur avec ce numéro de téléphone existe déjà.", "error");
+      return;
+    }
+
     if (id) {
       window.Crud.updateRecord("chauffeurs", id, payload);
-      window.Layout.showToast("Chauffeur mis à jour.", "success");
+      showToast("Chauffeur mis à jour.", "success");
     } else {
       window.Crud.createRecord("chauffeurs", "CHF", payload);
-      window.Layout.showToast("Chauffeur ajouté.", "success");
+      showToast("Chauffeur ajouté.", "success");
     }
     window.Crud.closeModal("chauffeurModal");
     render();
@@ -136,9 +195,6 @@ document.addEventListener("DOMContentLoaded", function () {
   searchInput.addEventListener("input", render);
   statusFilter.addEventListener("change", render);
   window.addEventListener("resize", function () {
-    if (window.GraphiquesSaad) window.GraphiquesSaad.renderChauffeursCharts(window.Stockage.getAll("chauffeurs"));
-  });
-  window.addEventListener("autofleet:themechange", function () {
     if (window.GraphiquesSaad) window.GraphiquesSaad.renderChauffeursCharts(window.Stockage.getAll("chauffeurs"));
   });
 

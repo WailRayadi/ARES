@@ -3,58 +3,160 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chauffeurs — AutoFleet Manager</title>
-  <link rel="stylesheet" href="../Wail/theme.css">
+  <title>ARES — Chauffeurs AutoFleet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../Wail/dashboard.css">
   <link rel="stylesheet" href="chauffeurs.css">
 </head>
-<body>
-  <div id="appShell">
-    <section class="kpi-grid" id="chauffeursKpis"></section>
-
-    <section class="charts-grid">
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">Disponibilité des chauffeurs</h3></div>
-        <div class="card-body"><div class="chart-canvas-wrap"><canvas id="chauffeursStatusChart"></canvas></div></div>
+<body class="fleet-ui-body">
+  <div class="fleet-app-frame">
+    <!-- TOP HEADER LIQUID GLASS -->
+    <header class="top-bar liquid-glass-bar">
+      <div class="top-brand">
+        <a href="../Wail/dashboard.html" class="brand-link" aria-label="ARES">
+          <span class="brand-hex">A</span>
+          <img src="../assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1)_2.jpeg" alt="ARES"
+            class="dash-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+          <span class="dash-logo-text">ARES</span>
+        </a>
       </div>
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">Expérience (années)</h3></div>
-        <div class="card-body"><div class="chart-canvas-wrap"><canvas id="chauffeursExpChart"></canvas></div></div>
-      </div>
-    </section>
 
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Équipe de Chauffeurs (Saad)</h2>
-        <div class="toolbar-filters">
-          <input type="search" id="searchChauffeurInput" class="input search-input" placeholder="Rechercher nom, ville, permis...">
-          <select id="filterChauffeurStatus" class="select">
-            <option value="">Tous les statuts</option>
-            <option value="Disponible">Disponible</option>
-            <option value="En mission">En mission</option>
-            <option value="Indisponible">Indisponible</option>
-          </select>
-          <button type="button" id="exportChauffeursBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
-          <button type="button" id="addChauffeurBtn" class="btn btn-primary btn-sm">+ Ajouter un chauffeur</button>
+      <nav class="center-seg-nav liquid-glass-seg" aria-label="Navigation principale">
+        <a href="../Wail/dashboard.html" class="seg-link">Dashboard</a>
+        <a href="../Wail/locations.html" class="seg-link">Locations</a>
+        <a href="../Wail/factures.html" class="seg-link">Factures</a>
+        <a href="../Marwan/voitures.html" class="seg-link">Voitures</a>
+        <a href="../Marwan/maintenances.html" class="seg-link">Maintenances</a>
+        <a href="clients.html" class="seg-link">Clients</a>
+        <a href="chauffeurs.html" class="seg-link active">Chauffeurs</a>
+      </nav>
+
+      <div class="top-right-tools">
+        <div class="loc-pill liquid-glass-pill">
+          <img src="https://static.thenounproject.com/png/1629327-200.png" alt="Localisation" class="pin-icon-img">
+          <span class="loc-select-clean">Casablanca, MA</span>
+        </div>
+
+        <div class="user-pill liquid-glass-pill">
+          <div class="avatar-circle" id="userAvatar">SA</div>
+          <div class="user-info">
+            <strong id="currentUserName">Saad</strong>
+            <span id="currentUserRole">Gestionnaire Clients</span>
+          </div>
+          <button type="button" class="exit-btn" id="logoutBtn">Quitter</button>
         </div>
       </div>
+    </header>
 
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Chauffeur</th>
-              <th>Téléphone</th>
-              <th>Permis</th>
-              <th>Expérience</th>
-              <th>Ville</th>
-              <th>Tarif / jour</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="chauffeursTableBody"></tbody>
-        </table>
-      </div>
+    <div class="workspace-body">
+      <!-- SIDEBAR ICONES GAUCHE LIQUID GLASS -->
+      <aside class="side-rail liquid-glass-rail" aria-label="Raccourcis">
+        <div class="rail-group liquid-pill-group">
+          <a href="../Wail/dashboard.html" class="rail-btn" title="Dashboard & Flotte">
+            <span class="mono-icon">🚗&#xFE0E;</span>
+          </a>
+          <a href="../Wail/locations.html" class="rail-btn" title="Locations & Performance">
+            <span class="mono-icon">⚡&#xFE0E;</span>
+          </a>
+          <a href="../Wail/factures.html" class="rail-btn" title="Factures & Documents">
+            <span class="mono-icon">📄&#xFE0E;</span>
+          </a>
+          <a href="../Marwan/voitures.html" class="rail-btn" title="Parc & Réseau">
+            <span class="mono-icon">◎</span>
+          </a>
+          <a href="clients.html" class="rail-btn" title="Clients & Messages">
+            <span class="mono-icon">💬&#xFE0E;</span>
+          </a>
+          <a href="chauffeurs.html" class="rail-btn active" title="Chauffeurs & Missions">
+            <span class="mono-icon">🪪&#xFE0E;</span>
+          </a>
+        </div>
+
+        <div class="rail-group liquid-pill-group bottom">
+          <a href="../Wail/locations.html" class="rail-btn" title="Aide & Guide">
+            <span class="mono-icon">?</span>
+          </a>
+          <button type="button" class="rail-btn" id="logoutRailBtn" title="Déconnexion">
+            <span class="mono-icon">↩&#xFE0E;</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="saad-main">
+        <section class="ares-page-header">
+          <div>
+            <span class="page-eyebrow">Équipe &amp; Missions • ARES</span>
+            <h1 class="page-heading">Gestion des Chauffeurs</h1>
+          </div>
+          <span class="header-pill-badge">Disponibilité &amp; Affectations</span>
+        </section>
+
+        <section class="kpi-grid" id="chauffeursKpis"></section>
+
+        <section class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Disponibilité des chauffeurs</h3>
+                <p class="card-subtitle">Répartition par statut opérationnel</p>
+              </div>
+              <span class="arrow-sq">↗</span>
+            </div>
+            <div class="card-body"><div class="chart-canvas-wrap"><canvas id="chauffeursStatusChart"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Expérience (années)</h3>
+                <p class="card-subtitle">Ancienneté de l'équipe de conduite</p>
+              </div>
+              <span class="arrow-sq">↗</span>
+            </div>
+            <div class="card-body"><div class="chart-canvas-wrap"><canvas id="chauffeursExpChart"></canvas></div></div>
+          </div>
+        </section>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Équipe de Chauffeurs (Saad)</h2>
+              <p class="card-subtitle">Suivi des missions, tarifs journaliers et export CSV</p>
+            </div>
+            <div class="toolbar-filters">
+              <input type="search" id="searchChauffeurInput" class="input search-input" placeholder="Rechercher nom, ville, permis...">
+              <select id="filterChauffeurStatus" class="select">
+                <option value="">Tous les statuts</option>
+                <option value="Disponible">Disponible</option>
+                <option value="En mission">En mission</option>
+                <option value="Indisponible">Indisponible</option>
+              </select>
+              <button type="button" id="exportChauffeursBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
+              <button type="button" id="addChauffeurBtn" class="btn btn-primary btn-sm">+ Ajouter un chauffeur</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Chauffeur</th>
+                  <th>Téléphone</th>
+                  <th>Permis</th>
+                  <th>Expérience</th>
+                  <th>Ville</th>
+                  <th>Tarif / jour</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="chauffeursTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
     </div>
   </div>
 
@@ -118,9 +220,7 @@
   <script src="../Wail/stockage.js"></script>
   <script src="../Wail/donnees.js"></script>
   <script src="../Wail/auth.js"></script>
-  <script src="../Wail/theme.js"></script>
   <script src="../Wail/crud.js"></script>
-  <script src="../Wail/layout.js"></script>
   <script src="graphiques-saad.js"></script>
   <script src="chauffeurs.js"></script>
 </body>
