@@ -110,7 +110,7 @@
       name: 'Range Rover Sport PHEV',
       baseCount: 11,
       rate: 3200,
-      img: 'https://img.sm360.ca/images/newcar/ca/2025/land-rover/range-rover-sport-phev/dynamic-se/suv/main/2025_Land-Rover_Ranger-Rover-Sport_Mphev_1-SE_EXT_001_main.png'
+      img: 'https://minerva.leadboxhq.com/wp-content/uploads/2026/01/2026-Ranger-Rover-Sport-SV-Black-Solid-Narvik-Black-SR-Jellybean.png'
     },
     {
       match: 'cayenne',
