@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
@@ -13,234 +13,225 @@
   <link rel="stylesheet" href="dashboard.css">
 </head>
 
-<body class="dash-body">
-  <div class="dash-shell">
-    <!-- TOP NAVBAR ARES -->
-    <header class="dash-topbar">
-      <div class="brand-box">
-        <a href="dashboard.html" class="brand-logo-wrap" aria-label="ARES Dashboard">
+<body class="fleet-ui-body">
+  <div class="fleet-app-frame">
+    <!-- TOP HEADER (style Discover / Lease / Garage + Casablanca + Profil) -->
+    <header class="top-bar">
+      <div class="top-brand">
+        <a href="dashboard.html" class="brand-link" aria-label="ARES">
+          <span class="brand-hex">A</span>
           <img src="../assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1)_2.jpeg" alt="ARES"
             class="dash-logo-img"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
           <span class="dash-logo-text">ARES</span>
         </a>
-        <span class="brand-tag">MAD</span>
       </div>
 
-      <nav class="top-tabs" aria-label="Navigation principale">
-        <a href="dashboard.html" class="tab-pill active">Dashboard</a>
-        <a href="../Marwan/voitures.html" class="tab-pill">Voitures</a>
-        <a href="../Marwan/maintenances.html" class="tab-pill">Maintenances</a>
-        <a href="../Saad/clients.html" class="tab-pill">Clients</a>
-        <a href="locations.html" class="tab-pill">Locations</a>
-        <a href="../Saad/chauffeurs.html" class="tab-pill">Chauffeurs</a>
-        <a href="factures.html" class="tab-pill">Factures</a>
+      <nav class="center-seg-nav" aria-label="Navigation principale">
+        <a href="dashboard.html" class="seg-link active">Dashboard</a>
+        <a href="locations.html" class="seg-link">Locations</a>
+        <a href="factures.html" class="seg-link">Factures</a>
+        <a href="../Marwan/voitures.html" class="seg-link">Voitures</a>
+        <a href="../Marwan/maintenances.html" class="seg-link">Maintenances</a>
+        <a href="../Saad/clients.html" class="seg-link">Clients</a>
+        <a href="../Saad/chauffeurs.html" class="seg-link">Chauffeurs</a>
       </nav>
 
-      <div class="topbar-right">
-        <select id="agencyFilter" class="mini-select" aria-label="Filtrer par agence">
-          <option value="all">Toutes agences</option>
-          <option value="casablanca">Casablanca</option>
-          <option value="rabat">Rabat</option>
-          <option value="marrakech">Marrakech</option>
+      <div class="top-right-tools">
+        <select id="agencyFilter" class="loc-pill" aria-label="Agence">
+          <option value="all">📍 Casablanca, MA</option>
+          <option value="casablanca">📍 Casablanca</option>
+          <option value="rabat">📍 Rabat</option>
+          <option value="marrakech">📍 Marrakech</option>
         </select>
 
-        <button type="button" class="icon-btn" id="themeToggleBtn" title="Changer le thème">☀️</button>
-
-        <div class="user-chip" id="userChip">
-          <div class="user-avatar" id="userAvatar">WR</div>
-          <div class="user-meta">
+        <div class="user-pill">
+          <div class="avatar-circle" id="userAvatar">WR</div>
+          <div class="user-info">
             <strong id="currentUserName">Wail Rayadi</strong>
-            <span id="currentUserRole">Administrateur</span>
+            <span>Administrateur</span>
           </div>
-          <button type="button" class="logout-pill" id="logoutBtn" title="Déconnexion">Quitter</button>
+          <button type="button" class="exit-btn" id="logoutBtn">Quitter</button>
         </div>
       </div>
     </header>
 
-    <!-- GRILLE PRINCIPALE -->
-    <main class="dash-main">
-      <section class="row-top">
-        <!-- CARTE 1 : REVENUS EN DH -->
-        <article class="dash-card card-revenue">
-          <div class="card-top">
+    <div class="workspace-body">
+      <!-- SIDEBAR ICONES GAUCHE -->
+      <aside class="side-rail" aria-label="Raccourcis">
+        <div class="rail-group">
+          <a href="dashboard.html" class="rail-btn active" title="Dashboard">🚗</a>
+          <a href="locations.html" class="rail-btn" title="Locations">📅</a>
+          <a href="factures.html" class="rail-btn" title="Factures">🧾</a>
+          <a href="../Marwan/voitures.html" class="rail-btn" title="Parc auto">🚘</a>
+          <a href="../Saad/clients.html" class="rail-btn" title="Clients">👥</a>
+        </div>
+        <div class="rail-group bottom">
+          <button type="button" class="rail-btn" id="resetTodayBtn" title="Aujourd'hui (11 déc. 2026)">⏱️</button>
+          <button type="button" class="rail-btn" id="logoutRailBtn" title="Déconnexion">↩</button>
+        </div>
+      </aside>
+
+      <!-- GRILLE CENTRALE + COLONNE DROITE -->
+      <main class="main-grid">
+        <!-- HAUT GAUCHE : CARTE VÉHICULE VEDETTE DACIA BIGSTER -->
+        <section class="hero-car-card">
+          <div class="hero-car-top">
+            <div class="avail-row">
+              <span class="avail-pill">Disponible</span>
+              <span class="edition-txt">Édition 2026 • MAD</span>
+            </div>
+            <div class="range-pills" id="revenueRangePills">
+              <button type="button" class="r-btn" data-range="today">Jour</button>
+              <button type="button" class="r-btn" data-range="week">Semaine</button>
+              <button type="button" class="r-btn active" data-range="month">Mois</button>
+              <button type="button" class="r-btn" data-range="year">Année</button>
+            </div>
+          </div>
+
+          <div class="hero-car-content">
+            <div class="hero-car-left">
+              <h1 class="car-model-title">Dacia Bigster</h1>
+              <p class="car-model-sub">SUV Familial Hybride • Location longue &amp; courte durée</p>
+
+              <div class="stat-float-card">
+                <span class="stat-icon-red">⚡</span>
+                <div>
+                  <small>CA Période</small>
+                  <strong id="kpiRevenueMain">184 500 DH</strong>
+                </div>
+              </div>
+
+              <div class="stat-float-card">
+                <span class="stat-icon-dark">🚗</span>
+                <div>
+                  <small>Locations Actives</small>
+                  <strong id="kpiActiveRentals">42 contrats</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-car-visual">
+              <img src="https://www.dacia.m-automotiv.ma/storage/modeles/October2025/bigster_car_picker.png"
+                alt="Dacia Bigster" class="bigster-hero-img">
+            </div>
+          </div>
+
+          <div class="hero-car-bottom">
+            <div class="swatches-info">
+              <span class="swatches-dots">
+                <i class="sw-black"></i>
+                <i class="sw-red"></i>
+                <i class="sw-gray"></i>
+              </span>
+              <div>
+                <strong>3 Agences Actives</strong>
+                <small id="revenueSubLabel">Décembre 2026 jusqu’au 11 (en DH)</small>
+              </div>
+            </div>
+
+            <a href="locations.html" class="cta-red-btn">Gérer Locations ↗</a>
+          </div>
+        </section>
+
+        <!-- HAUT DROITE : CONCIERGE / ACTIONS RAPIDES + CALENDRIER PLAFONNÉ -->
+        <section class="right-panel">
+          <div class="concierge-card">
+            <div class="concierge-head">
+              <div>
+                <h2>Pilotage ARES</h2>
+                <p>Accès direct aux opérations &amp; recette du jour</p>
+              </div>
+              <span class="red-badge-sm" id="kpiRevenueGrowth">+12.5%</span>
+            </div>
+
+            <div class="quick-tiles-grid">
+              <a href="locations.html" class="q-tile q-tile-red">
+                <strong>Nouvelle location</strong>
+                <span>Créer un contrat en DH</span>
+              </a>
+              <a href="factures.html" class="q-tile q-tile-soft">
+                <strong>Factures</strong>
+                <span>Suivi paiements &amp; reçus</span>
+              </a>
+              <div class="q-tile q-tile-soft">
+                <strong id="selectedDayAmount">14 850 DH</strong>
+                <span id="selectedDayLabel">Recette du 11 déc. 2026</span>
+              </div>
+              <div class="q-tile q-tile-soft">
+                <strong id="kpiTotalMadYear">1 482 900 DH</strong>
+                <span>Volume annuel 2026</span>
+              </div>
+            </div>
+
+            <!-- Calendrier strictement jusqu'à aujourd'hui (11 déc. 2026) -->
+            <div class="cal-box">
+              <div class="cal-top">
+                <select id="monthSelect" class="cal-select">
+                  <option value="11" selected>Décembre 2026</option>
+                  <option value="10">Novembre 2026</option>
+                  <option value="9">Octobre 2026</option>
+                </select>
+                <span class="cal-hint">Plafonné au 11 déc.</span>
+              </div>
+              <div class="cal-weekdays">
+                <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+              </div>
+              <div class="cal-grid" id="calendarGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BAS GAUCHE : COURBE REVENUS (DH) -->
+        <section class="bottom-card">
+          <div class="card-head-row">
             <div>
-              <h2 class="card-title">Revenus locatifs</h2>
-              <p class="card-sub" id="revenueSubLabel">Ce mois-ci (en DH)</p>
+              <h3>Aperçu Revenus (DH)</h3>
+              <p>Évolution encaissée &amp; objectif</p>
             </div>
-            <div class="seg-pills" id="revenueRangePills">
-              <button type="button" class="seg-btn" data-range="today">Jour</button>
-              <button type="button" class="seg-btn" data-range="week">Semaine</button>
-              <button type="button" class="seg-btn active" data-range="month">Mois</button>
-              <button type="button" class="seg-btn" data-range="year">Année</button>
-            </div>
+            <span class="arrow-sq">↗</span>
           </div>
-
-          <div class="kpi-row">
-            <div class="kpi-block">
-              <div class="kpi-value-group">
-                <span class="kpi-big" id="kpiRevenueMain">184 500 DH</span>
-                <span class="badge-pos" id="kpiRevenueGrowth">↗ +12.5%</span>
-              </div>
-              <span class="kpi-caption">Chiffre d'affaires encaissé</span>
-            </div>
-
-            <div class="kpi-block">
-              <div class="kpi-value-group">
-                <span class="kpi-big" id="kpiActiveRentals">42</span>
-                <span class="badge-teal" id="kpiRentalsGrowth">↗ +8.2%</span>
-              </div>
-              <span class="kpi-caption">Locations actives</span>
-            </div>
-          </div>
-
-          <div class="chart-wrap-line">
+          <div class="chart-box">
             <canvas id="chartRevenueLine"></canvas>
           </div>
-        </article>
+        </section>
 
-        <!-- CARTE 2 : CALENDRIER INTERACTIF + RECETTE JOURNALIÈRE (DH) -->
-        <article class="dash-card card-calendar">
-          <div class="cal-header">
-            <select id="monthSelect" class="cal-select" aria-label="Choisir le mois">
-              <option value="11" selected>Décembre 2026</option>
-              <option value="10">Novembre 2026</option>
-              <option value="9">Octobre 2026</option>
-            </select>
-            <button type="button" class="arrow-circle" id="resetDateBtn" title="Réinitialiser au 11">↗</button>
-          </div>
-
-          <div class="cal-weekdays">
-            <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-          </div>
-          <div class="cal-grid" id="calendarGrid"></div>
-
-          <div class="cal-footer-kpi">
+        <!-- BAS MILIEU : ROTATION FLOTTE -->
+        <section class="bottom-card">
+          <div class="card-head-row">
             <div>
-              <span class="cal-kpi-label" id="selectedDayLabel">Recette du 11 déc.</span>
-              <strong class="cal-kpi-amount" id="selectedDayAmount">14 850 DH</strong>
+              <h3>Rotation Flotte</h3>
+              <p>Véhicules loués vs maintenance</p>
             </div>
-            <div class="mini-bars-icon" aria-hidden="true">
-              <span></span><span></span><span></span>
-            </div>
+            <span class="arrow-sq">↗</span>
           </div>
-        </article>
-
-        <!-- CARTE 3 : ROTATION FLOTTE -->
-        <article class="dash-card card-fleet-activity">
-          <div class="card-top">
-            <div>
-              <h2 class="card-title">Rotation flotte</h2>
-              <p class="card-sub" id="fleetSubLabel">Cette semaine</p>
-            </div>
-            <div class="seg-pills" id="fleetRangePills">
-              <button type="button" class="seg-btn" data-range="today">Jour</button>
-              <button type="button" class="seg-btn active" data-range="week">Semaine</button>
-              <button type="button" class="seg-btn" data-range="month">Mois</button>
-            </div>
-          </div>
-
-          <div class="kpi-row compact">
-            <div class="kpi-block">
-              <div class="kpi-value-group">
-                <span class="kpi-big" id="kpiTotalVehicles">68</span>
-              </div>
-              <span class="kpi-caption">Véhicules au parc</span>
-            </div>
-
-            <div class="stat-mini-box">
-              <span class="dot-emerald"></span>
-              <div>
-                <strong id="kpiRentedCount">42</strong>
-                <small>Loués</small>
-              </div>
-            </div>
-
-            <div class="stat-mini-box">
-              <span class="dot-amber"></span>
-              <div>
-                <strong id="kpiMaintenanceCount">6</strong>
-                <small>Maintenance</small>
-              </div>
-            </div>
-          </div>
-
-          <div class="chart-wrap-bar">
+          <div class="chart-box">
             <canvas id="chartFleetBar"></canvas>
           </div>
-        </article>
-      </section>
+        </section>
 
-      <section class="row-bottom">
-        <!-- CARTE 4 : TOP VÉHICULES -->
-        <article class="dash-card card-top-cars">
-          <div class="card-top">
-            <h2 class="card-title">Top véhicules</h2>
-            <select id="carCategoryFilter" class="mini-select">
-              <option value="all">Toutes cat.</option>
-              <option value="citadine">Citadine</option>
-              <option value="suv">SUV</option>
-              <option value="berline">Berline</option>
-            </select>
-          </div>
-
-          <ul class="top-cars-list" id="topCarsList"></ul>
-        </article>
-
-        <!-- CARTE 5 : PROFIL CLIENTS -->
-        <article class="dash-card card-clients-mix">
-          <div class="card-top">
-            <h2 class="card-title">Profil clients</h2>
-            <span class="pill-badge" id="totalClientsBadge">312 clients</span>
-          </div>
-
-          <div class="chart-wrap-doughnut">
-            <canvas id="chartClientsDoughnut"></canvas>
-            <div class="doughnut-center">
-              <strong id="doughnutMainPct">54%</strong>
-              <span>Particuliers</span>
+        <!-- BAS DROITE : CARTE SOMBRE RÉPARTITION & TOP MODÈLES -->
+        <section class="bottom-card dark-feature-card">
+          <div class="card-head-row">
+            <div>
+              <h3>Réseau Agences &amp; Clients</h3>
+              <p>Casablanca • Rabat • Marrakech</p>
             </div>
+            <span class="arrow-sq dark-sq">↗</span>
           </div>
 
-          <div class="legend-pills" id="clientLegend">
-            <span class="lg-item"><i class="lg-emerald"></i> Particuliers (54%)</span>
-            <span class="lg-item"><i class="lg-teal"></i> Entreprises (31%)</span>
-            <span class="lg-item"><i class="lg-blue"></i> Chauffeurs (15%)</span>
+          <div class="agency-mini-list" id="cityRankingList"></div>
+
+          <div class="dark-bottom-stat">
+            <div>
+              <small>Clients actifs</small>
+              <strong>312 dossiers</strong>
+            </div>
+            <strong class="red-highlight">3 150 DH / loc.</strong>
           </div>
-        </article>
-
-        <!-- CARTE 6 : REVENUS PAR VILLE & FACTURATION -->
-        <article class="dash-card card-agencies">
-          <div class="agencies-left">
-            <div class="card-top">
-              <div>
-                <h2 class="card-title">Revenus par ville</h2>
-                <p class="card-sub">Répartition mensuelle (DH)</p>
-              </div>
-              <button type="button" class="arrow-circle sm" id="switchSubChartBtn"
-                title="Basculer indicateur DH">↻</button>
-            </div>
-
-            <div class="chart-wrap-agency">
-              <canvas id="chartAgencyBar"></canvas>
-            </div>
-
-            <div class="chart-wrap-saad" title="Évolution panier moyen & factures (DH)">
-              <canvas id="chartSaadTrend"></canvas>
-            </div>
-          </div>
-
-          <div class="agencies-right">
-            <div class="total-world-box">
-              <span class="big-dh" id="kpiTotalMadYear">1 482 900 DH</span>
-              <span class="kpi-caption">Volume annuel cumulé</span>
-            </div>
-
-            <div class="city-ranking" id="cityRankingList"></div>
-          </div>
-        </article>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </div>
 
   <script src="auth.js"></script>

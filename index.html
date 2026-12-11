@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARES — Connexion AutoFleet Manager</title>
+  <title>ARES — Connexion AutoFleet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
@@ -13,103 +13,122 @@
 </head>
 
 <body class="login-page">
-  <div class="studio-bg" aria-hidden="true"></div>
-  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="ambient-red-glow" aria-hidden="true"></div>
 
-  <!-- Topbar ARES -->
   <header class="top-nav">
-    <a href="index.html" class="login-logo" aria-label="ARES">
+    <a href="index.html" class="brand-mark" aria-label="ARES">
+      <span class="brand-hex">A</span>
       <img src="assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1)_2.jpeg" alt="ARES" class="login-logo-img"
-        onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
       <span class="login-logo-texte">ARES</span>
     </a>
 
     <div class="top-actions">
+      <span class="location-pill">📍 Casablanca, MA</span>
       <button type="button" class="pill-btn" id="aboutModalBtn">À propos</button>
-      <button type="button" class="pill-btn" id="themeToggleBtn" title="Changer le thème">☀️ Clair</button>
     </div>
   </header>
 
-  <!-- Carte centrale Glassmorphism ARES -->
-  <main class="login-stage">
-    <div class="glass-card">
-      <div class="card-badge">ARES FLEET OS • MAD</div>
-      <div class="card-header">
-        <h1>Bienvenue !</h1>
-        <p>Connectez-vous à votre espace de gestion AutoFleet.</p>
+  <main class="login-3d-stage">
+    <!-- Scène 3D interactive avec le PNG véhicule -->
+    <section class="car-3d-panel" id="car3dPanel" aria-label="Aperçu véhicule 3D">
+      <div class="car-3d-badge">
+        <span class="pulse-red"></span>
+        <span>ARES FLEET 3D</span>
       </div>
 
-      <form id="loginForm" class="login-form" novalidate>
-        <div class="form-group">
-          <label class="form-label" for="usernameInput">Identifiant</label>
-          <input class="glass-input" type="text" id="usernameInput" placeholder="Ex : wail" autocomplete="username"
-            required>
+      <div class="car-3d-stage" id="car3dStage">
+        <div class="car-3d-floor" aria-hidden="true"></div>
+        <img
+          src="https://vehicle-images.carscommerce.inc/6e46-11001030/SAL1P9EU6VA686796/90aa25326c6cb1ebf4bf5733473ffae8.png"
+          alt="Véhicule ARES 3D" class="car-3d-img" id="car3dImg">
+      </div>
+
+      <div class="car-3d-caption">
+        <div>
+          <h2>Pilotez votre parc en temps réel</h2>
+          <p>Bougez la souris pour incliner le véhicule en 3D — Tarifs &amp; facturation en DH.</p>
+        </div>
+        <span class="red-chip">MAD • 2026</span>
+      </div>
+    </section>
+
+    <!-- Carte de connexion -->
+    <section class="login-card-wrap">
+      <div class="login-card">
+        <div class="card-header">
+          <h1>Bienvenue !</h1>
+          <p>Connectez-vous à votre espace AutoFleet Manager.</p>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="passwordInput">Mot de passe</label>
-          <div class="password-wrapper">
-            <input class="glass-input" type="password" id="passwordInput" placeholder="••••••"
-              autocomplete="current-password" required>
-            <button type="button" class="toggle-pass-btn" id="togglePassBtn" aria-label="Afficher le mot de passe">
-              👁️
+        <form id="loginForm" class="login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="usernameInput">Identifiant</label>
+            <input class="clean-input" type="text" id="usernameInput" placeholder="Ex : wail" autocomplete="username"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="passwordInput">Mot de passe</label>
+            <div class="password-wrapper">
+              <input class="clean-input" type="password" id="passwordInput" placeholder="••••••"
+                autocomplete="current-password" required>
+              <button type="button" class="toggle-pass-btn" id="togglePassBtn" aria-label="Afficher le mot de passe">
+                👁️
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rememberMe" checked>
+              <span>Se souvenir de moi</span>
+            </label>
+            <a href="#forgot" class="forgot-link" id="forgotPassLink">Mot de passe oublié ?</a>
+          </div>
+
+          <div id="loginError" class="login-error" role="alert" hidden></div>
+
+          <div class="action-buttons">
+            <button type="submit" class="btn-dark-primary">Connexion</button>
+            <button type="button" class="btn-light-secondary demo-fill-btn" data-user="wail" data-pass="123">
+              Compte démo
             </button>
           </div>
+        </form>
+
+        <div class="divider">
+          <span>ou accès rapide équipe</span>
         </div>
 
-        <div class="form-options">
-          <label class="checkbox-label">
-            <input type="checkbox" id="rememberMe" checked>
-            <span>Se souvenir de moi</span>
-          </label>
-          <a href="#forgot" class="forgot-link" id="forgotPassLink">Mot de passe oublié ?</a>
-        </div>
-
-        <div id="loginError" class="login-error" role="alert" hidden></div>
-
-        <div class="action-buttons">
-          <button type="submit" class="btn-solid-dark">Connexion</button>
-          <button type="button" class="btn-solid-light demo-fill-btn" data-user="wail" data-pass="123">
-            Compte démo
+        <div class="team-buttons">
+          <button type="button" class="team-btn demo-fill-btn" data-user="wail" data-pass="123">
+            <span class="dot dot-red"></span> Wail
+          </button>
+          <button type="button" class="team-btn demo-fill-btn" data-user="marwan" data-pass="123">
+            <span class="dot dot-dark"></span> Marwan
+          </button>
+          <button type="button" class="team-btn demo-fill-btn" data-user="saad" data-pass="123">
+            <span class="dot dot-slate"></span> Saad
           </button>
         </div>
-      </form>
 
-      <div class="divider">
-        <span>ou accès rapide équipe</span>
+        <p class="test-hint">
+          Test : <code>wail</code> / <code>123</code> — <code>marwan</code> / <code>123</code> — <code>saad</code> /
+          <code>123</code>
+        </p>
       </div>
-
-      <div class="team-buttons">
-        <button type="button" class="team-btn demo-fill-btn" data-user="wail" data-pass="123"
-          title="Locations & Factures">
-          <span class="dot dot-emerald"></span> Wail
-        </button>
-        <button type="button" class="team-btn demo-fill-btn" data-user="marwan" data-pass="123"
-          title="Voitures & Maintenances">
-          <span class="dot dot-teal"></span> Marwan
-        </button>
-        <button type="button" class="team-btn demo-fill-btn" data-user="saad" data-pass="123"
-          title="Clients & Chauffeurs">
-          <span class="dot dot-blue"></span> Saad
-        </button>
-      </div>
-
-      <p class="test-hint">
-        Test : <code>wail</code> / <code>123</code> — <code>marwan</code> / <code>123</code> — <code>saad</code> /
-        <code>123</code>
-      </p>
-    </div>
+    </section>
   </main>
 
-  <!-- Modale À propos -->
-  <dialog id="aboutDialog" class="about-dialog">
+  <dialog id="aboutDialog" class="clean-dialog">
     <div class="dialog-content">
       <div class="dialog-header">
         <h3>ARES — AutoFleet Manager</h3>
         <button type="button" class="close-dialog" id="closeAboutBtn" aria-label="Fermer">✕</button>
       </div>
       <p>
-        Plateforme modulaire de location automobile en Dirhams (DH) avec persistance locale instantanée via
+        Plateforme modulaire de gestion de location automobile en Dirhams (DH) avec persistance locale via
         <code>localStorage</code>.
       </p>
       <ul class="modules-list">
