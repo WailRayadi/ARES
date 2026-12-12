@@ -141,7 +141,6 @@ body.fleet-ui-body {
   flex-wrap: wrap;
 }
 
-/* Capsule localisation avec icône pin monochrome */
 .loc-pill {
   display: inline-flex;
   align-items: center;
@@ -256,7 +255,8 @@ body.fleet-ui-body {
   text-decoration: none;
   display: grid;
   place-items: center;
-  font-size: 0.92rem;
+  font-size: 0.96rem;
+  font-weight: 800;
   cursor: pointer;
   color: var(--text-main);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
@@ -391,23 +391,17 @@ body.fleet-ui-body {
   margin-bottom: 10px;
 }
 
-.stat-icon-lime-img {
+.stat-icon-lime {
   width: 34px;
   height: 34px;
   border-radius: 11px;
   background: var(--accent-lime);
+  color: #111315;
   display: grid;
   place-items: center;
-  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 800;
   flex-shrink: 0;
-}
-
-.bolt-3d-img {
-  width: 24px;
-  height: 24px;
-  object-fit: cover;
-  border-radius: 6px;
-  mix-blend-mode: multiply;
 }
 
 .stat-icon-dark {
@@ -418,7 +412,8 @@ body.fleet-ui-body {
   color: #ffffff;
   display: grid;
   place-items: center;
-  font-size: 0.95rem;
+  font-size: 1rem;
+  font-weight: 800;
   flex-shrink: 0;
 }
 
