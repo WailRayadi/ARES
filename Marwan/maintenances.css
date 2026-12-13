@@ -1,10 +1,35 @@
-/* ==========================================================================
-   maintenances.css — Styles de la page Maintenances (Marwan)
-   ========================================================================== */
+@import url("voitures.css");
+
+.maint-kpi-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
 
 .maint-desc {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   margin-top: 2px;
+}
+
+.ares-textarea {
+  border: 1px solid var(--border-soft);
+  background: #f6f7f8;
+  color: var(--text-main);
+  border-radius: 14px;
+  padding: 10px 13px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  resize: vertical;
+  outline: none;
+}
+
+.ares-textarea:focus {
+  border-color: var(--card-dark);
+  background: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .maint-kpi-grid {
+    grid-template-columns: 1fr;
+  }
 }
