@@ -1,153 +1,256 @@
-/* ==========================================================================
-   voitures.js — Gestion CRUD du parc automobile (Marwan)
-   ========================================================================== */
-document.addEventListener("DOMContentLoaded", function () {
-  const user = window.Layout.render({
-    basePrefix: "../",
-    activePage: "voitures",
-    pageTitle: "Gestion des Voitures"
+function verifierConnexion() {
+  if (window.AutoFleetAuth) {
+    var session = window.AutoFleetAuth.getSession();
+    if (!session) {
+      window.location.replace("../index.html");
+      return null;
+    }
+    return session;
+  }
+  return { name: "Marwan", role: "Administrateur" };
+}
+
+function afficherUtilisateur(user) {
+  var nom = user.name || user.username || "Marwan";
+  var role = user.role || "Administrateur";
+  document.getElementById("currentUserName").textContent = nom;
+  document.getElementById("currentUserRole").textContent = role;
+
+  var initiales = nom
+    .trim()
+    .split(/\s+/)
+    .map(function (mot) { return mot[0]; })
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  document.getElementById("userAvatar").textContent = initiales || "MA";
+}
+
+function afficherMessage(texte) {
+  var box = document.createElement("div");
+  box.textContent = texte;
+  box.style.position = "fixed";
+  box.style.bottom = "20px";
+  box.style.right = "20px";
+  box.style.background = "#111315";
+  box.style.color = "#c7f432";
+  box.style.padding = "10px 18px";
+  box.style.borderRadius = "999px";
+  box.style.fontWeight = "700";
+  box.style.fontSize = "0.82rem";
+  box.style.zIndex = "200";
+  document.body.appendChild(box);
+  setTimeout(function () {
+    box.remove();
+  }, 2600);
+}
+
+var LOGOS_MARQUES = {
+  audi: "logos/audi.png",
+  bmw: "logos/bmw.png",
+  citroen: "logos/citroen.png",
+  "citroën": "logos/citroen.png",
+  dacia: "logos/dacia.png",
+  fiat: "logos/fiat.png",
+  ford: "logos/ford.png",
+  hyundai: "logos/hyundai.png",
+  kia: "logos/kia.png",
+  mercedes: "logos/mercedes.png",
+  "mercedes-benz": "logos/mercedes.png",
+  nissan: "logos/nissan.png",
+  opel: "logos/opel.png",
+  peugeot: "logos/peugeot.png",
+  renault: "logos/renault.png",
+  seat: "logos/seat.png",
+  skoda: "logos/skoda.png",
+  "škoda": "logos/skoda.png",
+  toyota: "logos/toyota.png",
+  volkswagen: "logos/volkswagen.png",
+  vw: "logos/volkswagen.png"
+};
+
+function obtenirLogoMarque(marque) {
+  var texte = String(marque || "").trim().toLowerCase();
+  if (LOGOS_MARQUES[texte]) {
+    return LOGOS_MARQUES[texte];
+  }
+  var cles = Object.keys(LOGOS_MARQUES);
+  for (var i = 0; i < cles.length; i++) {
+    if (texte.indexOf(cles[i]) !== -1) {
+      return LOGOS_MARQUES[cles[i]];
+    }
+  }
+  return "logos/icon-voiture-gratuit.webp";
+}
+
+function afficherKpis(voitures) {
+  var dispo = voitures.filter(function (v) { return v.statut === "Disponible"; }).length;
+  var louees = voitures.filter(function (v) { return v.statut === "Louée"; }).length;
+  var maint = voitures.filter(function (v) { return v.statut === "En maintenance"; }).length;
+
+  var sommePrix = 0;
+  for (var i = 0; i < voitures.length; i++) {
+    sommePrix += Number(voitures[i].prixJour || 0);
+  }
+  var prixMoyen = voitures.length > 0 ? Math.round(sommePrix / voitures.length) : 0;
+
+  document.getElementById("voituresKpis").innerHTML =
+    '<div class="ares-kpi-card"><div><div class="ares-kpi-label">Total véhicules</div><div class="ares-kpi-value">' + voitures.length + '</div></div><div class="ares-kpi-icon dark"><img class="kpi-img" src="logos/icon-voiture-gratuit.webp" alt="Voitures"></div></div>' +
+    '<div class="ares-kpi-card"><div><div class="ares-kpi-label">Disponibles</div><div class="ares-kpi-value">' + dispo + '</div></div><div class="ares-kpi-icon lime"><img class="kpi-img" src="logos/check-verif.png" alt="Disponibles"></div></div>' +
+    '<div class="ares-kpi-card"><div><div class="ares-kpi-label">Location / Maint.</div><div class="ares-kpi-value">' + louees + ' / ' + maint + '</div></div><div class="ares-kpi-icon gray"><img class="kpi-img" src="logos/maintenance-icon-12.png" alt="Maintenance"></div></div>' +
+    '<div class="ares-kpi-card"><div><div class="ares-kpi-label">Tarif moyen / jour</div><div class="ares-kpi-value">' + window.Crud.formatMoney(prixMoyen) + '</div></div><div class="ares-kpi-icon lime"><img class="kpi-img" src="logos/7500362.png" alt="Tarif"></div></div>';
+}
+
+function filtrerVoitures(voitures) {
+  var recherche = document.getElementById("searchVoitureInput").value.trim().toLowerCase();
+  var statut = document.getElementById("filterVoitureStatus").value;
+  var categorie = document.getElementById("filterVoitureCat").value;
+
+  return voitures.filter(function (v) {
+    if (statut && v.statut !== statut) return false;
+    if (categorie && v.categorie !== categorie) return false;
+    if (!recherche) return true;
+    var texte = (v.marque + " " + v.modele + " " + v.immatriculation + " " + v.categorie + " " + v.carburant).toLowerCase();
+    return texte.indexOf(recherche) !== -1;
   });
+}
+
+function afficherTableauVoitures(voitures) {
+  var tbody = document.getElementById("voituresTableBody");
+  if (voitures.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucun véhicule trouvé.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = voitures.map(function (v) {
+    var logo = obtenirLogoMarque(v.marque);
+    return (
+      "<tr>" +
+      '<td><div class="car-cell"><div class="car-logo-box"><img class="car-thumb" src="' + logo + '" alt="' + window.Crud.escapeHtml(v.marque) + '"></div><div class="car-meta"><strong>' + window.Crud.escapeHtml(v.marque + " " + v.modele) + "</strong><small>Année " + window.Crud.escapeHtml(v.annee) + "</small></div></div></td>" +
+      "<td><code>" + window.Crud.escapeHtml(v.immatriculation) + "</code></td>" +
+      "<td>" + window.Crud.escapeHtml(v.categorie) + "</td>" +
+      "<td>" + window.Crud.escapeHtml(v.carburant) + "</td>" +
+      "<td>" + Number(v.kilometrage || 0).toLocaleString("fr-FR") + " km</td>" +
+      "<td><strong>" + window.Crud.formatMoney(v.prixJour) + "</strong></td>" +
+      "<td>" + window.Crud.getStatusBadge(v.statut) + "</td>" +
+      '<td class="table-actions">' +
+      '  <button type="button" class="ares-btn ares-btn-light ares-btn-sm" data-edit="' + v.id + '">Modifier</button>' +
+      '  <button type="button" class="ares-btn ares-btn-danger ares-btn-sm" data-delete="' + v.id + '">Suppr.</button>' +
+      "</td>" +
+      "</tr>"
+    );
+  }).join("");
+}
+
+function chargerPageVoitures() {
+  var voitures = window.Stockage.getAll("voitures");
+  afficherKpis(voitures);
+  afficherTableauVoitures(filtrerVoitures(voitures));
+  if (window.GraphiquesMarwan) {
+    window.GraphiquesMarwan.renderVoituresCharts(voitures);
+  }
+}
+
+function ouvrirAjoutVoiture() {
+  document.getElementById("voitureForm").reset();
+  document.getElementById("voitureId").value = "";
+  document.getElementById("voitureModalTitle").textContent = "Ajouter un véhicule";
+  document.getElementById("voiAnnee").value = "2026";
+  window.Crud.openModal("voitureModal");
+}
+
+function ouvrirModifVoiture(id) {
+  var voitures = window.Stockage.getAll("voitures");
+  var v = voitures.find(function (item) { return item.id === id; });
+  if (!v) return;
+
+  document.getElementById("voitureId").value = v.id;
+  document.getElementById("voitureModalTitle").textContent = "Modifier " + v.marque + " " + v.modele;
+  document.getElementById("voiMarque").value = v.marque;
+  document.getElementById("voiModele").value = v.modele;
+  document.getElementById("voiAnnee").value = v.annee;
+  document.getElementById("voiMatricule").value = v.immatriculation;
+  document.getElementById("voiCategorie").value = v.categorie;
+  document.getElementById("voiCarburant").value = v.carburant;
+  document.getElementById("voiPrixJour").value = v.prixJour;
+  document.getElementById("voiKilometrage").value = v.kilometrage;
+  document.getElementById("voiStatut").value = v.statut;
+  window.Crud.openModal("voitureModal");
+}
+
+function supprimerVoiture(id) {
+  if (confirm("Supprimer ce véhicule du parc ?")) {
+    window.Crud.deleteRecord("voitures", id);
+    chargerPageVoitures();
+    afficherMessage("Véhicule supprimé.");
+  }
+}
+
+function enregistrerVoiture(e) {
+  e.preventDefault();
+  var id = document.getElementById("voitureId").value;
+  var donnees = {
+    marque: document.getElementById("voiMarque").value.trim(),
+    modele: document.getElementById("voiModele").value.trim(),
+    annee: Number(document.getElementById("voiAnnee").value),
+    immatriculation: document.getElementById("voiMatricule").value.trim(),
+    categorie: document.getElementById("voiCategorie").value,
+    carburant: document.getElementById("voiCarburant").value,
+    prixJour: Number(document.getElementById("voiPrixJour").value),
+    kilometrage: Number(document.getElementById("voiKilometrage").value),
+    statut: document.getElementById("voiStatut").value
+  };
+
+  if (id) {
+    window.Crud.updateRecord("voitures", id, donnees);
+    afficherMessage("Véhicule mis à jour.");
+  } else {
+    window.Crud.createRecord("voitures", "VOI", donnees);
+    afficherMessage("Véhicule ajouté au parc.");
+  }
+
+  window.Crud.closeModal("voitureModal");
+  chargerPageVoitures();
+}
+
+function exporterVoituresCsv() {
+  var voitures = window.Stockage.getAll("voitures");
+  var lignes = voitures.map(function (v) {
+    return [v.id, v.marque, v.modele, v.annee, v.immatriculation, v.categorie, v.carburant, v.kilometrage, v.prixJour, v.statut];
+  });
+  window.Crud.exportCsv("voitures.csv", ["ID", "Marque", "Modele", "Annee", "Immatriculation", "Categorie", "Carburant", "Kilometrage", "PrixJour", "Statut"], lignes);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  var user = verifierConnexion();
   if (!user) return;
+  afficherUtilisateur(user);
 
   window.Crud.bindModalClose("voitureModal");
 
-  const searchInput = document.getElementById("searchVoitureInput");
-  const statusFilter = document.getElementById("filterVoitureStatus");
-  const catFilter = document.getElementById("filterVoitureCat");
-  const form = document.getElementById("voitureForm");
+  document.getElementById("addVoitureBtn").addEventListener("click", ouvrirAjoutVoiture);
+  document.getElementById("exportVoituresBtn").addEventListener("click", exporterVoituresCsv);
+  document.getElementById("voitureForm").addEventListener("submit", enregistrerVoiture);
+  document.getElementById("searchVoitureInput").addEventListener("input", chargerPageVoitures);
+  document.getElementById("filterVoitureStatus").addEventListener("change", chargerPageVoitures);
+  document.getElementById("filterVoitureCat").addEventListener("change", chargerPageVoitures);
 
-  function render() {
-    const voitures = window.Stockage.getAll("voitures");
-    const q = searchInput.value.trim().toLowerCase();
-    const st = statusFilter.value;
-    const cat = catFilter.value;
-
-    const dispo = voitures.filter(function (v) { return v.statut === "Disponible"; }).length;
-    const louees = voitures.filter(function (v) { return v.statut === "Louée"; }).length;
-    const maint = voitures.filter(function (v) { return v.statut === "En maintenance"; }).length;
-    const avgPrice = voitures.length
-      ? Math.round(voitures.reduce(function (s, v) { return s + Number(v.prixJour || 0); }, 0) / voitures.length)
-      : 0;
-
-    document.getElementById("voituresKpis").innerHTML =
-      '<div class="kpi-card"><div><div class="kpi-label">Total véhicules</div><div class="kpi-value">' + voitures.length + '</div></div><div class="kpi-icon blue">🚗</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">Disponibles</div><div class="kpi-value">' + dispo + '</div></div><div class="kpi-icon green">✅</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">En location / Maint.</div><div class="kpi-value">' + louees + ' / ' + maint + '</div></div><div class="kpi-icon amber">🔧</div></div>' +
-      '<div class="kpi-card"><div><div class="kpi-label">Tarif moyen / jour</div><div class="kpi-value">' + window.Crud.formatMoney(avgPrice) + '</div></div><div class="kpi-icon cyan">🏷️</div></div>';
-
-    const filtered = voitures.filter(function (v) {
-      if (st && v.statut !== st) return false;
-      if (cat && v.categorie !== cat) return false;
-      if (!q) return true;
-      return [v.marque, v.modele, v.immatriculation, v.categorie, v.carburant].join(" ").toLowerCase().indexOf(q) !== -1;
-    });
-
-    const tbody = document.getElementById("voituresTableBody");
-    if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucun véhicule trouvé.</td></tr>';
-    } else {
-      tbody.innerHTML = filtered.map(function (v) {
-        return (
-          "<tr>" +
-          '<td><div class="car-cell"><img class="car-thumb" src="../Wail/assets/car-placeholder.svg" alt="Voiture"><div class="car-meta"><strong>' + window.Crud.escapeHtml(v.marque + " " + v.modele) + "</strong><small>Année " + window.Crud.escapeHtml(v.annee) + "</small></div></div></td>" +
-          "<td><code>" + window.Crud.escapeHtml(v.immatriculation) + "</code></td>" +
-          "<td>" + window.Crud.escapeHtml(v.categorie) + "</td>" +
-          "<td>" + window.Crud.escapeHtml(v.carburant) + "</td>" +
-          "<td>" + Number(v.kilometrage || 0).toLocaleString("fr-FR") + " km</td>" +
-          "<td><strong>" + window.Crud.formatMoney(v.prixJour) + "</strong></td>" +
-          "<td>" + window.Crud.getStatusBadge(v.statut) + "</td>" +
-          '<td class="table-actions">' +
-          '  <button type="button" class="btn btn-secondary btn-sm" data-edit="' + v.id + '">Modifier</button>' +
-          '  <button type="button" class="btn btn-danger btn-sm" data-delete="' + v.id + '">Suppr.</button>' +
-          "</td>" +
-          "</tr>"
-        );
-      }).join("");
-    }
-
-    if (window.GraphiquesMarwan) {
-      window.GraphiquesMarwan.renderVoituresCharts(voitures);
-    }
-  }
-
-  document.getElementById("addVoitureBtn").addEventListener("click", function () {
-    form.reset();
-    document.getElementById("voitureId").value = "";
-    document.getElementById("voitureModalTitle").textContent = "Ajouter un véhicule";
-    document.getElementById("voiAnnee").value = "2024";
-    window.Crud.openModal("voitureModal");
+  document.getElementById("logoutRailBtn").addEventListener("click", function () {
+    if (window.AutoFleetAuth) window.AutoFleetAuth.logout("../index.html");
   });
 
   document.getElementById("voituresTableBody").addEventListener("click", function (e) {
-    const editId = e.target.getAttribute("data-edit");
-    const delId = e.target.getAttribute("data-delete");
-    if (editId) {
-      const v = window.Stockage.getAll("voitures").find(function (x) { return x.id === editId; });
-      if (!v) return;
-      document.getElementById("voitureId").value = v.id;
-      document.getElementById("voitureModalTitle").textContent = "Modifier " + v.marque + " " + v.modele;
-      document.getElementById("voiMarque").value = v.marque;
-      document.getElementById("voiModele").value = v.modele;
-      document.getElementById("voiAnnee").value = v.annee;
-      document.getElementById("voiMatricule").value = v.immatriculation;
-      document.getElementById("voiCategorie").value = v.categorie;
-      document.getElementById("voiCarburant").value = v.carburant;
-      document.getElementById("voiPrixJour").value = v.prixJour;
-      document.getElementById("voiKilometrage").value = v.kilometrage;
-      document.getElementById("voiStatut").value = v.statut;
-      window.Crud.openModal("voitureModal");
-    } else if (delId) {
-      if (confirm("Supprimer ce véhicule du parc ?")) {
-        window.Crud.deleteRecord("voitures", delId);
-        render();
-        window.Layout.showToast("Véhicule supprimé.", "warning");
-      }
-    }
+    var editId = e.target.getAttribute("data-edit");
+    var delId = e.target.getAttribute("data-delete");
+    if (editId) ouvrirModifVoiture(editId);
+    if (delId) supprimerVoiture(delId);
   });
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    const id = document.getElementById("voitureId").value;
-    const payload = {
-      marque: document.getElementById("voiMarque").value.trim(),
-      modele: document.getElementById("voiModele").value.trim(),
-      annee: Number(document.getElementById("voiAnnee").value),
-      immatriculation: document.getElementById("voiMatricule").value.trim(),
-      categorie: document.getElementById("voiCategorie").value,
-      carburant: document.getElementById("voiCarburant").value,
-      prixJour: Number(document.getElementById("voiPrixJour").value),
-      kilometrage: Number(document.getElementById("voiKilometrage").value),
-      statut: document.getElementById("voiStatut").value
-    };
-
-    if (id) {
-      window.Crud.updateRecord("voitures", id, payload);
-      window.Layout.showToast("Véhicule mis à jour.", "success");
-    } else {
-      window.Crud.createRecord("voitures", "VOI", payload);
-      window.Layout.showToast("Véhicule ajouté au parc.", "success");
-    }
-    window.Crud.closeModal("voitureModal");
-    render();
-  });
-
-  document.getElementById("exportVoituresBtn").addEventListener("click", function () {
-    const voitures = window.Stockage.getAll("voitures");
-    const rows = voitures.map(function (v) {
-      return [v.id, v.marque, v.modele, v.annee, v.immatriculation, v.categorie, v.carburant, v.kilometrage, v.prixJour, v.statut];
-    });
-    window.Crud.exportCsv("voitures.csv", ["ID", "Marque", "Modele", "Annee", "Immatriculation", "Categorie", "Carburant", "Kilometrage", "PrixJour", "Statut"], rows);
-  });
-
-  searchInput.addEventListener("input", render);
-  statusFilter.addEventListener("change", render);
-  catFilter.addEventListener("change", render);
   window.addEventListener("resize", function () {
-    if (window.GraphiquesMarwan) window.GraphiquesMarwan.renderVoituresCharts(window.Stockage.getAll("voitures"));
-  });
-  window.addEventListener("autofleet:themechange", function () {
-    if (window.GraphiquesMarwan) window.GraphiquesMarwan.renderVoituresCharts(window.Stockage.getAll("voitures"));
+    if (window.GraphiquesMarwan) {
+      window.GraphiquesMarwan.renderVoituresCharts(window.Stockage.getAll("voitures"));
+    }
   });
 
-  render();
+  chargerPageVoitures();
 });

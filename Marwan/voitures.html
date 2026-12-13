@@ -1,101 +1,141 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Voitures — AutoFleet Manager</title>
-  <link rel="stylesheet" href="../Wail/theme.css">
+  <title>ARES — Voitures</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../Wail/dashboard.css">
   <link rel="stylesheet" href="voitures.css">
 </head>
-<body>
-  <div id="appShell">
-    <section class="kpi-grid" id="voituresKpis"></section>
 
-    <section class="charts-grid">
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">Répartition par catégorie</h3></div>
-        <div class="card-body"><div class="chart-canvas-wrap"><canvas id="voituresCategoryChart"></canvas></div></div>
+<body class="fleet-ui-body">
+  <div class="fleet-app-frame">
+    <header class="top-bar liquid-glass-bar">
+      <div class="top-brand">
+        <a href="../Wail/dashboard.html" class="brand-link" aria-label="ARES">
+          <span class="brand-hex">A</span>
+          <span class="dash-logo-text" style="display:inline-block;">ARES</span>
+        </a>
       </div>
-      <div class="card">
-        <div class="card-header"><h3 class="card-title">Motorisations du parc</h3></div>
-        <div class="card-body"><div class="chart-canvas-wrap"><canvas id="voituresFuelChart"></canvas></div></div>
-      </div>
-    </section>
 
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Parc Automobile (Marwan)</h2>
-        <div class="toolbar-filters">
-          <input type="search" id="searchVoitureInput" class="input search-input" placeholder="Rechercher marque, modèle, matricule...">
-          <select id="filterVoitureStatus" class="select">
-            <option value="">Tous les statuts</option>
-            <option value="Disponible">Disponible</option>
-            <option value="Louée">Louée</option>
-            <option value="En maintenance">En maintenance</option>
+      <nav class="center-seg-nav liquid-glass-seg" aria-label="Navigation principale">
+        <a href="../Wail/dashboard.html" class="seg-link">Dashboard</a>
+        <a href="../Wail/locations.html" class="seg-link">Locations</a>
+        <a href="../Wail/factures.html" class="seg-link">Factures</a>
+        <a href="voitures.html" class="seg-link active">Voitures</a>
+        <a href="maintenances.html" class="seg-link">Maintenances</a>
+        <a href="../Saad/clients.html" class="seg-link">Clients</a>
+        <a href="../Saad/chauffeurs.html" class="seg-link">Chauffeurs</a>
+      </nav>
+
+      <div class="top-right-tools">
+        <div class="loc-pill liquid-glass-pill">
+          <span class="mono-icon">📍&#xFE0E;</span>
+          <select id="agencyFilter" class="loc-select-clean" aria-label="Agence">
+            <option value="all">Casablanca, MA</option>
+            <option value="casablanca">Casablanca</option>
+            <option value="rabat">Rabat</option>
+            <option value="marrakech">Marrakech</option>
           </select>
-          <select id="filterVoitureCat" class="select">
-            <option value="">Toutes catégories</option>
-            <option value="Économique">Économique</option>
-            <option value="Citadine">Citadine</option>
-            <option value="Berline">Berline</option>
-            <option value="SUV">SUV</option>
-            <option value="Luxe">Luxe</option>
-          </select>
-          <button type="button" id="exportVoituresBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
-          <button type="button" id="addVoitureBtn" class="btn btn-primary btn-sm">+ Ajouter un véhicule</button>
+        </div>
+
+        <div class="user-pill liquid-glass-pill">
+          <div class="avatar-circle" id="userAvatar">MA</div>
+          <div class="user-info">
+            <strong id="currentUserName">Marwan</strong>
+            <span id="currentUserRole">Administrateur</span>
+          </div>
+          <button type="button" class="exit-btn" id="logoutBtn">Quitter</button>
         </div>
       </div>
+    </header>
 
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Véhicule</th>
-              <th>Immatriculation</th>
-              <th>Catégorie</th>
-              <th>Carburant</th>
-              <th>Kilométrage</th>
-              <th>Tarif / jour</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="voituresTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    <div class="workspace-body">
+      <aside class="side-rail liquid-glass-rail" aria-label="Raccourcis">
+        <div class="rail-group liquid-pill-group">
+          <a href="../Wail/dashboard.html" class="rail-btn" title="Dashboard & Flotte">
+            <span class="mono-icon">🚗&#xFE0E;</span>
+          </a>
+          <a href="../Wail/locations.html" class="rail-btn" title="Locations">
+            <span class="mono-icon">⚡&#xFE0E;</span>
+          </a>
+          <a href="../Wail/factures.html" class="rail-btn" title="Factures">
+            <span class="mono-icon">📄&#xFE0E;</span>
+          </a>
+          <a href="voitures.html" class="rail-btn active" title="Voitures">
+            <span class="mono-icon">◎</span>
+          </a>
+          <a href="maintenances.html" class="rail-btn" title="Maintenances">
+            <span class="mono-icon">🔧&#xFE0E;</span>
+          </a>
+          <a href="../Saad/clients.html" class="rail-btn" title="Clients">
+            <span class="mono-icon">💬&#xFE0E;</span>
+          </a>
+        </div>
 
-  <!-- Modal Voiture -->
-  <div class="modal-backdrop" id="voitureModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title" id="voitureModalTitle">Ajouter un véhicule</h3>
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
-      </div>
-      <form id="voitureForm">
-        <div class="modal-body">
-          <input type="hidden" id="voitureId">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label" for="voiMarque">Marque *</label>
-              <input type="text" id="voiMarque" class="input" required placeholder="Ex : Dacia">
+        <div class="rail-group liquid-pill-group bottom">
+          <button type="button" class="rail-btn" id="logoutRailBtn" title="Déconnexion">
+            <span class="mono-icon">↩&#xFE0E;</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="marwan-main">
+        <section class="marwan-hero">
+          <div>
+            <span class="hero-badge">Parc Automobile • Marwan</span>
+            <h1 class="hero-title">Gestion des Voitures</h1>
+            <p class="hero-sub">Suivi complet des véhicules, tarifs journaliers et disponibilités.</p>
+          </div>
+          <div class="hero-actions">
+            <button type="button" id="exportVoituresBtn" class="ares-btn ares-btn-light">Exporter CSV</button>
+            <button type="button" id="addVoitureBtn" class="ares-btn ares-btn-lime">+ Ajouter un véhicule</button>
+          </div>
+        </section>
+
+        <section class="ares-kpi-grid" id="voituresKpis"></section>
+
+        <section class="ares-charts-grid">
+          <div class="ares-card">
+            <div class="ares-card-head">
+              <h3>Répartition par catégorie</h3>
+              <span class="ares-pill-tag">Parc actif</span>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="voiModele">Modèle *</label>
-              <input type="text" id="voiModele" class="input" required placeholder="Ex : Sandero">
+            <div class="chart-canvas-wrap">
+              <canvas id="voituresCategoryChart"></canvas>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="voiAnnee">Année *</label>
-              <input type="number" id="voiAnnee" class="input" min="2010" max="2030" required>
+          </div>
+          <div class="ares-card">
+            <div class="ares-card-head">
+              <h3>Motorisations du parc</h3>
+              <span class="ares-pill-tag">Carburant</span>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="voiMatricule">Immatriculation *</label>
-              <input type="text" id="voiMatricule" class="input" required placeholder="Ex : 12345-A-1">
+            <div class="chart-canvas-wrap">
+              <canvas id="voituresFuelChart"></canvas>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="voiCategorie">Catégorie</label>
-              <select id="voiCategorie" class="select">
+          </div>
+        </section>
+
+        <section class="ares-card">
+          <div class="ares-card-head">
+            <div>
+              <h3>Liste des véhicules</h3>
+              <p class="ares-muted">Filtrez par statut, catégorie ou recherchez un matricule</p>
+            </div>
+            <div class="toolbar-filters">
+              <input type="search" id="searchVoitureInput" class="ares-input" placeholder="Rechercher marque, modèle, matricule...">
+              <select id="filterVoitureStatus" class="ares-select">
+                <option value="">Tous les statuts</option>
+                <option value="Disponible">Disponible</option>
+                <option value="Louée">Louée</option>
+                <option value="En maintenance">En maintenance</option>
+              </select>
+              <select id="filterVoitureCat" class="ares-select">
+                <option value="">Toutes catégories</option>
                 <option value="Économique">Économique</option>
                 <option value="Citadine">Citadine</option>
                 <option value="Berline">Berline</option>
@@ -103,26 +143,86 @@
                 <option value="Luxe">Luxe</option>
               </select>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="voiCarburant">Carburant</label>
-              <select id="voiCarburant" class="select">
+          </div>
+
+          <div class="table-responsive">
+            <table class="ares-table">
+              <thead>
+                <tr>
+                  <th>Véhicule</th>
+                  <th>Immatriculation</th>
+                  <th>Catégorie</th>
+                  <th>Carburant</th>
+                  <th>Kilométrage</th>
+                  <th>Tarif / jour</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="voituresTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="ares-modal-backdrop" id="voitureModal">
+    <div class="ares-modal">
+      <div class="ares-modal-head">
+        <h3 id="voitureModalTitle">Ajouter un véhicule</h3>
+        <button type="button" class="ares-modal-close" data-close-modal>&times;</button>
+      </div>
+      <form id="voitureForm">
+        <div class="ares-modal-body">
+          <input type="hidden" id="voitureId">
+          <div class="ares-form-grid">
+            <div class="ares-form-group">
+              <label for="voiMarque">Marque *</label>
+              <input type="text" id="voiMarque" class="ares-input" required placeholder="Ex : Dacia">
+            </div>
+            <div class="ares-form-group">
+              <label for="voiModele">Modèle *</label>
+              <input type="text" id="voiModele" class="ares-input" required placeholder="Ex : Sandero">
+            </div>
+            <div class="ares-form-group">
+              <label for="voiAnnee">Année *</label>
+              <input type="number" id="voiAnnee" class="ares-input" min="2010" max="2030" required>
+            </div>
+            <div class="ares-form-group">
+              <label for="voiMatricule">Immatriculation *</label>
+              <input type="text" id="voiMatricule" class="ares-input" required placeholder="Ex : 12345-A-1">
+            </div>
+            <div class="ares-form-group">
+              <label for="voiCategorie">Catégorie</label>
+              <select id="voiCategorie" class="ares-select">
+                <option value="Économique">Économique</option>
+                <option value="Citadine">Citadine</option>
+                <option value="Berline">Berline</option>
+                <option value="SUV">SUV</option>
+                <option value="Luxe">Luxe</option>
+              </select>
+            </div>
+            <div class="ares-form-group">
+              <label for="voiCarburant">Carburant</label>
+              <select id="voiCarburant" class="ares-select">
                 <option value="Diesel">Diesel</option>
                 <option value="Essence">Essence</option>
                 <option value="Hybride">Hybride</option>
                 <option value="Électrique">Électrique</option>
               </select>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="voiPrixJour">Prix / jour (DH) *</label>
-              <input type="number" id="voiPrixJour" class="input" min="50" required>
+            <div class="ares-form-group">
+              <label for="voiPrixJour">Prix / jour (DH) *</label>
+              <input type="number" id="voiPrixJour" class="ares-input" min="50" required>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="voiKilometrage">Kilométrage (km) *</label>
-              <input type="number" id="voiKilometrage" class="input" min="0" required>
+            <div class="ares-form-group">
+              <label for="voiKilometrage">Kilométrage (km) *</label>
+              <input type="number" id="voiKilometrage" class="ares-input" min="0" required>
             </div>
-            <div class="form-group full">
-              <label class="form-label" for="voiStatut">Statut</label>
-              <select id="voiStatut" class="select">
+            <div class="ares-form-group full">
+              <label for="voiStatut">Statut</label>
+              <select id="voiStatut" class="ares-select">
                 <option value="Disponible">Disponible</option>
                 <option value="Louée">Louée</option>
                 <option value="En maintenance">En maintenance</option>
@@ -130,9 +230,9 @@
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
-          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <div class="ares-modal-foot">
+          <button type="button" class="ares-btn ares-btn-light" data-close-modal>Annuler</button>
+          <button type="submit" class="ares-btn ares-btn-dark">Enregistrer</button>
         </div>
       </form>
     </div>
@@ -141,10 +241,9 @@
   <script src="../Wail/stockage.js"></script>
   <script src="../Wail/donnees.js"></script>
   <script src="../Wail/auth.js"></script>
-  <script src="../Wail/theme.js"></script>
   <script src="../Wail/crud.js"></script>
-  <script src="../Wail/layout.js"></script>
   <script src="graphiques-marwan.js"></script>
   <script src="voitures.js"></script>
 </body>
+
 </html>
