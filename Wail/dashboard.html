@@ -158,6 +158,23 @@
           <a href="../Marwan/voitures.html" class="dark-link-pill ares-tap-btn">Voir détails →</a>
         </div>
 
+        <div class="fleet-float-tooltip" id="fleetFloatTooltip" aria-hidden="true">
+          <div class="fleet-tt-head">
+            <span class="fleet-tt-dot" id="fleetTtDot"></span>
+            <strong id="fleetTtLabel">Disponible</strong>
+          </div>
+          <div class="fleet-tt-metrics">
+            <span class="fleet-tt-pct" id="fleetTtPct">0.0%</span>
+            <span class="fleet-tt-sep" aria-hidden="true"></span>
+            <span class="fleet-tt-count" id="fleetTtCount">0 véhicules</span>
+          </div>
+          <div class="fleet-tt-bar-track">
+            <div class="fleet-tt-bar-fill" id="fleetTtBar" style="width:0%;"></div>
+          </div>
+          <small class="fleet-tt-context" id="fleetTtContext">Sur un total de 0 véhicules</small>
+          <span class="fleet-tooltip-arrow" aria-hidden="true"></span>
+        </div>
+
         <div class="fleet-body-grid">
           <div class="fleet-donut-box">
             <canvas id="fleetDonutChart"></canvas>
@@ -168,10 +185,10 @@
           </div>
 
           <ul class="fleet-legend-list" id="fleetLegendList">
-            <li><span><i class="dot-green"></i>Disponible</span><strong id="fleetCntDispo">39</strong></li>
-            <li><span><i class="dot-yellow"></i>En location</span><strong id="fleetCntLoc">3</strong></li>
-            <li><span><i class="dot-orange"></i>En maintenance</span><strong id="fleetCntMaint">2</strong></li>
-            <li><span><i class="dot-red"></i>Hors service</span><strong id="fleetCntOut">1</strong></li>
+            <li data-status-idx="0"><span><i class="dot-green"></i>Disponible</span><strong id="fleetCntDispo">39</strong></li>
+            <li data-status-idx="1"><span><i class="dot-yellow"></i>En location</span><strong id="fleetCntLoc">3</strong></li>
+            <li data-status-idx="2"><span><i class="dot-orange"></i>En maintenance</span><strong id="fleetCntMaint">2</strong></li>
+            <li data-status-idx="3"><span><i class="dot-red"></i>Hors service</span><strong id="fleetCntOut">1</strong></li>
           </ul>
 
           <div class="fleet-rangerover-stage">

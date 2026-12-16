@@ -870,45 +870,148 @@
       });
     }
 
-    // 7. GRAPHIQUE 2 (Marwan) : Donut État réel de la flotte
+    // 7. GRAPHIQUE 2 (Marwan) : Donut État réel de la flotte + Infobulle flottante synchronisée
     const fleetCanvas = document.getElementById("fleetDonutChart");
+    const fleetPanelCard = document.querySelector(".fleet-panel-card");
+    const fleetTooltipEl = document.getElementById("fleetFloatTooltip");
+    const fleetLegendItems = document.querySelectorAll("#fleetLegendList li[data-status-idx]");
+
+    const fleetStatusMeta = [
+      { label: "Disponible", count: dispoCars, color: "#A3E635" },
+      { label: "En location", count: rentedCars, color: "#facc15" },
+      { label: "En maintenance", count: maintCars, color: "#f97316" },
+      { label: "Hors service", count: outCars, color: "#ef4444" }
+    ];
+
+    let fleetChartInstance = null;
+
+    function showFleetTooltip(idx, anchorX, anchorY) {
+      if (!fleetTooltipEl || idx == null || idx < 0 || idx >= fleetStatusMeta.length) return;
+      const item = fleetStatusMeta[idx];
+      const pct = totalCars > 0 ? (item.count / totalCars) * 100 : 0;
+
+      const dotEl = document.getElementById("fleetTtDot");
+      const lblEl = document.getElementById("fleetTtLabel");
+      const pctEl = document.getElementById("fleetTtPct");
+      const cntEl = document.getElementById("fleetTtCount");
+      const barEl = document.getElementById("fleetTtBar");
+      const ctxEl = document.getElementById("fleetTtContext");
+
+      if (dotEl) dotEl.style.background = item.color;
+      if (lblEl) lblEl.textContent = item.label;
+      if (pctEl) pctEl.textContent = `${pct.toFixed(1)}%`;
+      if (cntEl) cntEl.textContent = item.count === 1 ? "1 véhicule" : `${item.count} véhicules`;
+      if (barEl) {
+        barEl.style.width = `${Math.max(4, Math.min(100, pct))}%`;
+        barEl.style.background = item.color;
+      }
+      if (ctxEl) ctxEl.textContent = `Sur un total de ${totalCars} véhicules`;
+
+      if (fleetPanelCard) {
+        const cardW = fleetPanelCard.clientWidth || 440;
+        const cardH = fleetPanelCard.clientHeight || 250;
+        const ttW = 214;
+        const ttH = fleetTooltipEl.offsetHeight || 112;
+        const clampedLeft = Math.max(134, Math.min(cardW - ttW - 14, (anchorX || 134)));
+        const clampedTop = Math.max(48, Math.min(cardH - ttH - 14, (anchorY || 56)));
+        fleetTooltipEl.style.left = `${clampedLeft}px`;
+        fleetTooltipEl.style.top = `${clampedTop}px`;
+      }
+
+      fleetTooltipEl.classList.add("visible");
+      fleetLegendItems.forEach((li) => {
+        li.classList.toggle("active-hover", Number(li.dataset.statusIdx) === idx);
+      });
+    }
+
+    function hideFleetTooltip() {
+      if (fleetTooltipEl) fleetTooltipEl.classList.remove("visible");
+      fleetLegendItems.forEach((li) => li.classList.remove("active-hover"));
+    }
+
+    const fleetHaloPlugin = {
+      id: "aresFleetHalo",
+      beforeDatasetDraw(chart) {
+        const active = chart.getActiveElements();
+        chart.$aresDidSave = Boolean(active && active.length);
+        if (chart.$aresDidSave) {
+          const idx = active[0].index;
+          const color = fleetStatusMeta[idx]?.color || "#A3E635";
+          chart.ctx.save();
+          chart.ctx.shadowColor = color;
+          chart.ctx.shadowBlur = 10;
+        }
+      },
+      afterDatasetDraw(chart) {
+        if (chart.$aresDidSave) {
+          chart.ctx.restore();
+          chart.$aresDidSave = false;
+        }
+      }
+    };
+
     if (fleetCanvas && typeof Chart !== "undefined") {
-      new Chart(fleetCanvas.getContext("2d"), {
+      fleetChartInstance = new Chart(fleetCanvas.getContext("2d"), {
         type: "doughnut",
         data: {
-          labels: ["Disponible", "Louée", "En maintenance", "Hors service"],
+          labels: fleetStatusMeta.map((s) => s.label),
           datasets: [{
-            data: [dispoCars, rentedCars, maintCars, outCars],
-            backgroundColor: [NEON_LIME, "#facc15", "#f97316", "#ef4444"],
+            data: fleetStatusMeta.map((s) => s.count),
+            backgroundColor: fleetStatusMeta.map((s) => s.color),
             borderWidth: 0,
             borderRadius: 4,
             spacing: 2,
             hoverOffset: 5
           }]
         },
+        plugins: [fleetHaloPlugin],
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: { padding: 8 },
           cutout: "76%",
           animation: { duration: prefersReducedMotion() ? 0 : 850 },
+          onHover: (event, elements) => {
+            if (elements && elements.length) {
+              const el = elements[0];
+              const rect = fleetCanvas.getBoundingClientRect();
+              const cardRect = fleetPanelCard ? fleetPanelCard.getBoundingClientRect() : rect;
+              const ax = (rect.left - cardRect.left) + rect.width + 10;
+              const ay = (rect.top - cardRect.top) + Math.max(0, (el.element?.y || 48) - 42);
+              showFleetTooltip(el.index, ax, ay);
+            } else {
+              hideFleetTooltip();
+            }
+          },
           plugins: {
             legend: { display: false },
-            tooltip: {
-              backgroundColor: "#080A09",
-              borderColor: "rgba(183, 255, 0, 0.35)",
-              borderWidth: 1,
-              padding: 10,
-              callbacks: {
-                label: (c) => {
-                  const pct = totalCars > 0 ? ((c.parsed / totalCars) * 100).toFixed(1) : "0.0";
-                  return `${c.label}: ${c.parsed} (${pct}%)`;
-                }
-              }
-            }
+            tooltip: { enabled: false }
           }
         }
       });
+
+      fleetCanvas.addEventListener("mouseleave", hideFleetTooltip);
     }
+
+    fleetLegendItems.forEach((li) => {
+      const idx = Number(li.dataset.statusIdx);
+      li.addEventListener("mouseenter", () => {
+        if (fleetChartInstance) {
+          fleetChartInstance.setActiveElements([{ datasetIndex: 0, index: idx }]);
+          fleetChartInstance.update("none");
+        }
+        const cardRect = fleetPanelCard ? fleetPanelCard.getBoundingClientRect() : { left: 0, top: 0 };
+        const donutRect = fleetCanvas ? fleetCanvas.getBoundingClientRect() : li.getBoundingClientRect();
+        showFleetTooltip(idx, (donutRect.right - cardRect.left) + 10, (li.getBoundingClientRect().top - cardRect.top) - 24);
+      });
+      li.addEventListener("mouseleave", () => {
+        if (fleetChartInstance) {
+          fleetChartInstance.setActiveElements([]);
+          fleetChartInstance.update("none");
+        }
+        hideFleetTooltip();
+      });
+    });
 
     // 8. VISUALISATIONS MODERNES STYLE 1 (PILULES EMPILÉES) & STYLE 2 (ANNEAU SEGMENTÉ HACHURÉ)
     function createPillStackWidget(cfg) {
@@ -1186,141 +1289,269 @@
       renderCockpitGauges(this.value);
     });
 
-    // 9. ANALYSES COMPARATIVES 2x2 GRAND FORMAT
-    // Histogramme Coûts de maintenance (Marwan)
+    // 9. ANALYSES COMPARATIVES 2x2 GRAND FORMAT (Tooltips flottants ARES + Halo sans cadre carré)
+    function createAresInteractiveChart(canvas, opts) {
+      if (!canvas || typeof Chart === "undefined") return null;
+      const card = canvas.closest(".cockpit-chart-card");
+      if (!card) return null;
+
+      let tt = card.querySelector(".ares-chart-tooltip");
+      if (!tt) {
+        tt = document.createElement("div");
+        tt.className = "ares-chart-tooltip";
+        tt.setAttribute("aria-hidden", "true");
+        tt.innerHTML =
+          '<div class="fleet-tt-head"><span class="fleet-tt-dot"></span><strong></strong></div>' +
+          '<div class="fleet-tt-metrics"><span class="fleet-tt-pct"></span><span class="fleet-tt-sep"></span><span class="fleet-tt-count"></span></div>' +
+          '<div class="fleet-tt-bar-track"><div class="fleet-tt-bar-fill" style="width:0%;"></div></div>' +
+          '<small class="fleet-tt-context"></small>' +
+          '<span class="fleet-tooltip-arrow" aria-hidden="true"></span>';
+        card.appendChild(tt);
+      }
+
+      const hideTt = () => tt.classList.remove("visible");
+      const showTt = (idx, elX, elY) => {
+        const info = opts.getItemMeta(idx);
+        if (!info) return;
+        const pct = Math.max(0, Math.min(100, Number(info.pct) || 0));
+        tt.querySelector(".fleet-tt-dot").style.background = info.color;
+        tt.querySelector(".fleet-tt-head strong").textContent = info.label;
+        tt.querySelector(".fleet-tt-pct").textContent = info.primary;
+        tt.querySelector(".fleet-tt-pct").style.color = "#A3E635";
+        tt.querySelector(".fleet-tt-count").textContent = info.secondary;
+        const bar = tt.querySelector(".fleet-tt-bar-fill");
+        bar.style.width = `${Math.max(5, pct)}%`;
+        bar.style.background = info.color;
+        tt.querySelector(".fleet-tt-context").textContent = info.context;
+
+        const cardW = card.clientWidth || 400;
+        const cardH = card.clientHeight || 280;
+        const ttW = 224;
+        const ttH = tt.offsetHeight || 110;
+        const cRect = canvas.getBoundingClientRect();
+        const kRect = card.getBoundingClientRect();
+        const ax = (cRect.left - kRect.left) + elX;
+        const ay = (cRect.top - kRect.top) + elY;
+        tt.style.left = `${Math.max(12, Math.min(cardW - ttW - 12, ax - ttW / 2))}px`;
+        tt.style.top = `${Math.max(48, Math.min(cardH - ttH - 12, ay - ttH - 14))}px`;
+        tt.classList.add("visible");
+      };
+
+      const haloPlugin = {
+        id: `aresHalo_${canvas.id}`,
+        beforeDatasetDraw(chart) {
+          const active = chart.getActiveElements();
+          chart.$aresDidSave = Boolean(active && active.length);
+          if (chart.$aresDidSave) {
+            const idx = active[0].index;
+            const info = opts.getItemMeta(idx);
+            chart.ctx.save();
+            chart.ctx.shadowColor = info?.color || "#A3E635";
+            chart.ctx.shadowBlur = 12;
+          }
+        },
+        afterDatasetDraw(chart) {
+          if (chart.$aresDidSave) {
+            chart.ctx.restore();
+            chart.$aresDidSave = false;
+          }
+        }
+      };
+
+      const chart = new Chart(canvas.getContext("2d"), {
+        type: opts.type,
+        data: opts.data,
+        plugins: [haloPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: 10 },
+          cutout: opts.cutout,
+          onHover: (_, elements) => {
+            if (elements && elements.length) {
+              const el = elements[0];
+              showTt(el.index, el.element?.x || 120, el.element?.y || 70);
+            } else {
+              hideTt();
+            }
+          },
+          plugins: {
+            legend: opts.legend || { display: false },
+            tooltip: { enabled: false }
+          },
+          scales: opts.scales
+        }
+      });
+
+      canvas.onmouseleave = hideTt;
+      return chart;
+    }
+
+    // 1) Histogramme Coûts de maintenance (Marwan)
     const maintCostCanvas = document.getElementById("maintCostChart");
-    if (maintCostCanvas && typeof Chart !== "undefined") {
+    if (maintCostCanvas) {
       const byType = {};
       data.maintenances.forEach((m) => {
         const k = m.type || "Autre";
         byType[k] = (byType[k] || 0) + Number(m.cout || 0);
       });
-      new Chart(maintCostCanvas.getContext("2d"), {
+      const mLabels = Object.keys(byType);
+      const mValues = Object.values(byType);
+      const mColors = ["#f97316", "#fb923c", "#A3E635", "#38bdf8", "#facc15"];
+      const mTotal = mValues.reduce((a, b) => a + b, 0);
+
+      createAresInteractiveChart(maintCostCanvas, {
         type: "bar",
         data: {
-          labels: Object.keys(byType),
+          labels: mLabels,
           datasets: [{
             label: "Coût intervention (DH)",
-            data: Object.values(byType),
-            backgroundColor: ["#f97316", "#fb923c", "#B7FF00", "#38bdf8", "#facc15"],
+            data: mValues,
+            backgroundColor: mLabels.map((_, i) => mColors[i % mColors.length]),
             borderRadius: 8,
             barThickness: 28
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: (c) => formatMAD(c.parsed.y) } }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: "#A5AAA5", font: { size: 10.5 } } },
-            y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#A5AAA5", font: { size: 10.5 }, callback: (v) => `${v} DH` } }
-          }
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#A5AAA5", font: { size: 10.5 } } },
+          y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#A5AAA5", font: { size: 10.5 }, callback: (v) => `${v} DH` } }
+        },
+        getItemMeta: (idx) => {
+          const val = mValues[idx] || 0;
+          const pct = mTotal > 0 ? (val / mTotal) * 100 : 0;
+          return {
+            label: mLabels[idx] || "Intervention",
+            color: mColors[idx % mColors.length],
+            primary: formatMAD(val),
+            secondary: `${pct.toFixed(1)}%`,
+            pct,
+            context: `Sur un total de ${formatMAD(mTotal)} (${data.maintenances.length} interventions)`
+          };
         }
       });
     }
 
-    // Barres segmentées Locations par statut (Wail)
+    // 2) Barres segmentées Locations par statut (Wail)
     const locStatusCanvas = document.getElementById("locationsStatusChart");
-    if (locStatusCanvas && typeof Chart !== "undefined") {
+    if (locStatusCanvas) {
       const locStatuses = ["En cours", "Terminée", "Réservée", "Annulée"];
+      const locColors = ["#A3E635", "#38bdf8", "#facc15", "#ef4444"];
       const locCounts = locStatuses.map((st) => data.locations.filter((l) => l.statut === st).length);
       const locAmounts = locStatuses.map((st) =>
         data.locations.filter((l) => l.statut === st).reduce((s, l) => s + Number(l.montantTotal || 0), 0)
       );
-      new Chart(locStatusCanvas.getContext("2d"), {
+      const locTotal = data.locations.length;
+
+      createAresInteractiveChart(locStatusCanvas, {
         type: "bar",
         data: {
           labels: locStatuses,
           datasets: [{
             label: "Nombre de locations",
             data: locCounts,
-            backgroundColor: [NEON_LIME, "#38bdf8", "#facc15", "#ef4444"],
+            backgroundColor: locColors,
             borderRadius: 8,
             barThickness: 32
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: (c) => `${c.parsed.y} contrat(s) • ${formatMAD(locAmounts[c.dataIndex])}`
-              }
-            }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: "#A5AAA5", font: { size: 11 } } },
-            y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { stepSize: 1, color: "#A5AAA5", font: { size: 10.5 } } }
-          }
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#A5AAA5", font: { size: 11 } } },
+          y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { stepSize: 1, color: "#A5AAA5", font: { size: 10.5 } } }
+        },
+        getItemMeta: (idx) => {
+          const cnt = locCounts[idx] || 0;
+          const pct = locTotal > 0 ? (cnt / locTotal) * 100 : 0;
+          return {
+            label: locStatuses[idx] || "Statut",
+            color: locColors[idx % locColors.length],
+            primary: `${pct.toFixed(1)}%`,
+            secondary: `${cnt} contrat(s) • ${formatMAD(locAmounts[idx])}`,
+            pct,
+            context: `Sur un total de ${locTotal} locations enregistrées`
+          };
         }
       });
     }
 
-    // Circulaire Clients par ville (Saad)
+    // 3) Circulaire Clients par ville (Saad)
     const clientsCityCanvas = document.getElementById("clientsCityChart");
-    if (clientsCityCanvas && typeof Chart !== "undefined") {
+    if (clientsCityCanvas) {
       const byCity = {};
       data.clients.forEach((c) => {
         const k = c.ville || "Autre";
         byCity[k] = (byCity[k] || 0) + 1;
       });
-      new Chart(clientsCityCanvas.getContext("2d"), {
+      const cLabels = Object.keys(byCity);
+      const cValues = Object.values(byCity);
+      const cColors = ["#A3E635", "#38bdf8", "#c084fc", "#facc15", "#4ade80"];
+      const cTotal = data.clients.length;
+
+      createAresInteractiveChart(clientsCityCanvas, {
         type: "doughnut",
+        cutout: "58%",
         data: {
-          labels: Object.keys(byCity),
+          labels: cLabels,
           datasets: [{
-            data: Object.values(byCity),
-            backgroundColor: [NEON_LIME, "#38bdf8", "#c084fc", "#facc15", "#4ade80"],
+            data: cValues,
+            backgroundColor: cLabels.map((_, i) => cColors[i % cColors.length]),
             borderWidth: 0,
             hoverOffset: 6
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "58%",
-          plugins: {
-            legend: { position: "right", labels: { color: "#d4d8d4", boxWidth: 12, padding: 14, font: { size: 11 } } }
-          }
+        legend: { position: "right", labels: { color: "#d4d8d4", boxWidth: 12, padding: 14, font: { size: 11 } } },
+        getItemMeta: (idx) => {
+          const cnt = cValues[idx] || 0;
+          const pct = cTotal > 0 ? (cnt / cTotal) * 100 : 0;
+          return {
+            label: cLabels[idx] || "Ville",
+            color: cColors[idx % cColors.length],
+            primary: `${pct.toFixed(1)}%`,
+            secondary: cnt === 1 ? "1 client" : `${cnt} clients`,
+            pct,
+            context: `Sur un total de ${cTotal} clients actifs`
+          };
         }
       });
     }
 
-    // Factures : Payées vs En attente vs En retard (Trésorerie)
+    // 4) Factures : Payées vs En attente vs En retard (Trésorerie)
     const facturesStatusCanvas = document.getElementById("facturesStatusChart");
-    if (facturesStatusCanvas && typeof Chart !== "undefined") {
+    if (facturesStatusCanvas) {
       const facStatuses = ["Payée", "En attente", "En retard"];
+      const facColors = ["#A3E635", "#facc15", "#ef4444"];
       const facSums = facStatuses.map((st) =>
         data.factures.filter((f) => f.statut === st).reduce((s, f) => s + Number(f.montantTTC || 0), 0)
       );
-      new Chart(facturesStatusCanvas.getContext("2d"), {
+      const facCounts = facStatuses.map((st) => data.factures.filter((f) => f.statut === st).length);
+      const facTotalSum = facSums.reduce((a, b) => a + b, 0);
+
+      createAresInteractiveChart(facturesStatusCanvas, {
         type: "bar",
         data: {
           labels: facStatuses,
           datasets: [{
             label: "Montant TTC (DH)",
             data: facSums,
-            backgroundColor: [NEON_LIME, "#facc15", "#ef4444"],
+            backgroundColor: facColors,
             borderRadius: 8,
             barThickness: 34
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: (c) => formatMAD(c.parsed.y) } }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: "#A5AAA5", font: { size: 11 } } },
-            y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#A5AAA5", font: { size: 10.5 }, callback: (v) => `${v} DH` } }
-          }
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#A5AAA5", font: { size: 11 } } },
+          y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#A5AAA5", font: { size: 10.5 }, callback: (v) => `${v} DH` } }
+        },
+        getItemMeta: (idx) => {
+          const sum = facSums[idx] || 0;
+          const pct = facTotalSum > 0 ? (sum / facTotalSum) * 100 : 0;
+          return {
+            label: `Factures ${facStatuses[idx]}`,
+            color: facColors[idx % facColors.length],
+            primary: formatMAD(sum),
+            secondary: `${pct.toFixed(1)}% (${facCounts[idx]} fact.)`,
+            pct,
+            context: `Sur un total de ${formatMAD(facTotalSum)} (${data.factures.length} factures)`
+          };
         }
       });
     }

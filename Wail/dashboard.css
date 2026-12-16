@@ -767,6 +767,7 @@
 .fleet-panel-card {
   padding-bottom: 24px;
   background: linear-gradient(155deg, #1a201c 0%, #101411 65%, #0c100d 100%);
+  overflow: visible !important;
 }
 
 .fleet-body-grid {
@@ -780,8 +781,29 @@
 
 .fleet-donut-box {
   position: relative;
-  width: 108px;
-  height: 108px;
+  width: 116px;
+  height: 116px;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.fleet-donut-box:hover,
+.fleet-donut-box:active,
+.fleet-donut-box:focus,
+.fleet-donut-box:focus-visible,
+.fleet-donut-box canvas,
+#fleetDonutChart,
+#fleetDonutChart:hover,
+#fleetDonutChart:active,
+#fleetDonutChart:focus,
+#fleetDonutChart:focus-visible {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .fleet-donut-center {
@@ -809,7 +831,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 5px;
 }
 
 .fleet-legend-list li {
@@ -818,9 +840,132 @@
   justify-content: space-between;
   font-size: 0.73rem;
   color: #A5AAA5;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.fleet-legend-list li:hover,
+.fleet-legend-list li.active-hover {
+  background: rgba(163, 230, 53, 0.09);
+  border-color: rgba(163, 230, 53, 0.26);
+  color: #FFFFFF;
+  transform: translateX(2px);
 }
 
 .fleet-legend-list strong { color: #FFFFFF; font-weight: 700; }
+
+/* Infobulle flottante détaillée État de la flotte */
+.fleet-float-tooltip {
+  position: absolute !important;
+  left: 18px;
+  top: 10px;
+  width: 214px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(19, 24, 21, 0.97) 0%, rgba(10, 13, 11, 0.98) 100%);
+  border: 1px solid rgba(163, 230, 53, 0.44);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.68),
+    0 0 20px rgba(163, 230, 53, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  pointer-events: none;
+  z-index: 35 !important;
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), left 0.18s ease, top 0.18s ease;
+}
+
+.fleet-float-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.fleet-tt-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.fleet-tt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #A3E635;
+  flex-shrink: 0;
+}
+
+.fleet-tt-head strong {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.fleet-tt-metrics {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 7px;
+}
+
+.fleet-tt-pct {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: #A3E635;
+  line-height: 1;
+}
+
+.fleet-tt-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.fleet-tt-count {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #e5e7eb;
+}
+
+.fleet-tt-bar-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.fleet-tt-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #A3E635;
+  transition: width 0.24s ease;
+}
+
+.fleet-tt-context {
+  display: block;
+  font-size: 0.65rem;
+  color: #9ca3af;
+}
+
+.fleet-tooltip-arrow {
+  position: absolute;
+  top: 22px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  background: #101411;
+  border-left: 1px solid rgba(163, 230, 53, 0.44);
+  border-bottom: 1px solid rgba(163, 230, 53, 0.44);
+  transform: rotate(45deg);
+}
 
 .fleet-rangerover-stage {
   position: relative;
@@ -1580,6 +1725,7 @@
 
 .cockpit-chart-card {
   padding: 20px 22px;
+  overflow: visible !important;
 }
 
 .cockpit-chart-card .panel-head h3 {
@@ -1600,6 +1746,59 @@
   position: relative;
   height: 224px;
   width: 100%;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.cockpit-chart-wrap:hover,
+.cockpit-chart-wrap:active,
+.cockpit-chart-wrap:focus,
+.cockpit-chart-wrap canvas,
+.cockpit-chart-wrap canvas:hover,
+.cockpit-chart-wrap canvas:active,
+.cockpit-chart-wrap canvas:focus,
+.cockpit-chart-wrap canvas:focus-visible {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ares-chart-tooltip {
+  position: absolute !important;
+  width: 224px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(19, 24, 21, 0.97) 0%, rgba(10, 13, 11, 0.98) 100%);
+  border: 1px solid rgba(163, 230, 53, 0.45);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.68),
+    0 0 20px rgba(163, 230, 53, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  pointer-events: none;
+  z-index: 35 !important;
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), left 0.16s ease, top 0.16s ease;
+}
+
+.ares-chart-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ares-chart-tooltip .fleet-tooltip-arrow {
+  top: auto;
+  bottom: -6px;
+  left: 50%;
+  margin-left: -5px;
+  border-left: none;
+  border-right: 1px solid rgba(163, 230, 53, 0.45);
+  border-bottom: 1px solid rgba(163, 230, 53, 0.45);
 }
 
 /* RESPONSIVE */
