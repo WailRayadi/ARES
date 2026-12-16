@@ -3,127 +3,312 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Factures — AutoFleet Manager</title>
-  <link rel="stylesheet" href="theme.css">
+  <title>ARES — Factures AutoFleet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ares-shell.css">
   <link rel="stylesheet" href="factures.css">
 </head>
-<body>
-  <div id="appShell">
-    <section class="kpi-grid" id="facturesKpis"></section>
+<body class="fleet-ui-body">
+  <div class="fleet-app-frame">
+    <!-- TOP HEADER LIQUID GLASS -->
+    <header class="top-bar liquid-glass-bar">
+      <div class="top-brand">
+        <a href="dashboard.html" class="brand-link" aria-label="ARES">
+          <span class="brand-hex">A</span>
+          <img
+            src="../assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1)_2.jpeg"
+            alt="ARES"
+            class="dash-logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
+          >
+          <span class="dash-logo-text">ARES</span>
+        </a>
+      </div>
 
-    <div class="card">
-      <div class="card-header">
-        <h2 class="card-title">Facturation &amp; Paiements</h2>
-        <div class="toolbar-filters">
-          <input type="search" id="searchFactureInput" class="input search-input" placeholder="Rechercher numéro, client...">
-          <select id="filterFactureStatus" class="select">
-            <option value="">Tous les statuts</option>
-            <option value="Payée">Payée</option>
-            <option value="En attente">En attente</option>
-            <option value="En retard">En retard</option>
+      <nav class="center-seg-nav liquid-glass-seg" aria-label="Navigation principale">
+        <a href="dashboard.html" class="seg-link">Dashboard</a>
+        <a href="locations.html" class="seg-link">Locations</a>
+        <a href="factures.html" class="seg-link active">Factures</a>
+        <a href="../Marwan/voitures.html" class="seg-link">Voitures</a>
+        <a href="../Marwan/maintenances.html" class="seg-link">Maintenances</a>
+        <a href="../Saad/clients.html" class="seg-link">Clients</a>
+        <a href="../Saad/chauffeurs.html" class="seg-link">Chauffeurs</a>
+      </nav>
+
+      <div class="top-right-tools">
+        <div class="loc-pill liquid-glass-pill">
+          <img
+            src="https://static.thenounproject.com/png/1629327-200.png"
+            alt="Localisation"
+            class="pin-icon-img"
+          >
+          <select id="facTopAgencyPill" class="loc-select-clean" aria-label="Agence">
+            <option value="all">Casablanca, MA</option>
+            <option value="Casablanca — Roudani">Casablanca — Roudani</option>
+            <option value="Casablanca — Maarif">Casablanca — Maarif</option>
+            <option value="Rabat — Agdal">Rabat — Agdal</option>
+            <option value="Marrakech — Guéliz">Marrakech — Guéliz</option>
           </select>
-          <button type="button" id="exportFacturesBtn" class="btn btn-secondary btn-sm">⬇ Exporter CSV</button>
-          <button type="button" id="addFactureBtn" class="btn btn-primary btn-sm">+ Nouvelle facture</button>
+        </div>
+
+        <div class="user-pill liquid-glass-pill">
+          <div class="avatar-circle" id="facUserAvatar">WR</div>
+          <div class="user-info">
+            <strong id="facUserName">Wail Rayadi</strong>
+            <span>Administrateur</span>
+          </div>
+          <button type="button" class="exit-btn" id="facLogoutBtn">Quitter</button>
         </div>
       </div>
+    </header>
 
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Numéro</th>
-              <th>Client</th>
-              <th>Location</th>
-              <th>Date émission</th>
-              <th>HT</th>
-              <th>TVA (20%)</th>
-              <th>TTC</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="facturesTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    <div class="workspace-body">
+      <!-- SIDEBAR ICONES GAUCHE LIQUID GLASS -->
+      <aside class="side-rail liquid-glass-rail" aria-label="Raccourcis">
+        <div class="rail-group liquid-pill-group">
+          <a href="dashboard.html" class="rail-btn" title="Accueil / Dashboard">
+            <span class="mono-icon">&#x2302;&#xFE0E;</span>
+          </a>
+          <a href="locations.html" class="rail-btn" title="Locations">
+            <span class="mono-icon">&#x26A1;&#xFE0E;</span>
+          </a>
+          <a href="factures.html" class="rail-btn active" title="Factures & Documents">
+            <span class="mono-icon mono-light">&#x1F4C4;&#xFE0E;</span>
+          </a>
+          <a href="../Marwan/voitures.html" class="rail-btn" title="Parc & Réseau">
+            <span class="mono-icon">&#x25CE;</span>
+          </a>
+          <a href="../Saad/clients.html" class="rail-btn" title="Clients & Messages">
+            <span class="mono-icon">&#x1F4AC;&#xFE0E;</span>
+          </a>
+          <a href="factures.html" class="rail-btn" title="Tarifs & DH">
+            <span class="mono-icon">$</span>
+          </a>
+          <button type="button" class="rail-btn" id="facResetDateBtn" title="Réinitialiser au 11 déc. 2026">
+            <span class="mono-icon">&#x2699;&#xFE0E;</span>
+          </button>
+        </div>
 
-  <!-- Modal Edition Facture -->
-  <div class="modal-backdrop" id="factureModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 class="modal-title" id="factureModalTitle">Nouvelle facture</h3>
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
-      </div>
-      <form id="factureForm">
-        <div class="modal-body">
-          <input type="hidden" id="factureId">
-          <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label" for="facNumero">Numéro *</label>
-              <input type="text" id="facNumero" class="input" required>
+        <div class="rail-group liquid-pill-group bottom">
+          <a href="dashboard.html" class="rail-btn" title="Retour Dashboard">
+            <span class="mono-icon">?</span>
+          </a>
+          <button type="button" class="rail-btn" id="facLogoutRailBtn" title="Déconnexion">
+            <span class="mono-icon">&#x21A9;&#xFE0E;</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="module-main">
+        <section class="module-header-card">
+          <div>
+            <h1>Gestion des Factures</h1>
+            <p>Facturation clients en Dirhams (DH) • Suivi des règlements jusqu'au 11 déc. 2026</p>
+          </div>
+          <div class="header-badges">
+            <button type="button" class="btn-export-csv" id="exportInvoicesCsvBtn">Exporter CSV</button>
+            <span class="lime-badge-sm">MAD • 2026</span>
+          </div>
+        </section>
+
+        <!-- BANNIÈRE D'IMPORT DEPUIS LOCATIONS (SI PRÉSENTE) -->
+        <div class="prefill-notice" id="facPrefillNotice" hidden>
+          <span id="facPrefillText">Contrat importé depuis Locations.</span>
+          <button type="button" class="act-btn" id="dismissPrefillNotice">OK</button>
+        </div>
+
+        <!-- KPI STRIP -->
+        <section class="kpi-strip">
+          <div class="kpi-mini-card">
+            <small>Total Factures</small>
+            <strong id="kpiFacCount">0</strong>
+          </div>
+          <div class="kpi-mini-card">
+            <small>Encaissé (DH)</small>
+            <strong id="kpiFacPaid">0 DH</strong>
+          </div>
+          <div class="kpi-mini-card">
+            <small>En attente / Retard</small>
+            <strong id="kpiFacPending">0 DH</strong>
+          </div>
+          <div class="kpi-mini-card kpi-mini-dark">
+            <small>Chiffre Facturé TTC (DH)</small>
+            <strong id="kpiFacTotalDh">0 DH</strong>
+          </div>
+        </section>
+
+        <!-- FORMULAIRE + TABLEAU CRUD CONFORME CAHIER DES CHARGES -->
+        <section class="crud-layout-grid">
+          <div class="crud-form-card">
+            <h2 id="facFormTitle">Nouvelle Facture</h2>
+            <form id="invoiceForm" class="crud-form" novalidate>
+              <input type="hidden" id="facEditId">
+
+              <div class="form-error-banner" id="facFormError" role="alert" hidden></div>
+
+              <div class="field-row">
+                <label for="facLocationRef">Réf. Location associée *</label>
+                <input id="facLocationRef" class="field-input" type="text" placeholder="Ex : LOC-2026-084" required>
+              </div>
+
+              <div class="field-row">
+                <label for="facClient">Client *</label>
+                <input id="facClient" class="field-input" type="text" placeholder="Ex : Youssef El Mansouri" required>
+              </div>
+
+              <div class="field-row">
+                <label for="facAgency">Agence émettrice *</label>
+                <select id="facAgency" class="field-select">
+                  <option value="Casablanca — Roudani">Casablanca — Roudani</option>
+                  <option value="Casablanca — Maarif">Casablanca — Maarif</option>
+                  <option value="Rabat — Agdal">Rabat — Agdal</option>
+                  <option value="Marrakech — Guéliz">Marrakech — Guéliz</option>
+                </select>
+              </div>
+
+              <div class="field-row">
+                <label for="facIssueDate">Date d'émission (max 2026-12-11) *</label>
+                <input id="facIssueDate" class="field-input" type="date" max="2026-12-11" value="2026-12-11" required>
+              </div>
+
+              <div class="field-row">
+                <label for="facAmountHt">Montant HT (DH) *</label>
+                <input id="facAmountHt" class="field-input" type="number" min="50" step="10" value="3500" required>
+              </div>
+
+              <div class="field-row">
+                <label for="facVatRate">TVA appliquée *</label>
+                <select id="facVatRate" class="field-select">
+                  <option value="20" selected>TVA 20 % (Standard Maroc)</option>
+                  <option value="0">Exonéré (0 %)</option>
+                </select>
+              </div>
+
+              <div class="ttc-preview-box">
+                <span>Total TTC calculé</span>
+                <strong id="facTtcPreview">4 200 DH</strong>
+              </div>
+
+              <div class="field-row">
+                <label for="facPaymentMethod">Mode de règlement *</label>
+                <select id="facPaymentMethod" class="field-select">
+                  <option value="Carte bancaire">Carte bancaire</option>
+                  <option value="Virement">Virement</option>
+                  <option value="Espèces">Espèces</option>
+                  <option value="Chèque">Chèque</option>
+                </select>
+              </div>
+
+              <div class="field-row">
+                <label for="facStatus">Statut de paiement *</label>
+                <select id="facStatus" class="field-select">
+                  <option value="Payée">Payée</option>
+                  <option value="En attente">En attente</option>
+                  <option value="En retard">En retard</option>
+                </select>
+              </div>
+
+              <div class="form-actions-row">
+                <button type="submit" class="btn-lime-submit" id="facSubmitBtn">Enregistrer</button>
+                <button type="button" class="btn-ghost-reset" id="facResetBtn">Annuler</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="crud-table-card">
+            <div class="table-toolbar">
+              <h2>Registre des Factures</h2>
+              <div class="toolbar-filters">
+                <input id="facSearchInput" class="field-input" type="search" placeholder="Recherche instantanée...">
+                <select id="facStatusFilter" class="field-select" aria-label="Filtre statut">
+                  <option value="all">Tous statuts</option>
+                  <option value="Payée">Payée</option>
+                  <option value="En attente">En attente</option>
+                  <option value="En retard">En retard</option>
+                </select>
+                <select id="facMethodFilter" class="field-select" aria-label="Filtre mode de règlement">
+                  <option value="all">Tous règlements</option>
+                  <option value="Carte bancaire">Carte bancaire</option>
+                  <option value="Virement">Virement</option>
+                  <option value="Espèces">Espèces</option>
+                  <option value="Chèque">Chèque</option>
+                </select>
+                <select id="facPageSize" class="field-select" aria-label="Lignes par page">
+                  <option value="10" selected>10 lignes</option>
+                  <option value="25">25 lignes</option>
+                  <option value="50">50 lignes</option>
+                </select>
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="facDate">Date d'émission *</label>
-              <input type="date" id="facDate" class="input" required>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th><button type="button" class="sort-btn" data-sort="id">N° Facture <span class="sort-ind" data-ind="id"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="locationRef">Réf. Loc. <span class="sort-ind" data-ind="locationRef"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="client">Client <span class="sort-ind" data-ind="client"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="issueDate">Émission <span class="sort-ind" data-ind="issueDate"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="paymentMethod">Règlement <span class="sort-ind" data-ind="paymentMethod"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="totalTtc">Total TTC (DH) <span class="sort-ind" data-ind="totalTtc"></span></button></th>
+                    <th><button type="button" class="sort-btn" data-sort="status">Statut <span class="sort-ind" data-ind="status"></span></button></th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTableBody"></tbody>
+              </table>
             </div>
-            <div class="form-group">
-              <label class="form-label" for="facClientId">Client *</label>
-              <select id="facClientId" class="select" required></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="facLocationId">Location associée</label>
-              <select id="facLocationId" class="select"></select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="facMontantHT">Montant HT (DH) *</label>
-              <input type="number" id="facMontantHT" class="input" min="0" step="0.01" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="facStatut">Statut</label>
-              <select id="facStatut" class="select">
-                <option value="En attente">En attente</option>
-                <option value="Payée">Payée</option>
-                <option value="En retard">En retard</option>
-              </select>
-            </div>
-            <div class="form-group full">
-              <div class="invoice-summary-line">
-                <span>TVA (20%) : <strong id="facTvaPreview">0 DH</strong></span>
-                <span>Total TTC : <strong id="facTtcPreview">0 DH</strong></span>
+
+            <div class="pagination-bar">
+              <span class="pagination-info" id="facPaginationInfo">Affichage 0–0 sur 0</span>
+              <div class="pagination-controls">
+                <button type="button" class="page-btn" id="facPrevPage">Précédent</button>
+                <span class="page-current" id="facPageBadge">1 / 1</span>
+                <button type="button" class="page-btn" id="facNextPage">Suivant</button>
               </div>
             </div>
           </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close-modal>Annuler</button>
-          <button type="submit" class="btn btn-primary">Enregistrer</button>
-        </div>
-      </form>
+        </section>
+      </main>
     </div>
   </div>
 
-  <!-- Modal Aperçu Imprimable -->
-  <div class="modal-backdrop" id="invoicePreviewModal">
-    <div class="modal invoice-preview-modal">
-      <div class="modal-header no-print">
-        <h3 class="modal-title">Aperçu de facture</h3>
-        <button type="button" class="modal-close" data-close-modal>&times;</button>
+  <!-- MODALE VOIR DÉTAILS & IMPRESSION -->
+  <div class="modal-backdrop" id="facDetailsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="facDetailsTitle">
+      <div class="modal-head">
+        <h3 id="facDetailsTitle">Détails de la facture</h3>
+        <button type="button" class="modal-close" id="closeFacDetailsModal" aria-label="Fermer">&times;</button>
       </div>
-      <div class="modal-body" id="invoicePreviewBody"></div>
-      <div class="modal-footer no-print">
-        <button type="button" class="btn btn-secondary" data-close-modal>Fermer</button>
-        <button type="button" class="btn btn-primary" id="printInvoiceBtn">🖨 Imprimer</button>
+      <div class="modal-body" id="facDetailsBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-lime-submit" style="flex:0 0 auto;padding:0 16px;" id="printInvoiceBtn">Imprimer reçu</button>
+        <button type="button" class="btn-ghost-reset" id="dismissFacDetailsBtn">Fermer</button>
       </div>
     </div>
   </div>
 
-  <script src="stockage.js"></script>
-  <script src="donnees.js"></script>
+  <!-- MODALE CONFIRMATION SUPPRESSION -->
+  <div class="modal-backdrop" id="facDeleteModal" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="facDeleteTitle">
+      <div class="modal-head">
+        <h3 id="facDeleteTitle">Confirmer la suppression</h3>
+        <button type="button" class="modal-close" id="closeFacDeleteModal" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="facDeleteText">Voulez-vous vraiment supprimer cette facture ? Cette action est irréversible.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-danger-confirm" id="confirmFacDeleteBtn">Supprimer</button>
+        <button type="button" class="btn-ghost-reset" id="cancelFacDeleteBtn">Annuler</button>
+      </div>
+    </div>
+  </div>
+
   <script src="auth.js"></script>
-  <script src="theme.js"></script>
-  <script src="crud.js"></script>
-  <script src="layout.js"></script>
+  <script src="ares-shell.js"></script>
   <script src="factures.js"></script>
 </body>
 </html>

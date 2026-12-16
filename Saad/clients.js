@@ -222,11 +222,23 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    const pageSizeEl = document.getElementById("cliPageSize");
+    const pageSize = Number(pageSizeEl ? pageSizeEl.value : 10) || 10;
+    if (typeof window.__cliPage !== "number") window.__cliPage = 1;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    if (window.__cliPage > totalPages) window.__cliPage = totalPages;
+    if (window.__cliPage < 1) window.__cliPage = 1;
+
+    const infoEl = document.getElementById("cliPageInfo");
+    if (infoEl) infoEl.textContent = "Page " + window.__cliPage + " / " + totalPages + " (" + filtered.length + " clients)";
+
+    const pageItems = filtered.slice((window.__cliPage - 1) * pageSize, window.__cliPage * pageSize);
+
     const tbody = document.getElementById("clientsTableBody");
     if (!filtered.length) {
       tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucun client trouvé.</td></tr>';
     } else {
-      tbody.innerHTML = filtered.map((c) => {
+      tbody.innerHTML = pageItems.map((c) => {
         const clientLocs = locations.filter((l) => l.clientId === c.id);
         const clientCa = getClientCa(locations, c.id);
         const initials = ((c.prenom || "")[0] || "") + ((c.nom || "")[0] || "");
@@ -435,10 +447,14 @@ document.addEventListener("DOMContentLoaded", () => {
     window.Crud.exportCsv("clients.csv", ["ID", "Prenom", "Nom", "CIN", "Telephone", "Email", "Ville", "Statut"], rows);
   });
 
-  searchInput.addEventListener("input", render);
-  cityFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", () => { window.__cliPage = 1; render(); });
+  cityFilter.addEventListener("change", () => { window.__cliPage = 1; render(); });
+  document.getElementById("cliPageSize")?.addEventListener("change", () => { window.__cliPage = 1; render(); });
+  document.getElementById("cliPrevPage")?.addEventListener("click", () => { if ((window.__cliPage || 1) > 1) { window.__cliPage--; render(); } });
+  document.getElementById("cliNextPage")?.addEventListener("click", () => { window.__cliPage = (window.__cliPage || 1) + 1; render(); });
   initSegmentedControl("clientStatusSegmented", (value) => {
     selectedStatus = value;
+    window.__cliPage = 1;
     render();
   });
 

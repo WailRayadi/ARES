@@ -133,14 +133,28 @@ function filtrerMaintenances(maintenances, voitures) {
   });
 }
 
+var mntCurrentPage = 1;
+
 function afficherTableauMaint(maintenances, voitures) {
   var tbody = document.getElementById("maintenancesTableBody");
+  var pageSizeEl = document.getElementById("mntPageSize");
+  var pageSize = Number(pageSizeEl ? pageSizeEl.value : 10) || 10;
+  var totalPages = Math.max(1, Math.ceil(maintenances.length / pageSize));
+  if (mntCurrentPage > totalPages) mntCurrentPage = totalPages;
+  if (mntCurrentPage < 1) mntCurrentPage = 1;
+
+  var infoEl = document.getElementById("mntPageInfo");
+  if (infoEl) infoEl.textContent = "Page " + mntCurrentPage + " / " + totalPages + " (" + maintenances.length + " interventions)";
+
   if (maintenances.length === 0) {
     tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucune maintenance trouvée.</td></tr>';
     return;
   }
 
-  tbody.innerHTML = maintenances.map(function (m) {
+  var start = (mntCurrentPage - 1) * pageSize;
+  var pageItems = maintenances.slice(start, start + pageSize);
+
+  tbody.innerHTML = pageItems.map(function (m) {
     var voi = voitures.find(function (v) { return v.id === m.voitureId; });
     var nomVoiture = voi ? voi.marque + " " + voi.modele : m.voitureId;
     var logo = obtenirLogoMarque(voi ? voi.marque : "");
@@ -154,12 +168,31 @@ function afficherTableauMaint(maintenances, voitures) {
       "<td><strong>" + window.Crud.formatMoney(m.cout) + "</strong></td>" +
       "<td>" + window.Crud.getStatusBadge(m.statut) + "</td>" +
       '<td class="table-actions">' +
+      '  <button type="button" class="ares-btn ares-btn-light ares-btn-sm" data-detail="' + m.id + '">Détails</button>' +
       '  <button type="button" class="ares-btn ares-btn-light ares-btn-sm" data-edit="' + m.id + '">Modifier</button>' +
       '  <button type="button" class="ares-btn ares-btn-danger ares-btn-sm" data-delete="' + m.id + '">Suppr.</button>' +
       "</td>" +
       "</tr>"
     );
   }).join("");
+}
+
+function ouvrirDetailMaint(id) {
+  var m = window.Stockage.getAll("maintenances").find(function (item) { return item.id === id; });
+  if (!m) return;
+  var voi = window.Stockage.getAll("voitures").find(function (v) { return v.id === m.voitureId; });
+  document.getElementById("maintenanceDetailTitle").textContent = "Intervention " + m.id + " • " + m.type;
+  document.getElementById("maintenanceDetailBody").innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.9rem;">' +
+    '<div><strong>Véhicule :</strong> ' + window.Crud.escapeHtml(voi ? voi.marque + " " + voi.modele : m.voitureId) + '</div>' +
+    '<div><strong>Date :</strong> ' + window.Crud.formatDate(m.date) + '</div>' +
+    '<div><strong>Garage :</strong> ' + window.Crud.escapeHtml(m.garage) + '</div>' +
+    '<div><strong>Coût :</strong> ' + window.Crud.formatMoney(m.cout) + '</div>' +
+    '<div><strong>Kilométrage :</strong> ' + Number(m.kilometrage || 0).toLocaleString("fr-FR") + ' km</div>' +
+    '<div><strong>Statut :</strong> ' + window.Crud.getStatusBadge(m.statut) + '</div>' +
+    '<div style="grid-column:1/-1;"><strong>Description :</strong> ' + window.Crud.escapeHtml(m.description || "—") + '</div>' +
+    '</div>';
+  window.Crud.openModal("maintenanceDetailModal");
 }
 
 function chargerPageMaintenances() {
@@ -250,20 +283,26 @@ document.addEventListener("DOMContentLoaded", function () {
   afficherUtilisateur(user);
 
   window.Crud.bindModalClose("maintenanceModal");
+  window.Crud.bindModalClose("maintenanceDetailModal");
 
   document.getElementById("addMaintBtn").addEventListener("click", ouvrirAjoutMaint);
   document.getElementById("exportMaintBtn").addEventListener("click", exporterMaintCsv);
   document.getElementById("maintenanceForm").addEventListener("submit", enregistrerMaint);
-  document.getElementById("searchMaintInput").addEventListener("input", chargerPageMaintenances);
-  document.getElementById("filterMaintStatus").addEventListener("change", chargerPageMaintenances);
+  document.getElementById("searchMaintInput").addEventListener("input", function () { mntCurrentPage = 1; chargerPageMaintenances(); });
+  document.getElementById("filterMaintStatus").addEventListener("change", function () { mntCurrentPage = 1; chargerPageMaintenances(); });
+  document.getElementById("mntPageSize")?.addEventListener("change", function () { mntCurrentPage = 1; chargerPageMaintenances(); });
+  document.getElementById("mntPrevPage")?.addEventListener("click", function () { if (mntCurrentPage > 1) { mntCurrentPage--; chargerPageMaintenances(); } });
+  document.getElementById("mntNextPage")?.addEventListener("click", function () { mntCurrentPage++; chargerPageMaintenances(); });
 
   document.getElementById("logoutRailBtn").addEventListener("click", function () {
     if (window.AutoFleetAuth) window.AutoFleetAuth.logout("../index.html");
   });
 
   document.getElementById("maintenancesTableBody").addEventListener("click", function (e) {
+    var detailId = e.target.getAttribute("data-detail");
     var editId = e.target.getAttribute("data-edit");
     var delId = e.target.getAttribute("data-delete");
+    if (detailId) ouvrirDetailMaint(detailId);
     if (editId) ouvrirModifMaint(editId);
     if (delId) supprimerMaint(delId);
   });

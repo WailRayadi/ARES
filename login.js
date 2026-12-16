@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('forgotPassLink')?.addEventListener('click', (e) => {
     e.preventDefault();
-    showError('Astuce démo : le mot de passe pour wail, marwan et saad est 123.');
+    showError('Comptes démo : admin@app.com / admin123 ou user@app.com / user123.');
   });
 
   // --- CONNEXION SANS BOUCLE DE REDIRECTION ---
@@ -46,9 +46,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const accounts = {
-    wail: { id: 'u-wail', username: 'wail', name: 'Wail Rayadi', role: 'Administrateur' },
-    marwan: { id: 'u-marwan', username: 'marwan', name: 'Marwan', role: 'Gestionnaire Flotte' },
-    saad: { id: 'u-saad', username: 'saad', name: 'Saad', role: 'Gestionnaire Clients' }
+    'admin@app.com': { id: 'u-admin', username: 'admin@app.com', name: 'Wail Rayadi', role: 'Admin', password: 'admin123' },
+    'user@app.com': { id: 'u-user', username: 'user@app.com', name: 'Utilisateur ARES', role: 'User', password: 'user123' },
+    wail: { id: 'u-wail', username: 'wail', name: 'Wail Rayadi', role: 'Administrateur', password: '123' },
+    marwan: { id: 'u-marwan', username: 'marwan', name: 'Marwan', role: 'Gestionnaire Flotte', password: '123' },
+    saad: { id: 'u-saad', username: 'saad', name: 'Saad', role: 'Gestionnaire Clients', password: '123' }
   };
 
   function showError(msg) {
@@ -83,15 +85,15 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const key = rawUser.includes('@') ? rawUser.split('@')[0] : rawUser;
-    const matched = accounts[key];
+    const matched = accounts[rawUser] || accounts[rawUser.includes('@') ? rawUser.split('@')[0] : ''];
 
-    if (!matched || passVal !== '123') {
-      showError('Identifiant ou mot de passe incorrect (mot de passe démo : 123).');
+    if (!matched || passVal !== matched.password) {
+      showError('Email / identifiant ou mot de passe incorrect.');
       return;
     }
 
-    const payload = { ...matched, brand: 'ARES', loginAt: new Date().toISOString() };
+    const { password: _omit, ...safeUser } = matched;
+    const payload = { ...safeUser, brand: 'ARES', loginAt: new Date().toISOString() };
     localStorage.setItem('autofleet_session', JSON.stringify(payload));
     localStorage.setItem('currentUser', JSON.stringify(payload));
 

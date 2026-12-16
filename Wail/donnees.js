@@ -3,7 +3,7 @@
    Auteur : Wail
    ========================================================================== */
 (function (global) {
-  const SEED_VERSION = "1.0.0";
+  const SEED_VERSION = "1.2.0";
 
   const INITIAL_DATA = {
     utilisateurs: [
@@ -34,14 +34,17 @@
     ],
 
     voitures: [
-      { id: "VOI-001", marque: "Dacia", modele: "Logan", annee: 2023, immatriculation: "12458-A-1", categorie: "Économique", carburant: "Diesel", prixJour: 280, kilometrage: 34200, statut: "Disponible" },
+      { id: "VOI-001", marque: "Dacia", modele: "Bigster", annee: 2025, immatriculation: "12458-A-1", categorie: "SUV", carburant: "Hybride", prixJour: 490, kilometrage: 12400, statut: "Disponible" },
       { id: "VOI-002", marque: "Renault", modele: "Clio 5", annee: 2024, immatriculation: "45890-B-6", categorie: "Citadine", carburant: "Essence", prixJour: 330, kilometrage: 18500, statut: "Louée" },
-      { id: "VOI-003", marque: "Peugeot", modele: "208 GT", annee: 2024, immatriculation: "77412-A-26", categorie: "Citadine", carburant: "Essence", prixJour: 360, kilometrage: 14900, statut: "Disponible" },
-      { id: "VOI-004", marque: "Hyundai", modele: "Tucson", annee: 2023, immatriculation: "33901-D-1", categorie: "SUV", carburant: "Diesel", prixJour: 620, kilometrage: 41000, statut: "Louée" },
+      { id: "VOI-003", marque: "Opel", modele: "Corsa Electric", annee: 2024, immatriculation: "77412-A-26", categorie: "Citadine", carburant: "Électrique", prixJour: 390, kilometrage: 14900, statut: "Disponible" },
+      { id: "VOI-004", marque: "Hyundai", modele: "Tucson", annee: 2024, immatriculation: "33901-D-1", categorie: "SUV", carburant: "Hybride", prixJour: 620, kilometrage: 24000, statut: "Louée" },
       { id: "VOI-005", marque: "Volkswagen", modele: "Golf 8", annee: 2023, immatriculation: "55120-B-7", categorie: "Berline", carburant: "Diesel", prixJour: 540, kilometrage: 29400, statut: "En maintenance" },
-      { id: "VOI-006", marque: "Mercedes", modele: "Classe A", annee: 2024, immatriculation: "90811-A-1", categorie: "Luxe", carburant: "Hybride", prixJour: 890, kilometrage: 11200, statut: "Disponible" },
-      { id: "VOI-007", marque: "Toyota", modele: "Yaris Cross", annee: 2024, immatriculation: "61204-E-6", categorie: "SUV", carburant: "Hybride", prixJour: 480, kilometrage: 16800, statut: "Louée" },
-      { id: "VOI-008", marque: "BMW", modele: "Série 3", annee: 2023, immatriculation: "81920-A-26", categorie: "Luxe", carburant: "Diesel", prixJour: 950, kilometrage: 27600, statut: "Disponible" }
+      { id: "VOI-006", marque: "Mercedes", modele: "Classe C", annee: 2024, immatriculation: "90811-A-1", categorie: "Luxe", carburant: "Hybride", prixJour: 920, kilometrage: 11200, statut: "Disponible" },
+      { id: "VOI-007", marque: "Range Rover", modele: "Sport", annee: 2025, immatriculation: "61204-E-6", categorie: "Luxe", carburant: "Hybride", prixJour: 1650, kilometrage: 9800, statut: "Louée" },
+      { id: "VOI-008", marque: "BMW", modele: "Série 3", annee: 2024, immatriculation: "81920-A-26", categorie: "Luxe", carburant: "Diesel", prixJour: 950, kilometrage: 21600, statut: "Disponible" },
+      { id: "VOI-009", marque: "Porsche", modele: "Cayenne", annee: 2025, immatriculation: "11092-A-1", categorie: "Luxe", carburant: "Hybride", prixJour: 1850, kilometrage: 6400, statut: "Disponible" },
+      { id: "VOI-010", marque: "BYD", modele: "Seal U PHEV", annee: 2025, immatriculation: "24580-B-1", categorie: "SUV", carburant: "Hybride", prixJour: 760, kilometrage: 7200, statut: "Disponible" },
+      { id: "VOI-011", marque: "Volkswagen", modele: "Touareg R-Line", annee: 2025, immatriculation: "39012-A-26", categorie: "SUV", carburant: "Diesel", prixJour: 1150, kilometrage: 10500, statut: "Disponible" }
     ],
 
     clients: [
@@ -67,7 +70,13 @@
       { id: "LOC-003", clientId: "CLI-002", voitureId: "VOI-007", chauffeurId: "CHF-004", dateDebut: "2026-12-10", dateFin: "2026-12-15", montantTotal: 3650, statut: "En cours", notes: "Circuit Tanger - Chefchaouen" },
       { id: "LOC-004", clientId: "CLI-005", voitureId: "VOI-001", chauffeurId: "", dateDebut: "2026-11-18", dateFin: "2026-11-23", montantTotal: 1400, statut: "Terminée", notes: "Retour sans incident" },
       { id: "LOC-005", clientId: "CLI-004", voitureId: "VOI-006", chauffeurId: "", dateDebut: "2026-11-04", dateFin: "2026-11-08", montantTotal: 3560, statut: "Terminée", notes: "Événement corporate" },
-      { id: "LOC-006", clientId: "CLI-006", voitureId: "VOI-008", chauffeurId: "CHF-002", dateDebut: "2026-12-18", dateFin: "2026-12-21", montantTotal: 3420, statut: "Réservée", notes: "Réservation confirmée" }
+      { id: "LOC-006", clientId: "CLI-006", voitureId: "VOI-008", chauffeurId: "CHF-002", dateDebut: "2026-12-18", dateFin: "2026-12-21", montantTotal: 3420, statut: "Réservée", notes: "Réservation confirmée" },
+      { id: "LOC-007", clientId: "CLI-003", voitureId: "VOI-008", chauffeurId: "CHF-001", dateDebut: "2026-10-12", dateFin: "2026-10-18", montantTotal: 7020, statut: "Terminée", notes: "Séminaire Marrakech" },
+      { id: "LOC-008", clientId: "CLI-001", voitureId: "VOI-005", chauffeurId: "", dateDebut: "2026-10-03", dateFin: "2026-10-08", montantTotal: 2700, statut: "Terminée", notes: "Mission Casablanca - Rabat" },
+      { id: "LOC-009", clientId: "CLI-005", voitureId: "VOI-004", chauffeurId: "CHF-003", dateDebut: "2026-09-14", dateFin: "2026-09-21", montantTotal: 5530, statut: "Terminée", notes: "Tournée régionale" },
+      { id: "LOC-010", clientId: "CLI-002", voitureId: "VOI-003", chauffeurId: "", dateDebut: "2026-09-04", dateFin: "2026-09-09", montantTotal: 1800, statut: "Terminée", notes: "Déplacement urbain" },
+      { id: "LOC-011", clientId: "CLI-004", voitureId: "VOI-006", chauffeurId: "CHF-004", dateDebut: "2026-08-10", dateFin: "2026-08-17", montantTotal: 7980, statut: "Terminée", notes: "Séjour estival Tanger" },
+      { id: "LOC-012", clientId: "CLI-006", voitureId: "VOI-007", chauffeurId: "", dateDebut: "2026-07-15", dateFin: "2026-07-22", montantTotal: 3360, statut: "Terminée", notes: "Location vacances" }
     ],
 
     factures: [
@@ -75,7 +84,13 @@
       { id: "FAC-002", numero: "FAC-2026-002", locationId: "LOC-005", clientId: "CLI-004", dateEmission: "2026-11-08", montantHT: 3560, tva: 712, montantTTC: 4272, statut: "Payée" },
       { id: "FAC-003", numero: "FAC-2026-003", locationId: "LOC-001", clientId: "CLI-001", dateEmission: "2026-12-08", montantHT: 1980, tva: 396, montantTTC: 2376, statut: "En attente" },
       { id: "FAC-004", numero: "FAC-2026-004", locationId: "LOC-002", clientId: "CLI-003", dateEmission: "2026-12-09", montantHT: 3360, tva: 672, montantTTC: 4032, statut: "Payée" },
-      { id: "FAC-005", numero: "FAC-2026-005", locationId: "LOC-003", clientId: "CLI-002", dateEmission: "2026-12-10", montantHT: 3650, tva: 730, montantTTC: 4380, statut: "En retard" }
+      { id: "FAC-005", numero: "FAC-2026-005", locationId: "LOC-003", clientId: "CLI-002", dateEmission: "2026-12-10", montantHT: 3650, tva: 730, montantTTC: 4380, statut: "En retard" },
+      { id: "FAC-006", numero: "FAC-2026-006", locationId: "LOC-007", clientId: "CLI-003", dateEmission: "2026-10-18", montantHT: 7020, tva: 1404, montantTTC: 8424, statut: "Payée" },
+      { id: "FAC-007", numero: "FAC-2026-007", locationId: "LOC-008", clientId: "CLI-001", dateEmission: "2026-10-08", montantHT: 2700, tva: 540, montantTTC: 3240, statut: "Payée" },
+      { id: "FAC-008", numero: "FAC-2026-008", locationId: "LOC-009", clientId: "CLI-005", dateEmission: "2026-09-21", montantHT: 5530, tva: 1106, montantTTC: 6636, statut: "Payée" },
+      { id: "FAC-009", numero: "FAC-2026-009", locationId: "LOC-010", clientId: "CLI-002", dateEmission: "2026-09-09", montantHT: 1800, tva: 360, montantTTC: 2160, statut: "Payée" },
+      { id: "FAC-010", numero: "FAC-2026-010", locationId: "LOC-011", clientId: "CLI-004", dateEmission: "2026-08-17", montantHT: 7980, tva: 1596, montantTTC: 9576, statut: "Payée" },
+      { id: "FAC-011", numero: "FAC-2026-011", locationId: "LOC-012", clientId: "CLI-006", dateEmission: "2026-07-22", montantHT: 3360, tva: 672, montantTTC: 4032, statut: "Payée" }
     ],
 
     maintenances: [

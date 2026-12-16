@@ -213,11 +213,23 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
+    const pageSizeEl = document.getElementById("chfPageSize");
+    const pageSize = Number(pageSizeEl ? pageSizeEl.value : 10) || 10;
+    if (typeof window.__chfPage !== "number") window.__chfPage = 1;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    if (window.__chfPage > totalPages) window.__chfPage = totalPages;
+    if (window.__chfPage < 1) window.__chfPage = 1;
+
+    const infoEl = document.getElementById("chfPageInfo");
+    if (infoEl) infoEl.textContent = "Page " + window.__chfPage + " / " + totalPages + " (" + filtered.length + " chauffeurs)";
+
+    const pageItems = filtered.slice((window.__chfPage - 1) * pageSize, window.__chfPage * pageSize);
+
     const tbody = document.getElementById("chauffeursTableBody");
     if (!filtered.length) {
       tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucun chauffeur trouvé.</td></tr>';
     } else {
-      tbody.innerHTML = filtered.map((ch) => {
+      tbody.innerHTML = pageItems.map((ch) => {
         const initials = ((ch.prenom || "")[0] || "") + ((ch.nom || "")[0] || "");
         const missionsCount = locations.filter((l) => l.chauffeurId === ch.id && l.statut !== "Annulée").length;
         return (
@@ -392,10 +404,14 @@ document.addEventListener("DOMContentLoaded", () => {
     window.Crud.exportCsv("chauffeurs.csv", ["ID", "Prenom", "Nom", "Telephone", "Permis", "Experience", "Ville", "TarifJour", "Statut"], rows);
   });
 
-  searchInput.addEventListener("input", render);
-  cityFilter.addEventListener("change", render);
+  searchInput.addEventListener("input", () => { window.__chfPage = 1; render(); });
+  cityFilter.addEventListener("change", () => { window.__chfPage = 1; render(); });
+  document.getElementById("chfPageSize")?.addEventListener("change", () => { window.__chfPage = 1; render(); });
+  document.getElementById("chfPrevPage")?.addEventListener("click", () => { if ((window.__chfPage || 1) > 1) { window.__chfPage--; render(); } });
+  document.getElementById("chfNextPage")?.addEventListener("click", () => { window.__chfPage = (window.__chfPage || 1) + 1; render(); });
   initSegmentedControl("chauffeurStatusSegmented", (value) => {
     selectedStatus = value;
+    window.__chfPage = 1;
     render();
   });
 
