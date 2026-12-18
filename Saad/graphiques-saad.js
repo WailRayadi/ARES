@@ -92,28 +92,35 @@
       if (hasHover && !isHovered) {
         ctx.globalAlpha = 0.72;
       }
+      const barColor = idx % 2 === 0 ? "#168BFF" : "#FF1738";
+      const barGrad = ctx.createLinearGradient(0, drawY, 0, pad.top + plotH);
+      barGrad.addColorStop(0, barColor);
+      barGrad.addColorStop(1, "rgba(10, 20, 38, 0.85)");
+
       if (isHovered) {
-        ctx.shadowColor = "rgba(17, 19, 21, 0.18)";
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetY = 4;
+        ctx.shadowColor = barColor;
+        ctx.shadowBlur = 14;
+      } else {
+        ctx.shadowColor = barColor;
+        ctx.shadowBlur = 8;
       }
 
-      ctx.fillStyle = idx % 2 === 0 ? colors.dark : colors.lime;
+      ctx.fillStyle = barGrad;
       ctx.beginPath();
-      ctx.roundRect(drawX, drawY, drawW, drawH, [8, 8, 0, 0]);
+      ctx.roundRect(drawX, drawY, drawW, drawH, [10, 10, 0, 0]);
       ctx.fill();
 
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
 
       ctx.textAlign = "center";
-      ctx.fillStyle = isHovered ? "#111315" : colors.text;
+      ctx.fillStyle = isHovered ? "#FFFFFF" : colors.text;
       ctx.font = (isHovered ? "bold " : "") + "12px 'Plus Jakarta Sans', sans-serif";
       ctx.fillText(ch.prenom, baseX + barW / 2, h - 12);
 
-      ctx.fillStyle = isHovered ? "#111315" : colors.dark;
-      ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText(val + " ans", baseX + barW / 2, Math.max(14, drawY - 6));
+      ctx.fillStyle = isHovered ? "#38bdf8" : "#FFFFFF";
+      ctx.font = "800 12px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(val + " ans", baseX + barW / 2, Math.max(14, drawY - 7));
       ctx.restore();
     });
   }
@@ -151,8 +158,8 @@
 
     const cx = w / 2;
     const cy = h / 2;
-    const outerRadius = Math.min(w, h) * 0.41;
-    const innerRadius = outerRadius * 0.58;
+    const outerRadius = Math.min(w, h) * 0.42;
+    const innerRadius = outerRadius * 0.54;
 
     donutState.cx = cx;
     donutState.cy = cy;
@@ -166,39 +173,75 @@
       })
       .filter(function (s) { return s.count > 0; });
 
-    if (!activeSlices.length || donutState.total === 0) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
-      ctx.arc(cx, cy, innerRadius, Math.PI * 2, 0, true);
-      ctx.closePath();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fill();
-    } else {
-      const gapAngle = activeSlices.length > 1 ? 0.04 : 0;
-      const totalSpan = Math.PI * 2 - gapAngle * activeSlices.length;
+    const spikeCount = 72;
+    const step = (Math.PI * 2) / spikeCount;
+    const safeTotal = donutState.total > 0 ? donutState.total : 1;
+
+    if (activeSlices.length && donutState.total > 0) {
       let cursor = -Math.PI / 2;
-
       activeSlices.forEach(function (slice) {
-        const angle = (slice.count / donutState.total) * totalSpan;
-        const start = cursor;
-        const end = cursor + angle;
-        const mid = (start + end) / 2;
-        cursor = end + gapAngle;
-
-        donutState.arcs.push({ index: slice.index, start: start, end: end });
-
-        const offset = donutState.hoveredIndex === slice.index ? 7 : 0;
-        const drawCx = cx + Math.cos(mid) * offset;
-        const drawCy = cy + Math.sin(mid) * offset;
-
-        ctx.beginPath();
-        ctx.arc(drawCx, drawCy, outerRadius, start, end);
-        ctx.arc(drawCx, drawCy, innerRadius, end, start, true);
-        ctx.closePath();
-        ctx.fillStyle = slice.color;
-        ctx.fill();
+        const angle = (slice.count / safeTotal) * Math.PI * 2;
+        donutState.arcs.push({
+          index: slice.index,
+          label: slice.label,
+          color: slice.color,
+          count: slice.count,
+          start: cursor,
+          end: cursor + angle,
+          mid: cursor + angle / 2
+        });
+        cursor += angle;
       });
     }
+
+    // Rayons / pointes radiales serrées à 360°
+    for (let s = 0; s < spikeCount; s++) {
+      const aCenter = -Math.PI / 2 + s * step;
+      const halfOuter = step * 0.34;
+      const halfInner = step * 0.05;
+
+      let matched = null;
+      let tInSlice = 0.5;
+      for (let m = 0; m < donutState.arcs.length; m++) {
+        const arc = donutState.arcs[m];
+        if (aCenter >= arc.start && aCenter < arc.end) {
+          matched = arc;
+          tInSlice = (aCenter - arc.start) / Math.max(0.001, arc.end - arc.start);
+          break;
+        }
+      }
+
+      const isHovered = matched && donutState.hoveredIndex === matched.index;
+      const reachOuter = isHovered ? outerRadius + 5 : outerRadius;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(aCenter - halfInner) * innerRadius, cy + Math.sin(aCenter - halfInner) * innerRadius);
+      ctx.lineTo(cx + Math.cos(aCenter - halfOuter) * reachOuter, cy + Math.sin(aCenter - halfOuter) * reachOuter);
+      ctx.lineTo(cx + Math.cos(aCenter + halfOuter) * reachOuter, cy + Math.sin(aCenter + halfOuter) * reachOuter);
+      ctx.lineTo(cx + Math.cos(aCenter + halfInner) * innerRadius, cy + Math.sin(aCenter + halfInner) * innerRadius);
+      ctx.closePath();
+
+      if (matched) {
+        ctx.fillStyle = matched.color;
+        ctx.globalAlpha = isHovered ? 1 : 0.45 + 0.55 * (1 - tInSlice * 0.6);
+        if (isHovered) {
+          ctx.shadowColor = matched.color;
+          ctx.shadowBlur = 10;
+        }
+      } else {
+        ctx.fillStyle = "rgba(148, 163, 184, 0.3)";
+        ctx.globalAlpha = 0.25;
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Centre sombre évidé
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerRadius * 0.88, 0, Math.PI * 2);
+    ctx.fillStyle = "#0b111e";
+    ctx.fill();
 
     const hovered = donutState.hoveredIndex !== -1 ? donutState.slices[donutState.hoveredIndex] : null;
     const centerValue = hovered ? String(hovered.count) : String(donutState.total);
@@ -206,23 +249,66 @@
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#111315";
+    ctx.fillStyle = "#FFFFFF";
     ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText(centerValue, cx, cy - 7);
 
-    ctx.fillStyle = "#6c737b";
+    ctx.fillStyle = "#94A3B8";
     ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
     ctx.fillText(centerLabel, cx, cy + 14);
+
+    // Badges flottants sombres semi-transparents autour du cercle
+    donutState.arcs.slice(0, 3).forEach(function (arc) {
+      const pct = Math.round((arc.count / safeTotal) * 100);
+      const badgeW = 116;
+      const badgeH = 38;
+      const rBadge = outerRadius * 0.78;
+      let bx = cx + Math.cos(arc.mid) * rBadge - badgeW / 2;
+      let by = cy + Math.sin(arc.mid) * rBadge - badgeH / 2;
+      bx = Math.max(4, Math.min(w - badgeW - 4, bx));
+      by = Math.max(4, Math.min(h - badgeH - 4, by));
+
+      ctx.save();
+      ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
+      ctx.strokeStyle = donutState.hoveredIndex === arc.index ? arc.color : "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, badgeW, badgeH, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = arc.color;
+      ctx.beginPath();
+      ctx.roundRect(bx + 8, by + 8, 8, 8, 2.5);
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.font = "700 10px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(arc.label, bx + 20, by + 6);
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "600 9.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(arc.count + "/" + donutState.total, bx + 20, by + 20);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "right";
+      ctx.font = "700 9.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(pct + "%", bx + badgeW - 8, by + 20);
+      ctx.restore();
+    });
   }
 
   function getThemeColors() {
-    const styles = getComputedStyle(document.documentElement);
     return {
-      text: styles.getPropertyValue("--text-muted").trim() || "#6c737b",
-      dark: styles.getPropertyValue("--card-dark").trim() || "#111315",
-      lime: styles.getPropertyValue("--accent-lime").trim() || "#c7f432",
-      grid: styles.getPropertyValue("--border-soft").trim() || "rgba(17, 19, 21, 0.08)",
-      surface: styles.getPropertyValue("--card-white").trim() || "#ffffff"
+      text: "#94A3B8",
+      dark: "#FFFFFF",
+      lime: "#168BFF",
+      crimson: "#FF1738",
+      grid: "rgba(22, 139, 255, 0.14)",
+      surface: "#14243D",
+      track: "rgba(255, 255, 255, 0.08)"
     };
   }
 
@@ -285,15 +371,22 @@
               bottom: pad.top + plotH
             });
 
+            const barCol = isSelected ? "#38bdf8" : (idx % 2 === 0 ? "#168BFF" : "#FF1738");
+            const cGrad = ctx.createLinearGradient(0, y, 0, pad.top + plotH);
+            cGrad.addColorStop(0, barCol);
+            cGrad.addColorStop(1, "rgba(10, 20, 38, 0.85)");
+
             ctx.save();
             if (activeCity && !isSelected) ctx.globalAlpha = 0.4;
-            ctx.fillStyle = isSelected ? colors.lime : (idx % 2 === 0 ? colors.dark : colors.lime);
+            ctx.shadowColor = barCol;
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = cGrad;
             ctx.beginPath();
-            ctx.roundRect(x, y, barW, barH, [8, 8, 0, 0]);
+            ctx.roundRect(x, y, barW, barH, [10, 10, 0, 0]);
             ctx.fill();
             if (isSelected) {
               ctx.lineWidth = 2;
-              ctx.strokeStyle = colors.dark;
+              ctx.strokeStyle = "#FFFFFF";
               ctx.stroke();
             }
             ctx.restore();
@@ -301,9 +394,9 @@
             ctx.fillStyle = colors.text;
             ctx.textAlign = "center";
             ctx.fillText(city, x + barW / 2, h - 12);
-            ctx.fillStyle = colors.dark;
-            ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
-            ctx.fillText(String(val), x + barW / 2, Math.max(14, y - 6));
+            ctx.fillStyle = "#FFFFFF";
+            ctx.font = "800 12px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillText(String(val), x + barW / 2, Math.max(14, y - 7));
             ctx.font = "12px 'Plus Jakarta Sans', sans-serif";
           });
         }
@@ -360,17 +453,17 @@
           ctx.textAlign = "right";
           ctx.fillText(item.name, padLeft - 10, cy + 14);
 
-          ctx.fillStyle = "#f1f5f9";
+          ctx.fillStyle = colors.track;
           ctx.beginPath();
           ctx.roundRect(padLeft, cy, barAreaW, 18, 6);
           ctx.fill();
 
-          ctx.fillStyle = idx === 0 ? colors.lime : colors.dark;
+          ctx.fillStyle = idx === 0 ? "#168BFF" : "#FF1738";
           ctx.beginPath();
           ctx.roundRect(padLeft, cy, Math.max(6, bw), 18, 6);
           ctx.fill();
 
-          ctx.fillStyle = colors.dark;
+          ctx.fillStyle = "#FFFFFF";
           ctx.textAlign = "left";
           ctx.font = "bold 11px 'Plus Jakarta Sans', sans-serif";
           ctx.fillText(item.total + " DH", padLeft + barAreaW + 8, cy + 13);
@@ -392,10 +485,10 @@
       const info = prepareCanvas(statusCanvas, 180, 180);
       if (info) {
         const baseCategories = [
-          { label: "Disponible", color: "#c7f432" },
-          { label: "En mission", color: "#111315" },
-          { label: "En congé", color: "#64748b" },
-          { label: "Indisponible", color: "#cbd5e1" }
+          { label: "Disponible", color: "#168BFF" },
+          { label: "En mission", color: "#FF1738" },
+          { label: "En congé", color: "#38bdf8" },
+          { label: "Indisponible", color: "#64748b" }
         ];
         const extraColors = ["#94a3b8", "#334155"];
         const countsMap = {};

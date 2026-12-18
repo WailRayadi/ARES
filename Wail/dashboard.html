@@ -4,420 +4,256 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARES — Dashboard</title>
+  <title>ARES — Cockpit Analytique Motorsport</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap"
+    rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <link rel="stylesheet" href="ares-shell.css">
   <link rel="stylesheet" href="dashboard.css">
 </head>
 
-<body>
-  <main class="ares-dashboard-grid">
-    <!-- ==================== LIGNE 1 : HERO (55-60%) + KPI STATSCARDS + CALENDRIER ==================== -->
-    <section class="dash-row-1">
-      <!-- HERO SHOWCASE CINÉMATIQUE -->
-      <article class="hero-ultimate-card ares-anim-section">
-        <div class="hero-studio-backdrop" aria-hidden="true">
-          <img src="assets/images/porsche-911-showroom.jpg" alt="" class="hero-showroom-photo">
-          <div class="hero-showroom-scrim"></div>
-          <div class="hero-arch-grid"></div>
-          <div class="hero-studio-glow"></div>
-          <div class="hero-floor-reflection"></div>
+<body class="ares-bg-wallpaper">
+  <main class="ares-dashboard-grid motorsport-cockpit">
+    <!-- ==================== EN-TÊTE COCKPIT ANALYTIQUE ARES ==================== -->
+    <section class="cockpit-top-banner ares-anim-section">
+      <div class="led-dots-tr" aria-hidden="true"></div>
+      <div class="cockpit-banner-left">
+        <h1 class="cockpit-main-title">Cockpit Analytique <span class="ares-led-red">ARES</span></h1>
+        <p class="cockpit-main-sub">Une vue complète sur la performance de votre flotte</p>
+      </div>
+      <div class="cockpit-banner-right">
+        <div class="cockpit-month-pill" title="Filtrer par mois et année">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#168BFF" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="4" rx="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </svg>
+          <button type="button" class="cal-nav-btn cockpit-period-arrow" id="cockpitPrevMonth"
+            aria-label="Mois précédent">‹</button>
+          <select id="cockpitFilterSelect" aria-label="Mois du cockpit">
+            <option value="all">Tous les mois</option>
+            <option value="active">Actifs (en cours)</option>
+            <option value="0">Janvier</option>
+            <option value="1">Février</option>
+            <option value="2">Mars</option>
+            <option value="3">Avril</option>
+            <option value="4">Mai</option>
+            <option value="5">Juin</option>
+            <option value="6">Juillet</option>
+            <option value="7">Août</option>
+            <option value="8">Septembre</option>
+            <option value="9">Octobre</option>
+            <option value="10">Novembre</option>
+            <option value="11" selected>Décembre</option>
+          </select>
+          <select id="cockpitYearSelect" aria-label="Année du cockpit">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+          <button type="button" class="cal-nav-btn cockpit-period-arrow" id="cockpitNextMonth"
+            aria-label="Mois suivant">›</button>
         </div>
+      </div>
+    </section>
 
-        <div class="hero-content">
-          <div class="hero-welcome-pill">
-            <span class="pulse-dot"></span>
-            <span>Bienvenue, <span id="heroFirstName">Wail</span> !</span>
+    <!-- ==================== COCKPIT PRINCIPAL 3 COLONNES ==================== -->
+    <section class="motorsport-stage-grid">
+      <div class="led-dots-bl" aria-hidden="true"></div>
+      <div class="led-dots-br" aria-hidden="true"></div>
+
+      <div class="telemetry-col" id="telemetryLeftCol"></div>
+
+      <div class="center-car-telemetry ares-anim-section">
+        <div class="car-glow-blue" aria-hidden="true"></div>
+        <div class="car-glow-red-top" aria-hidden="true"></div>
+        <div class="car-glow-red-bottom" aria-hidden="true"></div>
+        <img src="assets/images/SUV%20Porsche%20bleu%20acier%20vu%20du%20dessus.png"
+          alt="Porsche SUV Vue Dessus Télémétrie ARES" class="center-dacia-img">
+      </div>
+
+      <div class="telemetry-col">
+        <article class="telemetry-card ares-anim-section">
+          <div class="tele-card-head">
+            <div class="tele-head-left">
+              <span class="tele-icon red">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" x2="12" y1="2" y2="22" />
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+              </span>
+              <div>
+                <h3>Revenus &amp; Performance</h3>
+                <small id="perfSubCaption">Croissance du chiffre d'affaires</small>
+              </div>
+            </div>
+            <select id="perfRangeSelect" class="tele-select" aria-label="Source des revenus">
+              <option value="all">12 derniers mois</option>
+              <option value="factures">Factures TTC</option>
+              <option value="locations">Contrats Locations</option>
+            </select>
           </div>
-          <h1 class="hero-title" id="heroSlideTitle">Flotte Premium<br>Contrôle Total</h1>
-          <p class="hero-subtitle" id="heroSlideSub">45 véhicules suivis en direct avec une gestion centralisée de votre activité.</p>
-          <div class="hero-actions-row">
-            <a href="../Marwan/voitures.html" class="hero-cta-btn ares-tap-btn" id="heroSlideCta">
-              <span>Voir les véhicules</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-            <a href="locations.html" class="hero-secondary-btn ares-tap-btn">
-              <span>Nouvelle location</span>
-            </a>
+
+          <div class="tele-rev-summary">
+            <div>
+              <strong class="tele-rev-amount" id="perfTotalAmount">0 DH</strong>
+              <span class="tele-rev-delta" id="perfGrowthBadge">↑ +0.0%</span>
+            </div>
+            <span class="chart-float-badge" id="chartFloatBadge">Déc 2026</span>
+          </div>
+
+          <div class="perf-chart-wrap">
+            <canvas id="revenuePerfChart"></canvas>
+          </div>
+        </article>
+
+        <div id="telemetryRightGauges" class="telemetry-right-stack"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SHOWCASE 3 VÉHICULES & LOGOS ARES ==================== -->
+    <section class="telemetry-card ares-anim-section" id="aresFleetShowcaseSection">
+      <div class="tele-card-head">
+        <div class="tele-head-left">
+          <span class="tele-icon blue">◈</span>
+          <div>
+            <h3>Flotte ARES Sélectionnée</h3>
+            <small>Porsche Cayenne • Range Rover Sport • Audi RS Q8</small>
           </div>
         </div>
+        <a href="../Marwan/voitures.html" class="tele-link-pill">Voir flotte →</a>
+      </div>
+      <div class="ares-fleet-strip" id="aresFleetStrip"></div>
+    </section>
 
-        <div class="hero-vehicle-stage">
-          <div class="hero-vehicle-floor-shadow" aria-hidden="true"></div>
-          <img
-            src="assets/images/car-cstatic.png"
-            alt="Porsche Cayenne Coupé ARES Ultimate"
-            class="hero-vehicle-png"
-            id="heroPhotoImg"
-          >
-          <span class="hero-model-tag" id="heroModelTag">Porsche Cayenne • Vedette 2026</span>
-        </div>
-
-        <div class="hero-carousel-controls">
-          <div class="hero-dots" id="heroDots">
-            <button type="button" class="hero-dot active" data-slide="0" aria-label="Porsche Cayenne"></button>
-            <button type="button" class="hero-dot" data-slide="1" aria-label="Volkswagen Touareg R-Line"></button>
-            <button type="button" class="hero-dot" data-slide="2" aria-label="BYD Seal U PHEV"></button>
-            <button type="button" class="hero-dot" data-slide="3" aria-label="Dacia Bigster"></button>
-            <button type="button" class="hero-dot" data-slide="4" aria-label="Hyundai Tucson"></button>
-          </div>
-          <div class="hero-arrows">
-            <button type="button" class="hero-arrow-btn ares-tap-btn" id="heroPrevBtn" aria-label="Précédent">‹</button>
-            <button type="button" class="hero-arrow-btn ares-tap-btn" id="heroNextBtn" aria-label="Suivant">›</button>
-          </div>
-        </div>
-      </article>
-
-      <!-- COLONNE KPI CENTRALE GÉNÉRÉE PAR StatsCard -->
-      <div class="kpi-stack-col ares-anim-section" id="kpiStatsColumn"></div>
-
-      <!-- COLONNE DROITE : CALENDRIER -->
-      <article class="calendar-card ares-anim-section">
-        <div class="cal-card-head">
-          <h3>Calendrier</h3>
-          <span class="cal-today-chip" id="calTodayChip">Aujourd'hui</span>
-        </div>
-
-        <div class="cal-month-nav">
-          <button type="button" class="cal-nav-btn ares-tap-btn" id="calPrevMonth" aria-label="Mois précédent">‹</button>
-          <strong id="calMonthTitle">Décembre 2026</strong>
-          <button type="button" class="cal-nav-btn ares-tap-btn" id="calNextMonth" aria-label="Mois suivant">›</button>
-        </div>
-
-        <div class="cal-weekdays">
-          <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
-        </div>
-        <div class="cal-days-grid" id="calDaysGrid"></div>
-
-        <a href="locations.html" class="cal-vip-event ares-tap-btn">
-          <div class="cal-vip-left">
-            <span class="cal-vip-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <!-- ==================== ACTIVITÉ RÉCENTE & CALENDRIER (SANS TOP VÉHICULES) ==================== -->
+    <section class="dash-row-bottom two-cols">
+      <article class="telemetry-card ares-anim-section">
+        <div class="tele-card-head">
+          <div class="tele-head-left">
+            <span class="tele-icon blue">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
             </span>
             <div>
-              <strong id="calEventTitle">Réservation VIP</strong>
-              <small id="calEventTime">10:00 AM - 12:00 PM</small>
+              <h3>Activité récente</h3><small>Dernières opérations enregistrées</small>
             </div>
           </div>
-          <span class="cal-vip-arrow">›</span>
+          <a href="locations.html" class="tele-link-pill">Voir tout →</a>
+        </div>
+        <div class="activity-list" id="recentActivityList"></div>
+      </article>
+
+      <article class="telemetry-card calendar-card calendar-minimal ares-anim-section">
+        <div class="cal-top-glow" aria-hidden="true"></div>
+        <div class="cal-top-accent" aria-hidden="true"></div>
+        <div class="cal-min-header">
+          <button type="button" class="cal-nav-btn cal-min-arrow" id="calPrevMonth" aria-label="Mois précédent">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <div class="cal-min-title-wrap">
+            <strong id="calMonthTitle">Déc 2026</strong>
+            <small id="calTodayChip">Aujourd'hui • 18 déc.</small>
+          </div>
+          <button type="button" class="cal-nav-btn cal-min-arrow" id="calNextMonth" aria-label="Mois suivant">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+        <div class="cal-weekdays cal-min-weekdays">
+          <span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span>
+        </div>
+        <div class="cal-days-grid cal-min-days" id="calDaysGrid"></div>
+        <a href="locations.html" class="cal-vip-event cal-min-event">
+          <div>
+            <strong id="calEventTitle">Planning du jour</strong>
+            <small id="calEventTime">Aucune échéance</small>
+          </div>
+          <span>›</span>
         </a>
       </article>
     </section>
 
-    <!-- ==================== LIGNE 2 : REVENUS + ÉTAT FLOTTE (RANGE ROVER) + ACTIVITÉ ==================== -->
-    <section class="dash-row-2">
-      <!-- REVENUS & PERFORMANCE -->
-      <article class="dark-panel-card ares-anim-section">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="kpi-sq-icon lime-sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
-            </span>
-            <h3>Revenus &amp; Performance</h3>
-          </div>
-          <select id="perfRangeSelect" class="dark-pill-select" aria-label="Source des revenus">
-            <option value="all">Toutes périodes actives</option>
-            <option value="factures">Factures TTC</option>
-            <option value="locations">Contrats Locations</option>
-          </select>
-        </div>
-
-        <div class="perf-summary-row">
+    <!-- ==================== RÉPARTITION DE FLOTTE LUX (LOGOS, VOITURES & CHEVRONS) ==================== -->
+    <section class="telemetry-card category-pills-section ares-anim-section" id="aresCategoryPillsSection">
+      <div class="tele-card-head">
+        <div class="tele-head-left">
+          <span class="tele-icon red">◈</span>
           <div>
-            <div class="perf-big-amount">
-              <span id="perfTotalAmount">0 DH</span>
-              <span class="kpi-delta positive" id="perfGrowthBadge">—</span>
-            </div>
-            <span class="perf-sub-caption" id="perfSubCaption">Revenus réels enregistrés</span>
-          </div>
-          <div class="perf-legend">
-            <span><i class="dot-lime"></i> Revenus</span>
-            <span><i class="dot-muted"></i> Objectif</span>
+            <h3>Répartition de flotte LUX</h3>
+            <small>Chevrons dynamiques synchronisés avec les véhicules prestige</small>
           </div>
         </div>
-
-        <div class="perf-chart-wrap">
-          <canvas id="revenuePerfChart"></canvas>
-          <div class="chart-float-badge" id="chartFloatBadge">Déc • 342 000 DH</div>
-        </div>
-      </article>
-
-      <!-- ÉTAT DE LA FLOTTE (RANGE ROVER À DROITE DES STATISTIQUES + 86.7%) -->
-      <article class="dark-panel-card fleet-panel-card ares-anim-section">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="kpi-sq-icon lime-sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L17 10l-2.3-2.6a2 2 0 0 0-1.5-.7H6.8a2 2 0 0 0-1.6.8L3 10.5 2 13v3a1 1 0 0 0 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-            </span>
-            <h3 id="fleetPanelTitle">État de la flotte</h3>
-          </div>
-          <a href="../Marwan/voitures.html" class="dark-link-pill ares-tap-btn">Voir détails →</a>
-        </div>
-
-        <div class="fleet-float-tooltip" id="fleetFloatTooltip" aria-hidden="true">
-          <div class="fleet-tt-head">
-            <span class="fleet-tt-dot" id="fleetTtDot"></span>
-            <strong id="fleetTtLabel">Disponible</strong>
-          </div>
-          <div class="fleet-tt-metrics">
-            <span class="fleet-tt-pct" id="fleetTtPct">0.0%</span>
-            <span class="fleet-tt-sep" aria-hidden="true"></span>
-            <span class="fleet-tt-count" id="fleetTtCount">0 véhicules</span>
-          </div>
-          <div class="fleet-tt-bar-track">
-            <div class="fleet-tt-bar-fill" id="fleetTtBar" style="width:0%;"></div>
-          </div>
-          <small class="fleet-tt-context" id="fleetTtContext">Sur un total de 0 véhicules</small>
-          <span class="fleet-tooltip-arrow" aria-hidden="true"></span>
-        </div>
-
-        <div class="fleet-body-grid">
-          <div class="fleet-donut-box">
-            <canvas id="fleetDonutChart"></canvas>
-            <div class="fleet-donut-center">
-              <strong id="fleetAvailPercent">86.7%</strong>
-              <span>Disponible</span>
-            </div>
-          </div>
-
-          <ul class="fleet-legend-list" id="fleetLegendList">
-            <li data-status-idx="0"><span><i class="dot-green"></i>Disponible</span><strong id="fleetCntDispo">39</strong></li>
-            <li data-status-idx="1"><span><i class="dot-yellow"></i>En location</span><strong id="fleetCntLoc">3</strong></li>
-            <li data-status-idx="2"><span><i class="dot-orange"></i>En maintenance</span><strong id="fleetCntMaint">2</strong></li>
-            <li data-status-idx="3"><span><i class="dot-red"></i>Hors service</span><strong id="fleetCntOut">1</strong></li>
-          </ul>
-
-          <div class="fleet-rangerover-stage">
-            <div class="fleet-ambient-spotlight" aria-hidden="true"></div>
-            <div class="fleet-floor-plinth" aria-hidden="true"></div>
-            <img src="assets/images/fleet-status-car.png" alt="Range Rover Vue Dessus Flotte ARES" class="fleet-rangerover-photo">
-          </div>
-        </div>
-
-        <svg class="fleet-bottom-wave" viewBox="0 0 420 42" fill="none" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="42" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#B7FF00" stop-opacity="0.24"/>
-              <stop offset="100%" stop-color="#B7FF00" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <path class="fleet-wave-area" d="M0 28 Q 55 10, 110 26 T 220 22 T 330 24 T 420 14 L 420 42 L 0 42 Z" fill="url(#waveGrad)"/>
-          <path class="fleet-wave-stroke" d="M0 28 Q 55 10, 110 26 T 220 22 T 330 24 T 420 14" stroke="#B7FF00" stroke-width="1.8" fill="none"/>
-        </svg>
-      </article>
-
-      <!-- ACTIVITÉ RÉCENTE -->
-      <article class="dark-panel-card ares-anim-section">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="kpi-sq-icon lime-sm">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            </span>
-            <h3>Activité récente</h3>
-          </div>
-          <a href="locations.html" class="dark-link-pill ares-tap-btn">Voir tout →</a>
-        </div>
-
-        <div class="activity-list" id="recentActivityList">
-          <a href="locations.html" class="activity-row">
-            <span class="act-icon green">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L17 10l-2.3-2.6a2 2 0 0 0-1.5-.7H6.8a2 2 0 0 0-1.6.8L3 10.5 2 13v3a1 1 0 0 0 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
-            </span>
-            <div class="act-text">
-              <strong>Nouvelle location <em class="act-status ok">En cours</em></strong>
-              <small>Renault Clio 5 • Youssef Alami</small>
-            </div>
-            <span class="act-time">10 min</span>
-          </a>
-
-          <a href="../Marwan/maintenances.html" class="activity-row">
-            <span class="act-icon purple">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            </span>
-            <div class="act-text">
-              <strong>Maintenance planifiée <em class="act-status warn">Atelier</em></strong>
-              <small>Opel Corsa Electric • Révision</small>
-            </div>
-            <span class="act-time">1 h</span>
-          </a>
-
-          <a href="factures.html" class="activity-row">
-            <span class="act-icon blue">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            </span>
-            <div class="act-text">
-              <strong>Facture émise <em class="act-status ok">Payée</em></strong>
-              <small>#FAC-2026-1042 • Peugeot 208</small>
-            </div>
-            <span class="act-time">2 h</span>
-          </a>
-
-          <a href="../Saad/clients.html" class="activity-row">
-            <span class="act-icon lime">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B7FF00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-            </span>
-            <div class="act-text">
-              <strong>Nouveau client <em class="act-status lime">VIP</em></strong>
-              <small>Anas El Amrani • Casablanca</small>
-            </div>
-            <span class="act-time">3 h</span>
-          </a>
-        </div>
-      </article>
+        <span class="tele-link-pill">Édition LUX</span>
+      </div>
+      <div class="ares-capsule-chart" id="aresCategoryPills"></div>
     </section>
 
-    <!-- ==================== LIGNE 3 : OBJECTIF + TOP VÉHICULES + CROISSANCE ==================== -->
-    <section class="dash-row-3">
-      <!-- OBJECTIF DU MOIS -->
-      <article class="dark-goal-card ares-anim-section">
-        <img src="assets/images/supplied-3-clio5.webp" alt="Renault Clio 5" class="goal-car-photo">
-        <div class="goal-car-overlay" aria-hidden="true"></div>
-        <div class="goal-head">
-          <span class="goal-trophy">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    <!-- ==================== CARTE DE NAVIGATION SOMBRE MAROC ==================== -->
+    <section class="telemetry-card morocco-telemetry-card ares-anim-section" id="aresMoroccoSection">
+      <div class="tele-card-head">
+        <div class="tele-head-left">
+          <span class="tele-icon blue">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3 11 22 2 13 21 11 13 3 11" />
+            </svg>
           </span>
           <div>
-            <small>Objectif du mois</small>
-            <strong id="goalTargetAmount">3 200 000 DH</strong>
+            <h3>Télémétrie Flotte — Maroc</h3>
+            <small>Positions en temps réel &amp; corridors actifs (données Stockage)</small>
           </div>
         </div>
-        <div class="goal-breakdown">
-          <span>Réalisé : <strong id="goalAchievedAmount">0 DH</strong></span>
-          <span>Restant : <strong id="goalRemainingAmount">0 DH</strong></span>
-        </div>
-        <div class="goal-progress-row">
-          <div class="goal-bar-track">
-            <div class="goal-bar-fill" id="goalBarFill" style="width: 0%;"></div>
-          </div>
-          <span class="goal-percent" id="goalPercentLabel">82%</span>
-          <button type="button" class="goal-refresh-btn ares-tap-btn" id="goalRefreshBtn" title="Actualiser">↻</button>
-        </div>
-      </article>
-
-      <!-- TOP VÉHICULES LOUÉS -->
-      <article class="topcars-card ares-anim-section">
-        <div class="topcars-head">
-          <h3>Top Véhicules Loués</h3>
-          <a href="../Marwan/voitures.html" class="topcars-link-pill ares-tap-btn">Voir plus →</a>
-        </div>
-
-        <div class="topcars-grid" id="topVehiclesGrid">
-          <a href="../Marwan/voitures.html" class="topcar-item">
-            <div class="topcar-stage">
-              <span class="rank-medal gold">1</span>
-              <img src="assets/images/supplied-1-bigster.png" alt="Dacia Bigster">
-            </div>
-            <strong>Dacia Bigster</strong>
-            <small>48 locations</small>
-          </a>
-
-          <a href="../Marwan/voitures.html" class="topcar-item">
-            <div class="topcar-stage">
-              <span class="rank-medal silver">2</span>
-              <img src="assets/images/supplied-5-tucson.png" alt="Hyundai Tucson">
-            </div>
-            <strong>Hyundai Tucson</strong>
-            <small>37 locations</small>
-          </a>
-
-          <a href="../Marwan/voitures.html" class="topcar-item">
-            <div class="topcar-stage">
-              <span class="rank-medal bronze">3</span>
-              <img src="assets/images/supplied-7-golf.webp" alt="Volkswagen Golf 8">
-            </div>
-            <strong>Volkswagen Golf 8</strong>
-            <small>32 locations</small>
-          </a>
-        </div>
-      </article>
-
-      <!-- CROISSANCE NEON LIME -->
-      <article class="lime-growth-card ares-anim-section">
-        <div class="growth-bg-wave" aria-hidden="true">
-          <svg viewBox="0 0 280 120" fill="none">
-            <path d="M18 96 C 64 90, 96 62, 132 64 C 170 66, 200 34, 248 22" stroke="rgba(8,10,9,0.14)" stroke-width="8" stroke-linecap="round"/>
-            <path d="M226 16 L 254 20 L 244 46" stroke="rgba(8,10,9,0.14)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="growth-content">
-          <span class="growth-icon-sq">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B7FF00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-          </span>
-          <div>
-            <strong id="growthHeadline">Bénéfice net : 0 DH</strong>
-            <small id="growthSubtext">Revenus facturés − Maintenances</small>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- ==================== LIGNE 4 : COCKPIT AUTOMOBILE (4 SPEEDOMETERS +30%) ==================== -->
-    <section class="cockpit-analytics-section ares-anim-section">
-      <div class="cockpit-section-header">
-        <div>
-          <span class="cockpit-eyebrow">TELEMETRY INSTRUMENT CLUSTER • DONNÉES RÉELLES</span>
-          <h2 class="cockpit-heading">Cockpit Analytique ARÈS</h2>
-        </div>
-        <div class="cockpit-controls">
-          <select id="cockpitFilterSelect" class="dark-pill-select" aria-label="Filtre cockpit">
-            <option value="all">Toutes les entités (Temps réel)</option>
-            <option value="active">Opérations en cours uniquement</option>
-          </select>
+        <div class="morocco-head-controls">
+          <button type="button" class="tele-link-pill active" id="moroccoToggleRoutes">Itinéraires ON</button>
+          <button type="button" class="tele-link-pill" id="moroccoResetZoom">Recentrer Maroc</button>
         </div>
       </div>
 
-      <div class="cockpit-gauges-grid" id="cockpitGaugesGrid"></div>
-    </section>
-
-    <!-- ==================== LIGNE 5 : ANALYSES COMPARATIVES (2x2 GRAND FORMAT) ==================== -->
-    <section class="cockpit-charts-grid">
-      <article class="dark-panel-card cockpit-chart-card ares-anim-section">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="kpi-sq-icon lime-sm">M</span>
-            <h3>Coûts de maintenance par intervention</h3>
+      <div class="morocco-stage-grid">
+        <div class="morocco-map-shell">
+          <div id="aresMoroccoMap" aria-label="Carte télémétrie Maroc"></div>
+          <div class="morocco-floating-legend">
+            <span><i class="dot-green"></i> Disponible</span>
+            <span><i class="dot-red"></i> En location</span>
+            <span><i class="dot-orange"></i> Maintenance</span>
+            <span><i class="dot-blue"></i> Corridors</span>
           </div>
-          <span class="trinome-badge">Marwan • Histogramme</span>
         </div>
-        <div class="cockpit-chart-wrap"><canvas id="maintCostChart"></canvas></div>
-      </article>
 
-      <article class="dark-panel-card cockpit-chart-card ares-anim-section">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="kpi-sq-icon lime-sm">W</span>
-            <h3>Locations par statut</h3>
+        <aside class="morocco-side-panel">
+          <div class="morocco-preview-card" id="moroccoPreviewCard">
+            <div class="morocco-preview-top">
+              <span class="morocco-live-pill"><i aria-hidden="true"></i> LIVE GPS</span>
+              <span class="morocco-eta-pill" id="moroccoPreviewEta">ETA 1h 15m</span>
+            </div>
+            <h4 id="moroccoPreviewTitle">Sélectionnez un véhicule sur la carte</h4>
+            <p id="moroccoPreviewMeta">Cliquez sur un marqueur pour inspecter l'immatriculation, le client et
+              l'itinéraire actif.</p>
+            <div class="morocco-preview-actions">
+              <a href="locations.html" class="tele-link-pill" id="moroccoPreviewLocLink">Voir Locations →</a>
+              <a href="../Marwan/voitures.html" class="tele-link-pill">Flotte →</a>
+            </div>
           </div>
-          <span class="trinome-badge">Wail • Barres segmentées</span>
-        </div>
-        <div class="cockpit-chart-wrap"><canvas id="locationsStatusChart"></canvas></div>
-      </article>
-
-      <article class="dark-panel-card cockpit-chart-card ares-anim-section">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="kpi-sq-icon lime-sm">S</span>
-            <h3>Répartition des clients par ville</h3>
-          </div>
-          <span class="trinome-badge">Saad • Circulaire</span>
-        </div>
-        <div class="cockpit-chart-wrap"><canvas id="clientsCityChart"></canvas></div>
-      </article>
-
-      <article class="dark-panel-card cockpit-chart-card ares-anim-section">
-        <div class="panel-head">
-          <div class="panel-title-wrap">
-            <span class="kpi-sq-icon lime-sm">W</span>
-            <h3>Factures : Encaissées vs En attente</h3>
-          </div>
-          <span class="trinome-badge">Trésorerie • Réel</span>
-        </div>
-        <div class="cockpit-chart-wrap"><canvas id="facturesStatusChart"></canvas></div>
-      </article>
+          <div class="morocco-city-chips" id="moroccoCityChips"></div>
+        </aside>
+      </div>
     </section>
   </main>
 

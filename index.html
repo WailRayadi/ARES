@@ -4,23 +4,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARES — Connexion AutoFleet</title>
+  <title>ARES — Connexion AutoFleet Manager</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="login.css">
 </head>
 
 <body class="login-page">
-  <div class="ambient-red-glow" aria-hidden="true"></div>
+  <!-- Arrière-plan showroom sombre + lueur lime -->
+  <div class="login-bg-showroom" aria-hidden="true">
+    <img src="Wail/assets/images/ares-showroom-login.jpg" alt="" class="login-bg-photo">
+    <div class="login-bg-scrim"></div>
+    <div class="ambient-lime-glow"></div>
+  </div>
 
+  <!-- En-tête -->
   <header class="top-nav">
-    <a href="index.html" class="brand-mark" aria-label="ARES">
-      <span class="brand-hex">A</span>
-      <img src="assets/images/Gemini_Generated_Image_arrbt1arrbt1arrb (1)_2.jpeg" alt="ARES" class="login-logo-img"
-        onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
-      <span class="login-logo-texte">ARES</span>
+    <a href="index.html" class="brand-mark" aria-label="ARES — Drive Further">
+      <span class="brand-triangle" aria-hidden="true">
+        <svg viewBox="0 0 44 36" fill="none">
+          <defs>
+            <linearGradient id="aresLoginLogo" x1="0" y1="0" x2="44" y2="36">
+              <stop offset="0%" stop-color="#60A5FA"/>
+              <stop offset="100%" stop-color="#168BFF"/>
+            </linearGradient>
+          </defs>
+          <path d="M22 2L3 34h8.8L22 16.5 32.2 34H41L22 2z" fill="url(#aresLoginLogo)"/>
+          <path d="M15.5 24.5h13l-2.8 5h-7.4l-2.8-5z" fill="#FFFFFF"/>
+        </svg>
+      </span>
+      <span class="brand-text-wrap">
+        <strong class="login-logo-texte">ARES</strong>
+        <small class="login-logo-sub">Drive Further</small>
+      </span>
     </a>
 
     <div class="top-actions">
@@ -29,57 +46,110 @@
     </div>
   </header>
 
-  <main class="login-3d-stage">
-    <!-- Scène through-depth sans interaction souris sur l'image -->
-    <section class="car-3d-panel" id="car3dPanel" aria-label="Aperçu véhicule 3D">
-      <div class="depth-back-layer" aria-hidden="true">
-        <span class="depth-ghost-word">ARES</span>
-        <div class="depth-red-aura"></div>
-      </div>
+  <!-- Scène principale 2 colonnes -->
+  <main class="login-layout">
+    <!-- Panneau gauche : Showcase SUV noir Range Rover + courbes lime + 3 points clés -->
+    <section class="showcase-panel" id="car3dPanel" aria-label="Présentation flotte ARES">
+      <svg class="lime-light-trails" viewBox="0 0 680 340" fill="none" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="limeTrail1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#168BFF" stop-opacity="0"/>
+            <stop offset="45%" stop-color="#168BFF" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#168BFF" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M-20 265 C 140 205, 310 295, 700 175" stroke="url(#limeTrail1)" stroke-width="2.2"/>
+        <path d="M-20 290 C 180 235, 380 315, 700 225" stroke="url(#limeTrail1)" stroke-width="1.3" opacity="0.7"/>
+      </svg>
 
-      <div class="car-3d-badge">
-        <span class="pulse-red"></span>
-        <span>ARES FLEET 3D</span>
+      <div class="showcase-top">
+        <div class="car-3d-badge">
+          <span class="pulse-lime"></span>
+          <span>ARES PREMIUM FLEET • 2026</span>
+        </div>
+
+        <h1 class="showcase-title">Gérez votre flotte automobile avec une longueur d'avance</h1>
+        <p class="showcase-subtitle">
+          Pilotez vos locations, véhicules, maintenances, chauffeurs et facturations en MAD (DH) depuis un cockpit unifié.
+        </p>
       </div>
 
       <div class="car-3d-stage" id="car3dStage">
         <div class="car-3d-floor" aria-hidden="true"></div>
         <img
-          src="https://vehicle-images.carscommerce.inc/6e46-11001030/SAL1P9EU6VA686796/90aa25326c6cb1ebf4bf5733473ffae8.png"
-          alt="Véhicule ARES 3D" class="car-3d-img" id="car3dImg">
+          src="Wail/assets/images/supplied-8-rangerover.png"
+          alt="Range Rover Sport — Flotte ARES"
+          class="car-3d-img"
+          id="car3dImg"
+        >
       </div>
 
-      <div class="car-3d-caption">
-        <div>
-          <h2>Pilotez votre parc en temps réel</h2>
-          <p>Gestion de flotte, locations et facturation en DH.</p>
-        </div>
-        <span class="red-chip">MAD • 2026</span>
-      </div>
+      <ul class="showcase-highlights">
+        <li>
+          <span class="hl-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L17 10l-2.3-2.6a2 2 0 0 0-1.5-.7H6.8a2 2 0 0 0-1.6.8L3 10.5 2 13v3a1 1 0 0 0 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+          </span>
+          <div>
+            <strong>Gestion intelligente de flotte</strong>
+            <small>Suivi en direct des véhicules et entretiens</small>
+          </div>
+        </li>
+        <li>
+          <span class="hl-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+          </span>
+          <div>
+            <strong>Analyses avancées en temps réel</strong>
+            <small>Revenus en DH, taux d'utilisation et bilans</small>
+          </div>
+        </li>
+        <li>
+          <span class="hl-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <div>
+            <strong>Sécurité maximale de vos données</strong>
+            <small>Session contrôlée et sauvegarde locale fiable</small>
+          </div>
+        </li>
+      </ul>
     </section>
 
-    <!-- Carte de connexion -->
+    <!-- Panneau droit : Carte de connexion verre dépoli sombre -->
     <section class="login-card-wrap">
       <div class="login-card">
         <div class="card-header">
-          <h1>Bienvenue !</h1>
-          <p>Connectez-vous à votre espace AutoFleet Manager.</p>
+          <span class="card-eyebrow">ACCÈS BACK-OFFICE</span>
+          <h2>Bienvenue sur ARES</h2>
+          <p>Connectez-vous pour accéder à votre espace AutoFleet Manager.</p>
         </div>
 
         <form id="loginForm" class="login-form" novalidate>
           <div class="form-group">
             <label class="form-label" for="usernameInput">Email ou identifiant</label>
-            <input class="clean-input" type="email" id="usernameInput" placeholder="admin@app.com" autocomplete="username"
-              required>
+            <input
+              class="clean-input"
+              type="email"
+              id="usernameInput"
+              placeholder="admin@app.com"
+              autocomplete="username"
+              required
+            >
           </div>
 
           <div class="form-group">
             <label class="form-label" for="passwordInput">Mot de passe</label>
             <div class="password-wrapper">
-              <input class="clean-input" type="password" id="passwordInput" placeholder="••••••"
-                autocomplete="current-password" required>
+              <input
+                class="clean-input"
+                type="password"
+                id="passwordInput"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+              >
               <button type="button" class="toggle-pass-btn" id="togglePassBtn" aria-label="Afficher le mot de passe">
-                👁️
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
           </div>
@@ -95,8 +165,11 @@
           <div id="loginError" class="login-error" role="alert" hidden></div>
 
           <div class="action-buttons">
-            <button type="submit" class="btn-dark-primary">Connexion</button>
-            <button type="button" class="btn-light-secondary demo-fill-btn" data-user="admin@app.com" data-pass="admin123">
+            <button type="submit" class="btn-lime-primary">
+              <span>Se connecter</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="btn-dark-secondary demo-fill-btn" id="demoAccountBtn" data-user="admin@app.com" data-pass="admin123">
               Compte démo
             </button>
           </div>
@@ -108,24 +181,24 @@
 
         <div class="team-buttons">
           <button type="button" class="team-btn demo-fill-btn" data-user="wail" data-pass="123">
-            <span class="dot dot-red"></span> Wail
+            <span class="dot dot-lime"></span> Wail
           </button>
           <button type="button" class="team-btn demo-fill-btn" data-user="marwan" data-pass="123">
-            <span class="dot dot-dark"></span> Marwan
+            <span class="dot dot-silver"></span> Marwan
           </button>
           <button type="button" class="team-btn demo-fill-btn" data-user="saad" data-pass="123">
-            <span class="dot dot-slate"></span> Saad
+            <span class="dot dot-emerald"></span> Saad
           </button>
         </div>
 
         <p class="test-hint">
-          Test : <code>wail</code> / <code>123</code> — <code>marwan</code> / <code>123</code> — <code>saad</code> /
-          <code>123</code>
+          Test : <code>admin@app.com</code> / <code>admin123</code> — <code>user@app.com</code> / <code>user123</code>
         </p>
       </div>
     </section>
   </main>
 
+  <!-- Modale À propos -->
   <dialog id="aboutDialog" class="clean-dialog">
     <div class="dialog-content">
       <div class="dialog-header">
@@ -133,13 +206,12 @@
         <button type="button" class="close-dialog" id="closeAboutBtn" aria-label="Fermer">✕</button>
       </div>
       <p>
-        Plateforme modulaire de gestion de location automobile en Dirhams (DH) avec persistance locale via
-        <code>localStorage</code>.
+        Plateforme modulaire de gestion de location automobile en Dirhams (DH) développée dans le cadre du projet EMSI 3IIR avec persistance locale via <code>localStorage</code>.
       </p>
       <ul class="modules-list">
-        <li><strong>Wail :</strong> Dashboard, Locations, Factures &amp; base commune</li>
-        <li><strong>Marwan :</strong> Voitures, Maintenances &amp; graphiques flotte</li>
-        <li><strong>Saad :</strong> Clients, Chauffeurs &amp; graphiques clients</li>
+        <li><strong>Wail :</strong> Dashboard, Locations, Factures &amp; architecture commune</li>
+        <li><strong>Marwan :</strong> Voitures, Maintenances &amp; analytique flotte</li>
+        <li><strong>Saad :</strong> Clients, Chauffeurs &amp; analytique portefeuille</li>
       </ul>
     </div>
   </dialog>

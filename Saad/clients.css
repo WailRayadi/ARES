@@ -93,7 +93,7 @@
 
 .page-eyebrow {
   display: inline-block;
-  background: var(--accent-lime, #c7f432);
+  background: var(--accent-lime, #168BFF);
   color: #111315;
   padding: 3px 10px;
   border-radius: 999px;
@@ -169,7 +169,7 @@
 }
 
 .kpi-icon.green {
-  background: var(--accent-lime, #c7f432);
+  background: var(--accent-lime, #168BFF);
   color: #111315;
 }
 
@@ -179,7 +179,7 @@
 }
 
 .kpi-icon.amber {
-  background: var(--accent-lime-soft, rgba(199, 244, 50, 0.24));
+  background: var(--accent-lime-soft, rgba(22, 139, 255, 0.24));
   color: #111315;
 }
 
@@ -341,7 +341,7 @@
 }
 
 .btn-primary:hover {
-  background: var(--accent-lime, #c7f432);
+  background: var(--accent-lime, #168BFF);
   color: #111315;
 }
 
@@ -422,7 +422,7 @@
 
 .sortable-th.sort-active .sort-pill,
 .sort-pill.sort-active {
-  background: var(--accent-lime, #c7f432);
+  background: var(--accent-lime, #168BFF);
   border-color: #111315;
   color: #111315;
   box-shadow: 0 2px 8px rgba(17, 19, 21, 0.08);
@@ -498,7 +498,7 @@
 }
 
 .badge-success {
-  background: var(--accent-lime, #c7f432);
+  background: var(--accent-lime, #168BFF);
   color: #111315;
 }
 
@@ -683,7 +683,7 @@
   background: #111315;
   color: #ffffff;
   border-radius: 14px;
-  border-left: 4px solid var(--accent-lime, #c7f432);
+  border-left: 4px solid var(--accent-lime, #168BFF);
   padding: 12px 16px;
   box-shadow: 0 12px 28px rgba(17, 19, 21, 0.22);
   font-size: 0.82rem;
@@ -693,7 +693,7 @@
 }
 
 .toast.success {
-  border-left-color: #c7f432;
+  border-left-color: #168BFF;
 }
 
 .toast.warning {

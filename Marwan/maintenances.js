@@ -33,7 +33,7 @@ function afficherMessage(texte) {
   box.style.bottom = "20px";
   box.style.right = "20px";
   box.style.background = "#111315";
-  box.style.color = "#c7f432";
+  box.style.color = "#168BFF";
   box.style.padding = "10px 18px";
   box.style.borderRadius = "999px";
   box.style.fontWeight = "700";

@@ -8,27 +8,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const aboutDialog = document.getElementById('aboutDialog');
   const carPanel = document.getElementById('car3dPanel');
 
-  // --- THROUGH-DEPTH AUTOMATIQUE (SANS INTERACTION SOURIS) ---
+  // --- EFFET DE PROFONDEUR SUBTIL SUR LE SHOWCASE ---
   if (carPanel) {
     let phase = 0;
     setInterval(() => {
       phase += 0.04;
-      const mx = Math.sin(phase) * 0.25;
-      const my = Math.cos(phase * 0.8) * 0.15;
-      carPanel.style.setProperty('--mx', mx.toFixed(3));
-      carPanel.style.setProperty('--my', my.toFixed(3));
+      carPanel.style.setProperty('--mx', (Math.sin(phase) * 0.25).toFixed(3));
+      carPanel.style.setProperty('--my', (Math.cos(phase * 0.8) * 0.15).toFixed(3));
     }, 45);
   }
 
-  // --- MOT DE PASSE & MODALE À PROPOS ---
+  // --- RESTAURATION DE L'EMAIL MÉMORISÉ ("Se souvenir de moi") ---
+  const savedEmail = localStorage.getItem('autofleet_remember_email');
+  if (savedEmail && usernameInput) {
+    usernameInput.value = savedEmail;
+  }
+
+  // --- AFFICHER / MASQUER MOT DE PASSE ---
   if (togglePassBtn && passwordInput) {
     togglePassBtn.addEventListener('click', () => {
       const isPass = passwordInput.type === 'password';
       passwordInput.type = isPass ? 'text' : 'password';
-      togglePassBtn.textContent = isPass ? '🙈' : '👁️';
+      togglePassBtn.setAttribute('aria-label', isPass ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+      togglePassBtn.style.color = isPass ? '#168BFF' : '';
     });
   }
 
+  // --- MODALE À PROPOS & MOT DE PASSE OUBLIÉ ---
   document.getElementById('aboutModalBtn')?.addEventListener('click', () => aboutDialog?.showModal());
   document.getElementById('closeAboutBtn')?.addEventListener('click', () => aboutDialog?.close());
   aboutDialog?.addEventListener('click', (e) => {
@@ -37,14 +43,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('forgotPassLink')?.addEventListener('click', (e) => {
     e.preventDefault();
-    showError('Comptes démo : admin@app.com / admin123 ou user@app.com / user123.');
+    showError('Comptes disponibles : admin@app.com / admin123 ou user@app.com / user123.');
   });
 
-  // --- CONNEXION SANS BOUCLE DE REDIRECTION ---
   if (sessionStorage.getItem('autofleet_logged_out') === '1') {
     sessionStorage.removeItem('autofleet_logged_out');
   }
 
+  // --- COMPTES CAHIER DES CHARGES EMSI 3IIR + ÉQUIPE ---
   const accounts = {
     'admin@app.com': { id: 'u-admin', username: 'admin@app.com', name: 'Wail Rayadi', role: 'Admin', password: 'admin123' },
     'user@app.com': { id: 'u-user', username: 'user@app.com', name: 'Utilisateur ARES', role: 'User', password: 'user123' },
@@ -65,14 +71,19 @@ document.addEventListener('DOMContentLoaded', () => {
     errorBox.hidden = true;
   }
 
+  // --- BOUTONS COMPTE DÉMO & ACCÈS RAPIDE ÉQUIPE ---
   document.querySelectorAll('.demo-fill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (usernameInput) usernameInput.value = (btn.dataset.user || '').trim();
-      if (passwordInput) passwordInput.value = (btn.dataset.pass || '123').trim();
+      if (passwordInput) passwordInput.value = (btn.dataset.pass || '').trim();
       hideError();
+      if (btn.id === 'demoAccountBtn') {
+        form?.requestSubmit();
+      }
     });
   });
 
+  // --- VALIDATION & CONNEXION ---
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     hideError();
@@ -81,7 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const passVal = (passwordInput?.value || '').trim();
 
     if (!rawUser || !passVal) {
-      showError('Veuillez saisir votre identifiant et votre mot de passe.');
+      showError('Veuillez saisir votre email (ou identifiant) et votre mot de passe.');
       return;
     }
 
@@ -90,6 +101,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!matched || passVal !== matched.password) {
       showError('Email / identifiant ou mot de passe incorrect.');
       return;
+    }
+
+    if (rememberMe && rememberMe.checked) {
+      localStorage.setItem('autofleet_remember_email', rawUser);
+    } else {
+      localStorage.removeItem('autofleet_remember_email');
     }
 
     const { password: _omit, ...safeUser } = matched;

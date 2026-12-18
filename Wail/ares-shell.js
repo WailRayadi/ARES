@@ -114,8 +114,13 @@
 
     const sunEl = document.getElementById("aresSunGlyph");
     const moonEl = document.getElementById("aresMoonGlyph");
+    const switchBtn = document.getElementById("aresThemeSwitchBtn");
     if (sunEl) sunEl.classList.toggle("active", !isDark);
     if (moonEl) moonEl.classList.toggle("active", isDark);
+    if (switchBtn) {
+      switchBtn.classList.toggle("is-dark", isDark);
+      switchBtn.setAttribute("aria-checked", isDark ? "true" : "false");
+    }
 
     const frame = document.getElementById("aresSpaFrame");
     if (frame && frame.contentWindow) {
@@ -156,8 +161,8 @@
     const maxDist = Math.hypot(Math.max(ox, w - ox), Math.max(oy, h - oy)) * 1.15;
 
     const toDark = nextTheme !== "light";
-    const coreColor = toDark ? "#050706" : "#e8ece9";
-    const veinColor = toDark ? "rgba(183, 255, 0, 0.36)" : "rgba(17, 21, 18, 0.24)";
+    const coreColor = toDark ? "#080D18" : "#eaf0f8";
+    const veinColor = toDark ? "rgba(22, 139, 255, 0.45)" : "rgba(255, 32, 40, 0.28)";
 
     // Génération de 26 tentacules symbiotiques + particules d'encre organique
     const tendrils = [];
@@ -465,21 +470,11 @@
     shell.innerHTML =
       '<div class="ares-sidebar-overlay" id="aresSidebarOverlay"></div>' +
       '<aside class="ares-sidebar" id="aresSidebar">' +
-      '  <svg class="ares-sidebar-curve-accent" viewBox="0 0 82 96" fill="none" aria-hidden="true">' +
-      '    <defs>' +
-      '      <linearGradient id="sideCurveGrad" x1="82" y1="0" x2="10" y2="96" gradientUnits="userSpaceOnUse">' +
-      '        <stop offset="0%" stop-color="rgba(255,255,255,0)"/>' +
-      '        <stop offset="55%" stop-color="rgba(183,255,0,0.45)"/>' +
-      '        <stop offset="100%" stop-color="rgba(183,255,0,0)"/>' +
-      '      </linearGradient>' +
-      '    </defs>' +
-      '    <path d="M81 0 V32 C81 69 55 94 12 95" stroke="url(#sideCurveGrad)" stroke-width="1.6"/>' +
-      '  </svg>' +
       '  <div class="ares-sidebar-top">' +
       '    <a href="' + basePrefix + 'Wail/dashboard.html" class="ares-brand" data-ares-nav="dashboard">' +
       '      <span class="ares-brand-mark">' +
       '        <svg viewBox="0 0 44 36" fill="none">' +
-      '          <defs><linearGradient id="aresLogoG" x1="0" y1="0" x2="44" y2="36"><stop offset="0%" stop-color="#d9f99d"/><stop offset="100%" stop-color="#B7FF00"/></linearGradient></defs>' +
+      '          <defs><linearGradient id="aresLogoG" x1="0" y1="0" x2="44" y2="36"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#168BFF"/></linearGradient></defs>' +
       '          <path d="M22 2L3 34h8.8L22 16.5 32.2 34H41L22 2z" fill="url(#aresLogoG)"/>' +
       '          <path d="M15.5 24.5h13l-2.8 5h-7.4l-2.8-5z" fill="#FFFFFF"/>' +
       '        </svg>' +
@@ -501,22 +496,27 @@
       '  </div>' +
       '  <div class="ares-sidebar-bottom">' +
       '    <div class="ares-side-mini-fleet">' +
-      '      <img src="' + basePrefix + 'Wail/assets/images/supplied-8-rangerover.png" alt="Range Rover Premium Fleet ARES">' +
-      '      <span>Premium Fleet</span>' +
+      '      <div class="ares-fleet-thumb">' +
+      '        <img src="' + basePrefix + 'Wail/assets/images/supplied-1-bigster.png" alt="Dacia Premium Fleet ARES">' +
+      '      </div>' +
+      '      <div class="ares-fleet-meta">' +
+      '        <span class="ares-fleet-title">Premium Fleet</span>' +
+      '        <span class="ares-fleet-status"><i class="ares-status-dot" aria-hidden="true"></i><em>En ligne</em></span>' +
+      '      </div>' +
       '    </div>' +
       '    <div class="ares-theme-switch-row" role="group" aria-label="Mode clair / sombre">' +
-      '      <button type="button" class="ares-theme-glyph" id="aresSunGlyph" title="Mode clair">' +
-      '        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
+      '      <button type="button" class="ares-theme-glyph" id="aresSunGlyph" title="Mode clair" aria-label="Mode clair">' +
+      '        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +
       '      </button>' +
-      '      <button type="button" class="ares-lime-toggle" id="aresThemeSwitchBtn" aria-label="Basculer de thème">' +
+      '      <button type="button" class="ares-lime-toggle is-dark" id="aresThemeSwitchBtn" role="switch" aria-checked="true" aria-label="Basculer entre le mode clair et le mode sombre">' +
       '        <span class="ares-lime-toggle-knob"></span>' +
       '      </button>' +
-      '      <button type="button" class="ares-theme-glyph" id="aresMoonGlyph" title="Mode sombre">' +
-      '        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>' +
+      '      <button type="button" class="ares-theme-glyph" id="aresMoonGlyph" title="Mode sombre" aria-label="Mode sombre">' +
+      '        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>' +
       '      </button>' +
       '    </div>' +
-      '    <button type="button" class="ares-side-logout" id="logoutRailBtn" title="Déconnexion">' +
-      '      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
+      '    <button type="button" class="ares-side-logout" id="logoutRailBtn" title="Déconnexion" aria-label="Quitter et se déconnecter">' +
+      '      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
       '      <span>Quitter</span>' +
       '    </button>' +
       '  </div>' +
@@ -553,15 +553,18 @@
       '          </div>' +
       '        </div>' +
       '        <div class="ares-user-wrap">' +
-      '          <button type="button" class="ares-user-pill" id="aresUserMenuBtn" aria-expanded="false">' +
+      '          <button type="button" class="ares-user-pill" id="aresUserMenuBtn" aria-expanded="false" aria-label="Menu profil administrateur">' +
       '            <div class="ares-user-avatar" id="userAvatar">' + initials + '</div>' +
       '            <div class="ares-user-meta">' +
       '              <strong id="currentUserName">' + displayName + '</strong>' +
       '              <span id="currentUserRole">' + displayRole + '</span>' +
       '            </div>' +
-      '            <span class="ares-user-chevron">▾</span>' +
+      '            <span class="ares-user-chevron" aria-hidden="true">' +
+      '              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
+      '            </span>' +
       '          </button>' +
       '          <div class="ares-user-menu" id="aresUserMenu">' +
+      '            <div class="ares-user-menu-head"><strong>' + displayName + '</strong><span>' + displayRole + '</span></div>' +
       '            <button type="button" id="aresUserReportsItem">📊 Rapports</button>' +
       '            <button type="button" id="aresUserSettingsItem">⚙ Paramètres</button>' +
       '            <button type="button" class="danger" id="logoutBtn">⎋ Déconnexion</button>' +
@@ -901,19 +904,18 @@
       if (e.target === settingsModal) settingsModal.classList.remove("open");
     });
     document.getElementById("aresModalThemeToggle")?.addEventListener("click", toggleTheme);
-    document.getElementById("aresSettingsLogout")?.addEventListener("click", function () {
-      if (global.AutoFleetAuth) global.AutoFleetAuth.logout(basePrefix + "index.html");
-    });
-
     // Déconnexion
     const doLogout = function (e) {
       if (e) e.preventDefault();
-      if (global.AutoFleetAuth) {
+      if (global.AutoFleetAuth && typeof global.AutoFleetAuth.logout === "function") {
         global.AutoFleetAuth.logout(basePrefix + "index.html");
       } else {
+        localStorage.removeItem("autofleet_session");
+        sessionStorage.removeItem("autofleet_temp_session");
         window.location.href = basePrefix + "index.html";
       }
     };
+    document.getElementById("aresSettingsLogout")?.addEventListener("click", doLogout);
     document.getElementById("logoutBtn")?.addEventListener("click", doLogout);
     document.getElementById("logoutRailBtn")?.addEventListener("click", doLogout);
 

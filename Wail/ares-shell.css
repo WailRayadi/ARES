@@ -4,33 +4,35 @@
    ========================================================================== */
 
 :root {
-  --ares-black: #080A09;
-  --ares-sidebar: #080A09;
-  --ares-charcoal: #111512;
-  --ares-dark-surface: #191E1B;
-  --ares-lime: #B7FF00;
-  --ares-lime-secondary: #A4E600;
-  --ares-lime-dim: rgba(183, 255, 0, 0.14);
+  --ares-black: #071426;
+  --ares-sidebar: #071324;
+  --ares-charcoal: #14243D;
+  --ares-dark-surface: #182b47;
+  --ares-blue: #168BFF;
+  --ares-red: #FF1738;
+  --ares-lime: #168BFF;
+  --ares-lime-secondary: #0E66D0;
+  --ares-lime-dim: rgba(22, 139, 255, 0.16);
   --ares-white: #FFFFFF;
-  --ares-soft-grey: #A5AAA5;
+  --ares-soft-grey: #94A3B8;
 
   /* Compatibilité modules Wail / Marwan / Saad */
-  --bg-outer: #080A09;
-  --card-white: #FFFFFF;
-  --card-gray: #191E1B;
-  --card-dark: #111512;
-  --text-main: #111512;
-  --text-muted: #6e756f;
-  --accent-lime: #B7FF00;
-  --accent-lime-hover: #A4E600;
-  --accent-lime-soft: rgba(183, 255, 0, 0.18);
-  --border-soft: rgba(17, 21, 18, 0.08);
-  --radius-card: 22px;
+  --bg-outer: #071426;
+  --card-white: #14243D;
+  --card-gray: #182b47;
+  --card-dark: #14243D;
+  --text-main: #FFFFFF;
+  --text-muted: #94A3B8;
+  --accent-lime: #168BFF;
+  --accent-lime-hover: #3B9EFF;
+  --accent-lime-soft: rgba(22, 139, 255, 0.18);
+  --border-soft: rgba(22, 139, 255, 0.22);
+  --radius-card: 20px;
 
-  --ares-canvas-bg: #0c0f0d;
+  --ares-canvas-bg: #071426;
   --ares-topbar-h: 56px;
-  --ares-sidebar-w: 74px;
-  --ares-sidebar-expanded-w: 256px;
+  --ares-sidebar-w: 76px;
+  --ares-sidebar-expanded-w: 234px;
 }
 
 * {
@@ -87,33 +89,24 @@ body.ares-embedded .saad-main {
 
 /* --- SHELL PRINCIPAL --- */
 body.ares-shell-body,
-body.fleet-ui-body.ares-shell-body {
+body.fleet-ui-body.ares-shell-body,
+body.ares-shell-body.ares-dark-canvas {
   font-family: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #0d110f !important;
+  background:
+    radial-gradient(ellipse 52% 45% at 72% 10%, rgba(255, 23, 56, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 52% at 15% 88%, rgba(22, 139, 255, 0.14) 0%, transparent 70%),
+    #071426 !important;
   color: #FFFFFF;
   margin: 0;
   padding: 0 !important;
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-}
-
-body.ares-shell-body.ares-light-canvas {
-  background: #e6eae7 !important;
-  --ares-canvas-bg: #eef1ef;
-  --card-white: #FFFFFF;
-  --text-main: #111512;
-  --text-muted: #6b7280;
-  --border-soft: rgba(17, 21, 18, 0.08);
-}
-
-body.ares-shell-body.ares-dark-canvas {
-  background: #0d110f !important;
-  --ares-canvas-bg: #0c0f0d;
-  --card-white: #111512;
+  --ares-canvas-bg: #071426;
+  --card-white: #14243D;
   --text-main: #FFFFFF;
-  --text-muted: #A5AAA5;
-  --border-soft: rgba(255, 255, 255, 0.08);
+  --text-muted: #94A3B8;
+  --border-soft: rgba(22, 139, 255, 0.22);
 }
 
 .ares-shell-frame {
@@ -124,50 +117,46 @@ body.ares-shell-body.ares-dark-canvas {
 }
 
 /* ==========================================================================
-   SIDEBAR RÉTRACTABLE NOIR PROFOND (#0B0D0B) -> DÉPLIÉE AU SURVOL (256px)
+   SIDEBAR FIXE ~170px CONFORME À LA RÉFÉRENCE (#071426)
    ========================================================================== */
 .ares-sidebar {
   width: var(--ares-sidebar-w);
   flex-shrink: 0;
   position: fixed;
-  left: 8px;
-  top: 8px;
-  height: calc(100vh - 16px);
-  padding: 16px 10px 18px;
+  left: 10px;
+  top: 10px;
+  height: calc(100vh - 20px);
+  padding: 16px 10px 14px;
   color: #FFFFFF;
   background:
-    radial-gradient(120px 90px at 80% 92%, rgba(163, 230, 53, 0.12), transparent 72%),
-    #0B0D0B;
-  border-radius: 20px 20px 44px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+    radial-gradient(120px 110px at 20% 25%, rgba(22, 139, 255, 0.14), transparent 72%),
+    radial-gradient(120px 110px at 90% 75%, rgba(255, 23, 56, 0.12), transparent 72%),
+    linear-gradient(180deg, rgba(11, 22, 42, 0.94) 0%, rgba(5, 11, 22, 0.97) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 22px;
+  border: 1px solid rgba(22, 139, 255, 0.34);
   box-shadow:
-    10px 18px 42px rgba(0, 0, 0, 0.56),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    -2px 0 18px rgba(22, 139, 255, 0.22),
+    2px 0 18px rgba(255, 23, 56, 0.16),
+    12px 20px 44px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   z-index: 60;
   overflow: hidden;
-  transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  transition: width 0.34s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s ease, border-color 0.3s ease, transform 0.28s ease;
 }
 
 .ares-sidebar:hover {
   width: var(--ares-sidebar-expanded-w);
-  border-color: rgba(163, 230, 53, 0.16);
+  border-color: rgba(22, 139, 255, 0.55);
   box-shadow:
-    18px 24px 64px rgba(0, 0, 0, 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* Liseré organique lumineux sur la courbe inférieure droite */
-.ares-sidebar-curve-accent {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 82px;
-  height: 96px;
-  pointer-events: none;
-  z-index: 0;
+    -4px 0 24px rgba(22, 139, 255, 0.32),
+    4px 0 22px rgba(255, 23, 56, 0.24),
+    20px 26px 64px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .ares-sidebar-top,
@@ -187,56 +176,43 @@ body.ares-shell-body.ares-dark-canvas {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 3px;
+  gap: 4px;
   padding: 2px 4px;
   text-decoration: none;
 }
 
 .ares-brand-mark {
-  width: 32px;
-  height: 26px;
+  width: 34px;
+  height: 28px;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 0 10px rgba(183, 255, 0, 0.3));
+  filter: drop-shadow(0 0 12px rgba(22, 139, 255, 0.55));
+}
+
+.ares-brand-mark svg {
+  width: 34px;
+  height: 28px;
+  display: block;
 }
 
 .ares-brand-title {
   font-family: 'Manrope', 'Inter', sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   font-weight: 800;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
   color: #FFFFFF;
-  line-height: 1.1;
-  opacity: 0;
-  max-height: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transition: opacity 0.28s ease 0.08s, max-height 0.28s ease;
+  line-height: 1.15;
+  margin-top: 2px;
 }
 
 .ares-brand-sub {
-  font-size: 0.6rem;
-  font-weight: 500;
-  color: var(--ares-soft-grey);
-  letter-spacing: 0.04em;
-  opacity: 0;
-  max-height: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transition: opacity 0.28s ease 0.1s, max-height 0.28s ease;
-}
-
-.ares-sidebar:hover .ares-brand-title,
-.ares-sidebar:hover .ares-brand-sub {
-  opacity: 1;
-  max-height: 26px;
-  pointer-events: auto;
+  display: none;
 }
 
 .ares-side-nav {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .ares-side-link {
@@ -246,8 +222,8 @@ body.ares-shell-body.ares-dark-canvas {
   gap: 0;
   padding: 9px;
   border-radius: 12px;
-  color: #9ba19b;
-  font-size: 0.78rem;
+  color: #94A3B8;
+  font-size: 0.77rem;
   font-weight: 600;
   text-decoration: none;
   border: 1px solid transparent;
@@ -259,11 +235,11 @@ body.ares-shell-body.ares-dark-canvas {
   white-space: nowrap;
   overflow: hidden;
   transition:
-    background-color 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    padding 0.28s ease;
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    padding 0.26s ease;
 }
 
 .ares-sidebar:hover .ares-side-link {
@@ -278,7 +254,7 @@ body.ares-shell-body.ares-dark-canvas {
   width: 0;
   overflow: hidden;
   pointer-events: none;
-  transition: opacity 0.3s ease 0.1s, transform 0.25s ease, color 0.25s ease;
+  transition: opacity 0.26s ease 0.08s, transform 0.22s ease, color 0.22s ease;
 }
 
 .ares-sidebar:hover .ares-side-link span {
@@ -289,23 +265,19 @@ body.ares-shell-body.ares-dark-canvas {
 
 .ares-side-link:hover {
   color: #ffffff;
-  background: linear-gradient(90deg, rgba(163, 230, 53, 0.11) 0%, #121512 100%);
-  border: 1px solid rgba(163, 230, 53, 0.34);
-  box-shadow: inset 0 0 12px rgba(163, 230, 53, 0.1), 0 4px 12px rgba(0, 0, 0, 0.35);
+  background: rgba(22, 139, 255, 0.14);
+  border-color: rgba(22, 139, 255, 0.42);
 }
 
 .ares-side-link:hover span {
   transform: translateX(3px);
-  color: #ffffff;
 }
 
 .ares-side-link.active {
   color: #ffffff;
-  background: linear-gradient(90deg, rgba(163, 230, 53, 0.18) 0%, rgba(163, 230, 53, 0.04) 94%);
-  border: 1px solid rgba(163, 230, 53, 0.42);
-  box-shadow:
-    inset 3px 0 0 #A3E635,
-    inset 0 0 12px rgba(163, 230, 53, 0.12);
+  background: linear-gradient(90deg, rgba(22, 139, 255, 0.3) 0%, rgba(22, 139, 255, 0.08) 94%);
+  border: 1px solid rgba(22, 139, 255, 0.68);
+  box-shadow: 0 0 18px rgba(22, 139, 255, 0.32);
 }
 
 .ares-side-link svg {
@@ -313,190 +285,247 @@ body.ares-shell-body.ares-dark-canvas {
   height: 17px;
   flex-shrink: 0;
   stroke: currentColor;
-  transition:
-    transform 0.25s ease,
-    stroke 0.25s ease,
-    filter 0.25s ease;
+  transition: transform 0.22s ease, stroke 0.22s ease, filter 0.22s ease;
 }
 
 .ares-side-link:hover svg {
-  transform: scale(1.3);
-  stroke: #A3E635;
-  color: #A3E635;
-  filter: drop-shadow(0 0 6px rgba(163, 230, 53, 0.45));
+  transform: scale(1.22);
+  stroke: #168BFF;
+  filter: drop-shadow(0 0 6px rgba(22, 139, 255, 0.55));
 }
 
 .ares-side-link.active svg {
-  stroke: #A3E635;
-  filter: drop-shadow(0 0 6px rgba(163, 230, 53, 0.35));
+  stroke: #FFFFFF;
 }
 
-/* Bas de Sidebar rétractable */
 .ares-sidebar-bottom {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   gap: 8px;
-  padding-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(22, 139, 255, 0.16);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .ares-side-mini-fleet {
   width: 100%;
-  border-radius: 13px;
-  padding: 6px;
-  background: #111411;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-sizing: border-box;
+  border-radius: 14px;
+  padding: 7px 6px;
+  background: linear-gradient(180deg, rgba(20, 36, 61, 0.72) 0%, rgba(10, 20, 38, 0.86) 100%);
+  border: 1px solid rgba(22, 139, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  transition: padding 0.28s ease;
+  transition: padding 0.28s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ares-side-mini-fleet:hover {
+  border-color: rgba(22, 139, 255, 0.48);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.ares-fleet-thumb {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .ares-side-mini-fleet img {
   width: 100%;
-  height: 28px;
+  max-width: 48px;
+  height: 30px;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.72)) brightness(1.14) contrast(1.06);
-  transition: height 0.3s ease;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.78));
+  transition: max-width 0.28s ease, height 0.28s ease, transform 0.28s ease;
 }
 
 .ares-sidebar:hover .ares-side-mini-fleet {
-  padding: 9px 10px 8px;
+  padding: 10px 12px 9px;
 }
 
 .ares-sidebar:hover .ares-side-mini-fleet img {
+  max-width: 112px;
   height: 52px;
 }
 
-.ares-side-mini-fleet span {
-  display: block;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #A5AAA5;
+.ares-fleet-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
   opacity: 0;
   max-height: 0;
   overflow: hidden;
-  transition: opacity 0.28s ease 0.1s, max-height 0.28s ease;
+  transition: opacity 0.24s ease 0.06s, max-height 0.26s ease, margin-top 0.26s ease;
 }
 
-.ares-sidebar:hover .ares-side-mini-fleet span {
+.ares-sidebar:hover .ares-fleet-meta {
   opacity: 1;
-  max-height: 18px;
-  margin-top: 4px;
+  max-height: 44px;
+  margin-top: 6px;
+}
+
+.ares-fleet-title {
+  display: block;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #F8FAFC;
+  white-space: nowrap;
+}
+
+.ares-fleet-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #CBD5E1;
+  white-space: nowrap;
+}
+
+.ares-fleet-status em {
+  font-style: normal;
+}
+
+.ares-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.65);
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .ares-theme-switch-row {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0;
+  width: 100%;
+  box-sizing: border-box;
   padding: 5px 6px;
-  border-radius: 999px;
-  background: #111411;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: gap 0.25s ease, padding 0.25s ease;
+  border-radius: 12px;
+  background: rgba(17, 27, 45, 0.72);
+  border: 1px solid rgba(22, 139, 255, 0.22);
+  transition: gap 0.25s ease, padding 0.25s ease, border-color 0.25s ease;
 }
 
 .ares-sidebar:hover .ares-theme-switch-row {
-  gap: 7px;
-  padding: 5px 10px;
+  gap: 10px;
+  padding: 6px 12px;
 }
 
 .ares-theme-glyph {
   display: grid;
   place-items: center;
-  color: #6b7280;
-  transition: color 0.2s ease, opacity 0.25s ease, width 0.25s ease;
+  color: #64748b;
   cursor: pointer;
   background: transparent;
   border: none;
   padding: 0;
   opacity: 0;
   width: 0;
+  height: 18px;
   overflow: hidden;
+  transition: opacity 0.22s ease, width 0.22s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .ares-sidebar:hover .ares-theme-glyph {
   opacity: 1;
-  width: 14px;
+  width: 16px;
 }
 
 .ares-theme-glyph.active {
-  color: var(--ares-lime);
+  color: #168BFF;
+}
+
+.ares-theme-glyph:hover {
+  color: #FFFFFF;
 }
 
 .ares-lime-toggle {
   position: relative;
-  width: 34px;
-  height: 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(183, 255, 0, 0.45);
-  background: rgba(183, 255, 0, 0.24);
-  cursor: pointer;
+  width: 38px;
+  height: 20px;
   padding: 0;
-  transition: background-color 0.22s ease;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease;
+}
+
+.ares-lime-toggle.is-dark {
+  background: #168BFF;
+  border-color: rgba(96, 165, 250, 0.8);
+  box-shadow: 0 0 12px rgba(22, 139, 255, 0.42);
 }
 
 .ares-lime-toggle-knob {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--ares-lime);
-  box-shadow: 0 0 8px rgba(183, 255, 0, 0.65);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-body.ares-dark-canvas .ares-lime-toggle-knob {
-  transform: translateX(16px);
-}
-
-/* Overlay Canvas pour la transition symbiotique type "Venom" (non bloquant) */
-.ares-venom-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  z-index: 99999;
+.ares-lime-toggle.is-dark .ares-lime-toggle-knob {
+  transform: translateX(18px);
 }
 
 .ares-side-logout {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(13, 17, 13, 0.42);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #8c948d;
+  gap: 0;
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 36, 61, 0.56);
+  color: #E2E8F0;
   font-family: inherit;
-  font-size: 0.65rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease, gap 0.22s ease;
 }
 
-.ares-side-logout:hover {
-  background: rgba(239, 68, 68, 0.14);
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.3);
+.ares-sidebar:hover .ares-side-logout {
+  gap: 8px;
+  padding: 8px 14px;
 }
 
-/* ==========================================================================
-   COLONNE PRINCIPALE & FLOATING PILL TOP NAVBAR (REFERENCE 1)
-   ========================================================================== */
+.ares-side-logout svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
 .ares-side-logout span {
   display: inline-block;
   opacity: 0;
   width: 0;
   overflow: hidden;
-  transition: opacity 0.25s ease 0.1s;
+  white-space: nowrap;
+  transition: opacity 0.22s ease 0.06s;
 }
 
 .ares-sidebar:hover .ares-side-logout span {
@@ -504,10 +533,26 @@ body.ares-dark-canvas .ares-lime-toggle-knob {
   width: auto;
 }
 
+.ares-side-logout:hover {
+  background: rgba(255, 23, 56, 0.18);
+  color: #FFFFFF;
+  border-color: rgba(255, 23, 56, 0.55);
+  box-shadow: 0 0 14px rgba(255, 23, 56, 0.24);
+  transform: translateY(-1px);
+}
+
+.ares-side-logout:hover svg {
+  transform: translateX(-1px);
+}
+
+.ares-side-logout:active {
+  transform: scale(0.98);
+}
+
 .ares-main-column {
   flex: 1;
   min-width: 0;
-  margin: 0 0 0 calc(var(--ares-sidebar-w) + 14px);
+  margin: 0 0 0 calc(var(--ares-sidebar-w) + 18px);
   background: transparent;
   color: #FFFFFF;
   display: flex;
@@ -515,18 +560,14 @@ body.ares-dark-canvas .ares-lime-toggle-knob {
   overflow: visible;
 }
 
-body.ares-light-canvas .ares-main-column {
-  color: #111512;
-}
-
 .ares-topbar-wrap {
-  padding: 12px 20px 4px;
+  padding: 12px 22px 4px;
   position: sticky;
   top: 0;
   z-index: 45;
 }
 
-/* Barre flottante en pilule translucide claire / glassmorphism */
+/* Barre flottante en pilule Motorsport (Navy Glass #14243D + bordure bleu/rouge) */
 .ares-topbar {
   min-height: 54px;
   padding: 6px 10px 6px 7px;
@@ -535,21 +576,16 @@ body.ares-light-canvas .ares-main-column {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: rgba(242, 244, 243, 0.9);
-  backdrop-filter: blur(24px) saturate(165%);
-  -webkit-backdrop-filter: blur(24px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  background:
+    linear-gradient(90deg, rgba(20, 36, 61, 0.92) 0%, rgba(12, 22, 40, 0.94) 60%, rgba(20, 36, 61, 0.92) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(22, 139, 255, 0.32);
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  color: #111512;
-}
-
-body.ares-light-canvas .ares-topbar {
-  background: rgba(255, 255, 255, 0.84);
-  box-shadow:
-    0 10px 26px rgba(8, 10, 9, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    0 0 22px rgba(22, 139, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
 }
 
 .ares-topbar-left {
@@ -565,9 +601,9 @@ body.ares-light-canvas .ares-topbar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(17, 21, 18, 0.12);
-  background: #FFFFFF;
-  color: #111512;
+  border: 1px solid rgba(22, 139, 255, 0.35);
+  background: #071426;
+  color: #FFFFFF;
   font-size: 1rem;
   cursor: pointer;
   align-items: center;
@@ -577,9 +613,9 @@ body.ares-light-canvas .ares-topbar {
 
 .ares-top-nav {
   position: relative;
-  display: inline-flex;
+  display: inline-flex !important;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   background: transparent;
   padding: 2px;
   border-radius: 999px;
@@ -593,16 +629,7 @@ body.ares-light-canvas .ares-topbar {
 }
 
 .ares-top-pill-bg {
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 0;
-  border-radius: 999px;
-  background: #080A09;
-  box-shadow: 0 6px 16px rgba(8, 10, 9, 0.28);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-  z-index: 0;
+  display: none !important;
 }
 
 .ares-top-link {
@@ -610,27 +637,38 @@ body.ares-light-canvas .ares-topbar {
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 7px 12px;
+  gap: 6px;
+  padding: 6px 13px;
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 600;
-  color: #3f4640;
+  color: #cbd5e1;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  border: none;
-  background: transparent;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(10, 22, 42, 0.55);
   font-family: inherit;
-  transition: color 0.2s ease;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.2s ease;
 }
 
 .ares-top-link:hover {
-  color: #080A09;
+  color: #FFFFFF;
+  background: rgba(22, 139, 255, 0.16);
+  border-color: rgba(22, 139, 255, 0.58);
+  box-shadow: 0 0 14px rgba(22, 139, 255, 0.32);
 }
 
 .ares-top-link.active {
   color: #FFFFFF;
+  background: #168BFF;
+  border-color: #168BFF;
+  box-shadow: 0 4px 18px rgba(22, 139, 255, 0.45), 0 0 10px rgba(22, 139, 255, 0.3);
 }
 
 .ares-top-link svg {
@@ -642,14 +680,13 @@ body.ares-light-canvas .ares-topbar {
 }
 
 .ares-top-link.active svg {
-  stroke: var(--ares-lime);
+  stroke: #FFFFFF;
 }
 
-/* Outils droite intégrés dans la même pilule flottante */
 .ares-topbar-right {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -661,8 +698,8 @@ body.ares-light-canvas .ares-topbar {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(17, 21, 18, 0.08);
+  background: rgba(7, 20, 38, 0.8);
+  border: 1px solid rgba(22, 139, 255, 0.28);
   border-radius: 999px;
   padding: 5px 10px;
   width: 210px;
@@ -671,8 +708,8 @@ body.ares-light-canvas .ares-topbar {
 
 .ares-search-box:focus-within {
   width: 245px;
-  border-color: rgba(17, 21, 18, 0.35);
-  box-shadow: 0 0 0 3px rgba(183, 255, 0, 0.35);
+  border-color: #168BFF;
+  box-shadow: 0 0 0 3px rgba(22, 139, 255, 0.22);
 }
 
 .ares-search-box input {
@@ -681,19 +718,19 @@ body.ares-light-canvas .ares-topbar {
   background: transparent;
   font-family: inherit;
   font-size: 0.73rem;
-  color: #111512;
+  color: #FFFFFF;
   width: 100%;
 }
 
 .ares-search-box input::placeholder {
-  color: #6b7280;
+  color: #64748b;
 }
 
 .ares-kbd {
   font-size: 0.61rem;
   font-weight: 700;
-  color: #4b5563;
-  background: #e5e7eb;
+  color: #94A3B8;
+  background: rgba(255, 255, 255, 0.08);
   border-radius: 6px;
   padding: 2px 5px;
   flex-shrink: 0;
@@ -759,18 +796,19 @@ body.ares-light-canvas .ares-topbar {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(17, 21, 18, 0.08);
-  background: rgba(255, 255, 255, 0.9);
-  color: #111512;
+  border: 1px solid rgba(22, 139, 255, 0.26);
+  background: rgba(8, 13, 24, 0.75);
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   cursor: pointer;
   position: relative;
-  transition: transform 0.15s ease, background-color 0.2s ease;
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .ares-icon-btn:hover {
-  background: #FFFFFF;
+  background: rgba(22, 139, 255, 0.18);
+  border-color: #168BFF;
   transform: translateY(-1px);
 }
 
@@ -781,15 +819,15 @@ body.ares-light-canvas .ares-topbar {
   min-width: 17px;
   height: 17px;
   border-radius: 999px;
-  background: #ef4444;
+  background: #FF2028;
   color: #FFFFFF;
   font-size: 0.59rem;
   font-weight: 800;
   display: grid;
   place-items: center;
   padding: 0 4px;
-  border: 2px solid #f2f4f3;
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+  border: 2px solid #080D18;
+  box-shadow: 0 2px 8px rgba(255, 32, 40, 0.55);
 }
 
 .ares-notif-popover {
@@ -827,39 +865,51 @@ body.ares-light-canvas .ares-topbar {
   font-size: 0.74rem;
 }
 
-.ares-notif-row strong { display: block; }
-.ares-notif-row span { color: var(--ares-soft-grey); }
+.ares-notif-row strong {
+  display: block;
+}
+
+.ares-notif-row span {
+  color: var(--ares-soft-grey);
+}
 
 .ares-user-wrap {
   position: relative;
 }
 
 .ares-user-pill {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(17, 21, 18, 0.08);
+  height: 36px;
+  background: rgba(12, 16, 24, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  padding: 3px 10px 3px 3px;
+  padding: 3px 4px 3px 4px;
   cursor: pointer;
   font-family: inherit;
-  color: #111512;
-  transition: background-color 0.2s ease;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ares-user-pill:hover {
-  background: #FFFFFF;
+  background: rgba(20, 28, 44, 0.88);
+  border-color: rgba(22, 139, 255, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
 .ares-user-avatar {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--ares-lime);
-  color: #080A09;
+  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
   font-weight: 800;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -868,25 +918,58 @@ body.ares-light-canvas .ares-topbar {
 .ares-user-meta {
   display: flex;
   flex-direction: column;
-  line-height: 1.12;
+  line-height: 1.15;
   text-align: left;
+  padding-right: 2px;
 }
 
 .ares-user-meta strong {
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 700;
+  color: #F8FAFC;
   white-space: nowrap;
 }
 
 .ares-user-meta span {
-  font-size: 0.61rem;
-  color: #6b7280;
+  font-size: 0.59rem;
+  font-weight: 500;
+  color: #94A3B8;
   white-space: nowrap;
 }
 
 .ares-user-chevron {
-  font-size: 0.7rem;
-  color: #6b7280;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0B111E;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.ares-user-pill:hover .ares-user-chevron {
+  background: #FFFFFF;
+  color: #168BFF;
+}
+
+.ares-user-menu-head {
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 4px;
+}
+
+.ares-user-menu-head strong {
+  display: block;
+  font-size: 0.76rem;
+  color: #FFFFFF;
+}
+
+.ares-user-menu-head span {
+  display: block;
+  font-size: 0.64rem;
+  color: #94A3B8;
 }
 
 .ares-user-menu {
@@ -927,8 +1010,13 @@ body.ares-light-canvas .ares-topbar {
   cursor: pointer;
 }
 
-.ares-user-menu button:hover { background: rgba(255, 255, 255, 0.08); }
-.ares-user-menu button.danger { color: #fca5a5; }
+.ares-user-menu button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ares-user-menu button.danger {
+  color: #fca5a5;
+}
 
 /* ==========================================================================
    VIEWPORT & TRANSITIONS SPA FLUIDES
@@ -950,8 +1038,14 @@ body.ares-light-canvas .ares-topbar {
   padding: 10px 20px 22px;
 }
 
-.ares-view-hidden { display: none !important; }
-.ares-view-leaving { opacity: 0 !important; transform: translateY(8px) !important; }
+.ares-view-hidden {
+  display: none !important;
+}
+
+.ares-view-leaving {
+  opacity: 0 !important;
+  transform: translateY(8px) !important;
+}
 
 .ares-spa-frame-wrap {
   flex: 1;
@@ -980,8 +1074,15 @@ body.ares-light-canvas .ares-topbar {
   overflow: hidden;
 }
 
-.ares-initial-view .fleet-app-frame { max-width: none; padding: 0; }
-.ares-initial-view .workspace-body { display: block; grid-template-columns: 1fr; }
+.ares-initial-view .fleet-app-frame {
+  max-width: none;
+  padding: 0;
+}
+
+.ares-initial-view .workspace-body {
+  display: block;
+  grid-template-columns: 1fr;
+}
 
 /* Modales Shell (Rapports & Paramètres) */
 .ares-modal-backdrop {
@@ -996,7 +1097,9 @@ body.ares-light-canvas .ares-topbar {
   padding: 16px;
 }
 
-.ares-modal-backdrop.open { display: flex; }
+.ares-modal-backdrop.open {
+  display: flex;
+}
 
 .ares-modal-card {
   background: var(--ares-charcoal);
@@ -1009,8 +1112,17 @@ body.ares-light-canvas .ares-topbar {
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
 }
 
-.ares-modal-card h3 { margin: 0 0 6px; font-family: 'Manrope', 'Inter', sans-serif; font-size: 1.12rem; }
-.ares-modal-card p { margin: 0 0 16px; font-size: 0.82rem; color: var(--ares-soft-grey); }
+.ares-modal-card h3 {
+  margin: 0 0 6px;
+  font-family: 'Manrope', 'Inter', sans-serif;
+  font-size: 1.12rem;
+}
+
+.ares-modal-card p {
+  margin: 0 0 16px;
+  font-size: 0.82rem;
+  color: var(--ares-soft-grey);
+}
 
 .ares-modal-row {
   display: flex;
@@ -1039,8 +1151,16 @@ body.ares-light-canvas .ares-topbar {
   cursor: pointer;
 }
 
-.ares-btn-pill-lime { background: var(--ares-lime); color: var(--ares-black); }
-.ares-btn-pill-dark { background: var(--ares-dark-surface); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.12); }
+.ares-btn-pill-lime {
+  background: var(--ares-lime);
+  color: var(--ares-black);
+}
+
+.ares-btn-pill-dark {
+  background: var(--ares-dark-surface);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
 
 .ares-sidebar-overlay {
   display: none;
@@ -1053,19 +1173,39 @@ body.ares-light-canvas .ares-topbar {
 /* ==========================================================================
    PRO MAX UNIFIED LAYER POUR LES PAGES MODULES (Locations, Voitures, Clients...)
    ========================================================================== */
-::-webkit-scrollbar { width: 7px; height: 7px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(107, 114, 128, 0.35); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(183, 255, 0, 0.6); }
-
-@keyframes aresModuleFadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
 }
 
-body.ares-embedded .module-main > *,
-body.ares-embedded .marwan-main > *,
-body.ares-embedded .saad-main > * {
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(183, 255, 0, 0.6);
+}
+
+@keyframes aresModuleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body.ares-embedded .module-main>*,
+body.ares-embedded .marwan-main>*,
+body.ares-embedded .saad-main>* {
   animation: aresModuleFadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -1080,38 +1220,354 @@ body.ares-dark-canvas .card,
 body.ares-dark-canvas .ares-card,
 body.ares-dark-canvas .kpi-card,
 body.ares-dark-canvas .ares-kpi-card,
-body.ares-dark-canvas .kpi-mini-card:not(.kpi-mini-dark),
+body.ares-dark-canvas .kpi-mini-card,
 body.ares-dark-canvas .form-card,
 body.ares-dark-canvas .table-card,
 body.ares-dark-canvas .lux-fleet-showcase,
 body.ares-dark-canvas .lux-model-card,
 body.ares-dark-canvas .modal-card,
-body.ares-dark-canvas .ares-modal {
-  background: #111512 !important;
+body.ares-dark-canvas .ares-modal,
+body.ares-dark-canvas .modal {
+  background: linear-gradient(155deg, rgba(20, 36, 61, 0.9) 0%, rgba(10, 20, 38, 0.96) 100%) !important;
   color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(22, 139, 255, 0.34) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.46), 0 0 18px rgba(22, 139, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
-body.ares-dark-canvas .data-table th { background: #191E1B !important; color: #A5AAA5 !important; }
-body.ares-dark-canvas .data-table td { border-color: rgba(255, 255, 255, 0.07) !important; color: #f3f4f6 !important; }
+body.ares-dark-canvas .module-hero,
+body.ares-dark-canvas .marwan-hero,
+body.ares-dark-canvas .saad-hero {
+  background:
+    radial-gradient(ellipse 60% 80% at 92% 20%, rgba(255, 23, 56, 0.16), transparent 60%),
+    radial-gradient(ellipse 50% 80% at 12% 85%, rgba(22, 139, 255, 0.18), transparent 60%),
+    linear-gradient(150deg, #14243D 0%, #071426 100%) !important;
+  border: 1px solid rgba(22, 139, 255, 0.38) !important;
+  color: #FFFFFF !important;
+}
+
+body.ares-dark-canvas .hero-badge,
+body.ares-dark-canvas .ares-pill-tag {
+  background: rgba(22, 139, 255, 0.16) !important;
+  color: #93c5fd !important;
+  border: 1px solid rgba(22, 139, 255, 0.38) !important;
+}
+
+/* ==================== BOUTONS PRINCIPAUX : SURVOL ROUGE RACING ==================== */
+body.ares-dark-canvas .btn-primary,
+body.ares-dark-canvas .ares-btn-lime,
+body.ares-dark-canvas .btn-lime {
+  background: linear-gradient(135deg, #168BFF 0%, #0E66D0 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 8px 20px rgba(22, 139, 255, 0.34) !important;
+  transition: background 0.24s ease, box-shadow 0.24s ease, transform 0.18s ease !important;
+}
+
+body.ares-dark-canvas .btn-primary:hover,
+body.ares-dark-canvas .ares-btn-lime:hover,
+body.ares-dark-canvas .btn-lime:hover,
+body.ares-dark-canvas .btn-lime-submit:hover {
+  background: linear-gradient(135deg, #FF1738 0%, #D90429 100%) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 23, 56, 0.65) !important;
+  box-shadow: 0 10px 24px rgba(255, 23, 56, 0.42) !important;
+  transform: translateY(-1px);
+}
+
+body.ares-dark-canvas .btn-secondary,
+body.ares-dark-canvas .ares-btn-light {
+  background: rgba(20, 36, 61, 0.85) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(22, 139, 255, 0.32) !important;
+}
+
+body.ares-dark-canvas .btn-secondary:hover,
+body.ares-dark-canvas .ares-btn-light:hover {
+  background: rgba(22, 139, 255, 0.2) !important;
+  color: #FFFFFF !important;
+  border-color: #168BFF !important;
+}
+
+body.ares-dark-canvas .btn-danger,
+body.ares-dark-canvas .ares-btn-danger {
+  background: rgba(255, 23, 56, 0.18) !important;
+  color: #fecdd3 !important;
+  border: 1px solid rgba(255, 23, 56, 0.45) !important;
+}
+
+body.ares-dark-canvas .segmented-control {
+  background: #071426 !important;
+  border: 1px solid rgba(22, 139, 255, 0.28) !important;
+}
+
+body.ares-dark-canvas .segmented-indicator {
+  background: linear-gradient(135deg, #168BFF 0%, #0E66D0 100%) !important;
+}
+
+body.ares-dark-canvas .segmented-btn {
+  color: #94A3B8 !important;
+}
+
+body.ares-dark-canvas .segmented-btn.active {
+  color: #FFFFFF !important;
+}
+
+/* ==================== LISIBILITÉ DES TABLEAUX & CARTES BLANCHES (TEXTE NOIR) ==================== */
+.crud-table-card,
+.crud-form-card,
+.crud-table-card h2,
+.crud-form-card h2,
+.crud-table-card .pagination-info,
+.crud-table-card .pagination-bar,
+.crud-table-card .data-table td,
+.crud-table-card .ares-table td,
+.crud-form-card label,
+.crud-form-card .field-input,
+.crud-form-card .field-select,
+.crud-table-card .field-input,
+.crud-table-card .field-select,
+.data-table td,
+.ares-table td {
+  color: #0F172A !important;
+}
+
+.crud-table-card .data-table tbody tr:hover td,
+.crud-table-card .ares-table tbody tr:hover td,
+.data-table tbody tr:hover td,
+.ares-table tbody tr:hover td {
+  background: rgba(22, 139, 255, 0.08) !important;
+  color: #000000 !important;
+}
+
+body.ares-dark-canvas .data-table th,
+body.ares-dark-canvas .ares-table th {
+  background: #101f36 !important;
+  color: #E2E8F0 !important;
+  border-bottom: 1px solid rgba(22, 139, 255, 0.22) !important;
+}
+
+body.ares-dark-canvas .table-card .data-table td,
+body.ares-dark-canvas .table-card .ares-table td {
+  border-color: rgba(22, 139, 255, 0.14) !important;
+  color: #FFFFFF !important;
+}
+
+body.ares-dark-canvas .table-card .data-table tbody tr:hover td,
+body.ares-dark-canvas .table-card .ares-table tbody tr:hover td {
+  background: rgba(22, 139, 255, 0.14) !important;
+  color: #FFFFFF !important;
+}
+
+body.ares-dark-canvas .input,
+body.ares-dark-canvas .select,
+body.ares-dark-canvas .ares-input,
+body.ares-dark-canvas .ares-select,
+body.ares-dark-canvas textarea {
+  background: #071426 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(22, 139, 255, 0.3) !important;
+}
+
+body.ares-dark-canvas .card-subtitle,
+body.ares-dark-canvas .ares-muted,
+body.ares-dark-canvas .kpi-label,
+body.ares-dark-canvas .ares-kpi-label,
+body.ares-dark-canvas .donut-legend-label {
+  color: #94A3B8 !important;
+}
+
+body.ares-dark-canvas .kpi-value,
+body.ares-dark-canvas .ares-kpi-value,
+body.ares-dark-canvas .card-title,
+body.ares-dark-canvas .donut-legend-count {
+  color: #FFFFFF !important;
+}
+
+body.ares-dark-canvas .donut-legend-item {
+  background: rgba(7, 20, 38, 0.6) !important;
+  border: 1px solid rgba(22, 139, 255, 0.18) !important;
+}
+
+body.ares-dark-canvas .modal-header,
+body.ares-dark-canvas .ares-modal-head {
+  border-bottom-color: rgba(22, 139, 255, 0.2) !important;
+}
+
+body.ares-dark-canvas .modal-close,
+body.ares-dark-canvas .ares-modal-close {
+  color: #cbd5e1 !important;
+}
+
+/* ==========================================================================
+   MODE CLAIR MOTORSPORT (ares-light-canvas)
+   ========================================================================== */
+body.ares-shell-body.ares-light-canvas,
+body.fleet-ui-body.ares-shell-body.ares-light-canvas,
+body.ares-light-canvas {
+  background:
+    radial-gradient(ellipse 52% 45% at 72% 10%, rgba(22, 139, 255, 0.1) 0%, transparent 70%),
+    #eef3f9 !important;
+  color: #0f172a !important;
+  --ares-canvas-bg: #eef3f9;
+  --card-white: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --border-soft: rgba(22, 139, 255, 0.18);
+}
+
+body.ares-light-canvas .ares-main-column,
+body.ares-light-canvas .motorsport-cockpit,
+body.ares-light-canvas .cockpit-main-title,
+body.ares-light-canvas .tele-card-head h3,
+body.ares-light-canvas .tele-speedo-center strong,
+body.ares-light-canvas .tele-rev-amount,
+body.ares-light-canvas .tele-stats-list strong,
+body.ares-light-canvas .tele-maint-right strong,
+body.ares-light-canvas .act-text strong,
+body.ares-light-canvas .act-time,
+body.ares-light-canvas .topcar-item strong,
+body.ares-light-canvas .cal-nav-pair strong,
+body.ares-light-canvas .cal-min-title-wrap strong,
+body.ares-light-canvas .cal-vip-event strong,
+body.ares-light-canvas .cal-day-btn,
+body.ares-light-canvas .morocco-preview-card h4,
+body.ares-light-canvas .morocco-city-chip strong,
+body.ares-light-canvas .ares-fleet-head strong,
+body.ares-light-canvas .ares-lux-brand-wrap strong {
+  color: #0f172a !important;
+}
+
+body.ares-light-canvas .cockpit-main-sub,
+body.ares-light-canvas .tele-card-head small,
+body.ares-light-canvas .tele-stats-list li span,
+body.ares-light-canvas .act-text small,
+body.ares-light-canvas .topcar-item small,
+body.ares-light-canvas .cal-weekdays span,
+body.ares-light-canvas .cal-min-title-wrap small,
+body.ares-light-canvas .cal-vip-event small,
+body.ares-light-canvas .morocco-preview-card p,
+body.ares-light-canvas .morocco-city-chip small,
+body.ares-light-canvas .ares-fleet-sub,
+body.ares-light-canvas .ares-fleet-loc,
+body.ares-light-canvas .ares-lux-card-foot {
+  color: #475569 !important;
+}
+
+body.ares-light-canvas .calendar-minimal,
+body.ares-light-canvas .ares-fleet-card,
+body.ares-light-canvas .ares-lux-vehicle-card,
+body.ares-light-canvas .morocco-preview-card,
+body.ares-light-canvas .morocco-city-chip {
+  background: #ffffff !important;
+  border-color: rgba(22, 139, 255, 0.24) !important;
+  color: #0f172a !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+}
+
+body.ares-light-canvas .lux-chev.outlined path {
+  stroke: rgba(15, 23, 42, 0.65);
+}
+
+body.ares-light-canvas .cal-min-arrow {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #0f172a !important;
+}
+
+body.ares-light-canvas .ares-topbar {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(22, 139, 255, 0.28) !important;
+  color: #0f172a !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1) !important;
+}
+
+body.ares-light-canvas .ares-top-link {
+  background: rgba(241, 245, 249, 0.9);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #334155;
+}
+
+body.ares-light-canvas .ares-top-link.active {
+  background: #168BFF;
+  border-color: #168BFF;
+  color: #FFFFFF;
+}
+
+body.ares-light-canvas .ares-search-box,
+body.ares-light-canvas .ares-icon-btn,
+body.ares-light-canvas .ares-user-pill {
+  background: #f1f5f9 !important;
+  border-color: rgba(22, 139, 255, 0.24) !important;
+  color: #0f172a !important;
+}
+
+body.ares-light-canvas .telemetry-card,
+body.ares-light-canvas .card,
+body.ares-light-canvas .ares-card,
+body.ares-light-canvas .kpi-card,
+body.ares-light-canvas .ares-kpi-card,
+body.ares-light-canvas .cockpit-month-pill {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(22, 139, 255, 0.24) !important;
+  color: #0f172a !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08) !important;
+}
+
+body.ares-light-canvas .cockpit-month-pill select,
+body.ares-light-canvas .tele-select {
+  color: #0f172a !important;
+}
+
+body.ares-light-canvas .cockpit-month-pill select option,
+body.ares-light-canvas .tele-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+body.ares-light-canvas .activity-row,
+body.ares-light-canvas .topcar-item,
+body.ares-light-canvas .cal-vip-event {
+  background: #f8fafc !important;
+  border-color: rgba(22, 139, 255, 0.2) !important;
+}
 
 /* ==========================================================================
    RESPONSIVE (TABLET & MOBILE)
    ========================================================================== */
 @media (max-width: 1240px) {
-  .ares-search-box { width: 165px; }
-  .ares-search-box:focus-within { width: 190px; }
-  .ares-user-meta { display: none; }
-  .ares-user-pill { padding: 3px 8px 3px 3px; }
+  .ares-search-box {
+    width: 165px;
+  }
+
+  .ares-search-box:focus-within {
+    width: 190px;
+  }
+
+  .ares-user-meta {
+    display: none;
+  }
+
+  .ares-user-pill {
+    padding: 3px 8px 3px 3px;
+  }
 }
 
 @media (max-width: 1080px) {
-  .ares-top-link { padding: 6px 9px; font-size: 0.71rem; }
-  .ares-search-wrap { display: none; }
+  .ares-top-link {
+    padding: 6px 9px;
+    font-size: 0.71rem;
+  }
+
+  .ares-search-wrap {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
-  .ares-main-column { margin-left: 0; }
+  .ares-main-column {
+    margin-left: 0;
+  }
+
   .ares-sidebar {
     position: fixed;
     left: 0;
@@ -1120,20 +1576,75 @@ body.ares-dark-canvas .data-table td { border-color: rgba(255, 255, 255, 0.07) !
     margin: 0;
     height: 100vh;
     width: 220px;
-    border-radius: 0 24px 44px 0;
+    border-radius: 0 22px 22px 0;
     transform: translateX(-108%);
   }
+
   .ares-sidebar .ares-brand-title,
   .ares-sidebar .ares-brand-sub,
-  .ares-sidebar .ares-side-mini-fleet span { opacity: 1; max-height: 24px; }
-  .ares-sidebar .ares-side-link { justify-content: flex-start; gap: 10px; padding: 9px 12px; }
-  .ares-sidebar .ares-side-link span,
-  .ares-sidebar .ares-side-logout span { opacity: 1; width: auto; }
-  .ares-sidebar .ares-theme-glyph { opacity: 1; width: 14px; }
+  .ares-sidebar .ares-fleet-meta {
+    opacity: 1;
+    max-height: 44px;
+    margin-top: 6px;
+  }
 
-  .ares-sidebar.open { transform: translateX(0); }
-  .ares-sidebar-overlay.open { display: block; }
-  .ares-mobile-toggle { display: inline-flex; }
-  .ares-topbar-wrap { padding: 10px 12px 4px; }
-  .ares-initial-view { padding: 10px 12px 20px; }
+  .ares-sidebar .ares-side-mini-fleet img {
+    max-width: 112px;
+    height: 48px;
+  }
+
+  .ares-sidebar .ares-side-link {
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+  }
+
+  .ares-sidebar .ares-side-link span,
+  .ares-sidebar .ares-side-logout span {
+    opacity: 1;
+    width: auto;
+  }
+
+  .ares-sidebar .ares-theme-switch-row {
+    gap: 10px;
+    padding: 6px 12px;
+  }
+
+  .ares-sidebar .ares-theme-glyph {
+    opacity: 1;
+    width: 16px;
+  }
+
+  .ares-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .ares-sidebar-overlay.open {
+    display: block;
+  }
+
+  .ares-topbar-left {
+    display: flex;
+  }
+
+  .ares-mobile-toggle {
+    display: inline-flex;
+    background: #14243D;
+    color: #FFFFFF;
+    border: 1px solid rgba(22, 139, 255, 0.35);
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .ares-topbar-wrap {
+    padding: 10px 12px 4px;
+  }
+
+  .ares-initial-view {
+    padding: 10px 12px 20px;
+  }
 }
