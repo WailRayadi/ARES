@@ -495,15 +495,6 @@
       '    </nav>' +
       '  </div>' +
       '  <div class="ares-sidebar-bottom">' +
-      '    <div class="ares-side-mini-fleet">' +
-      '      <div class="ares-fleet-thumb">' +
-      '        <img src="' + basePrefix + 'Wail/assets/images/supplied-1-bigster.png" alt="Dacia Premium Fleet ARES">' +
-      '      </div>' +
-      '      <div class="ares-fleet-meta">' +
-      '        <span class="ares-fleet-title">Premium Fleet</span>' +
-      '        <span class="ares-fleet-status"><i class="ares-status-dot" aria-hidden="true"></i><em>En ligne</em></span>' +
-      '      </div>' +
-      '    </div>' +
       '    <div class="ares-theme-switch-row" role="group" aria-label="Mode clair / sombre">' +
       '      <button type="button" class="ares-theme-glyph" id="aresSunGlyph" title="Mode clair" aria-label="Mode clair">' +
       '        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' +

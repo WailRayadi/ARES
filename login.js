@@ -1,123 +1,254 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('loginForm');
-  const usernameInput = document.getElementById('usernameInput');
-  const passwordInput = document.getElementById('passwordInput');
-  const errorBox = document.getElementById('loginError');
-  const rememberMe = document.getElementById('rememberMe');
-  const togglePassBtn = document.getElementById('togglePassBtn');
-  const aboutDialog = document.getElementById('aboutDialog');
-  const carPanel = document.getElementById('car3dPanel');
+(() => {
+  const DASHBOARD_URL = "Wail/dashboard.html";
+  const USERS_STORAGE_KEY = "ares_registered_users";
+  const REMEMBER_EMAIL_KEY = "ares_remember_email";
 
-  // --- EFFET DE PROFONDEUR SUBTIL SUR LE SHOWCASE ---
-  if (carPanel) {
-    let phase = 0;
-    setInterval(() => {
-      phase += 0.04;
-      carPanel.style.setProperty('--mx', (Math.sin(phase) * 0.25).toFixed(3));
-      carPanel.style.setProperty('--my', (Math.cos(phase * 0.8) * 0.15).toFixed(3));
-    }, 45);
-  }
+  const VALID_ACCOUNTS = [
+    {
+      email: "admin@app.com",
+      password: "admin123",
+      name: "Wail Rayadi",
+      username: "admin",
+      role: "Administrateur"
+    },
+    {
+      email: "user@app.com",
+      password: "user123",
+      name: "Utilisateur ARES",
+      username: "user",
+      role: "Utilisateur"
+    }
+  ];
 
-  // --- RESTAURATION DE L'EMAIL MÉMORISÉ ("Se souvenir de moi") ---
-  const savedEmail = localStorage.getItem('autofleet_remember_email');
-  if (savedEmail && usernameInput) {
-    usernameInput.value = savedEmail;
-  }
-
-  // --- AFFICHER / MASQUER MOT DE PASSE ---
-  if (togglePassBtn && passwordInput) {
-    togglePassBtn.addEventListener('click', () => {
-      const isPass = passwordInput.type === 'password';
-      passwordInput.type = isPass ? 'text' : 'password';
-      togglePassBtn.setAttribute('aria-label', isPass ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
-      togglePassBtn.style.color = isPass ? '#168BFF' : '';
-    });
-  }
-
-  // --- MODALE À PROPOS & MOT DE PASSE OUBLIÉ ---
-  document.getElementById('aboutModalBtn')?.addEventListener('click', () => aboutDialog?.showModal());
-  document.getElementById('closeAboutBtn')?.addEventListener('click', () => aboutDialog?.close());
-  aboutDialog?.addEventListener('click', (e) => {
-    if (e.target === aboutDialog) aboutDialog.close();
-  });
-
-  document.getElementById('forgotPassLink')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    showError('Comptes disponibles : admin@app.com / admin123 ou user@app.com / user123.');
-  });
-
-  if (sessionStorage.getItem('autofleet_logged_out') === '1') {
-    sessionStorage.removeItem('autofleet_logged_out');
-  }
-
-  // --- COMPTES CAHIER DES CHARGES EMSI 3IIR + ÉQUIPE ---
-  const accounts = {
-    'admin@app.com': { id: 'u-admin', username: 'admin@app.com', name: 'Wail Rayadi', role: 'Admin', password: 'admin123' },
-    'user@app.com': { id: 'u-user', username: 'user@app.com', name: 'Utilisateur ARES', role: 'User', password: 'user123' },
-    wail: { id: 'u-wail', username: 'wail', name: 'Wail Rayadi', role: 'Administrateur', password: '123' },
-    marwan: { id: 'u-marwan', username: 'marwan', name: 'Marwan', role: 'Gestionnaire Flotte', password: '123' },
-    saad: { id: 'u-saad', username: 'saad', name: 'Saad', role: 'Gestionnaire Clients', password: '123' }
+  const DEMO_ACCOUNTS = {
+    wail: {
+      firstName: "Wail",
+      lastName: "Rayadi",
+      email: "wail.demo@ares.ma",
+      password: "DemoWail2026!",
+      role: "Administrateur"
+    },
+    marwan: {
+      firstName: "Marwan",
+      lastName: "Benali",
+      email: "marwan.demo@ares.ma",
+      password: "DemoMarwan2026!",
+      role: "Opérateur Flotte"
+    },
+    saad: {
+      firstName: "Saad",
+      lastName: "El Idrissi",
+      email: "saad.demo@ares.ma",
+      password: "DemoSaad2026!",
+      role: "Analyste Clients"
+    }
   };
 
-  function showError(msg) {
-    if (!errorBox) return;
-    errorBox.textContent = msg;
-    errorBox.hidden = false;
+  const form = document.getElementById("aresAuthForm");
+  const statusEl = document.getElementById("aresAuthStatus");
+  const chips = [...document.querySelectorAll(".ares-demo-chip")];
+  const modeTabs = [...document.querySelectorAll(".ares-mode-tab")];
+  const registerNameRow = document.getElementById("registerNameRow");
+  const termsRow = document.getElementById("termsRow");
+  const submitBtn = document.getElementById("submitBtn");
+  const subtitleEl = document.getElementById("authSubtitle");
+
+  const emailInput = document.getElementById("email");
+  const pwdInput = document.getElementById("password");
+  const firstNameInput = document.getElementById("firstName");
+  const lastNameInput = document.getElementById("lastName");
+  const rememberCheck = document.getElementById("rememberMe");
+  const acceptTermsCheck = document.getElementById("acceptTerms");
+  const togglePwd = document.getElementById("togglePwd");
+  const eyeOpen = document.getElementById("eyeIconOpen");
+  const eyeClosed = document.getElementById("eyeIconClosed");
+
+  let authMode = "login";
+
+  function setStatus(msg, type) {
+    if (!statusEl) return;
+    statusEl.textContent = msg || "";
+    statusEl.classList.remove("is-error", "is-success");
+    if (type === "error") statusEl.classList.add("is-error");
+    if (type === "success") statusEl.classList.add("is-success");
   }
 
-  function hideError() {
-    if (!errorBox) return;
-    errorBox.textContent = '';
-    errorBox.hidden = true;
+  function getRegisteredUsers() {
+    try {
+      const raw = localStorage.getItem(USERS_STORAGE_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (_) {
+      return [];
+    }
   }
 
-  // --- BOUTONS COMPTE DÉMO & ACCÈS RAPIDE ÉQUIPE ---
-  document.querySelectorAll('.demo-fill-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (usernameInput) usernameInput.value = (btn.dataset.user || '').trim();
-      if (passwordInput) passwordInput.value = (btn.dataset.pass || '').trim();
-      hideError();
-      if (btn.id === 'demoAccountBtn') {
-        form?.requestSubmit();
+  function saveSessionAndRedirect(user) {
+    const session = {
+      name: user.name,
+      nom: user.name,
+      username: user.username || user.email.split("@")[0],
+      email: user.email,
+      role: user.role || "Utilisateur",
+      loggedAt: new Date().toISOString()
+    };
+
+    const storage = rememberCheck?.checked ? localStorage : sessionStorage;
+    storage.setItem(rememberCheck?.checked ? "autofleet_session" : "autofleet_temp_session", JSON.stringify(session));
+    localStorage.setItem("currentUser", JSON.stringify(session));
+    sessionStorage.removeItem("autofleet_logged_out");
+
+    if (rememberCheck?.checked) {
+      localStorage.setItem(REMEMBER_EMAIL_KEY, user.email);
+    } else {
+      localStorage.removeItem(REMEMBER_EMAIL_KEY);
+    }
+
+    setStatus(`Connexion réussie pour ${session.name} — redirection...`, "success");
+    setTimeout(() => {
+      window.location.href = DASHBOARD_URL;
+    }, 450);
+  }
+
+  function switchMode(mode) {
+    authMode = mode;
+    modeTabs.forEach((t) => {
+      const active = t.dataset.mode === mode;
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    const isReg = mode === "register";
+    if (registerNameRow) registerNameRow.hidden = !isReg;
+    if (termsRow) termsRow.hidden = !isReg;
+    if (submitBtn) submitBtn.textContent = isReg ? "CRÉER UN COMPTE →" : "SE CONNECTER →";
+    if (subtitleEl) {
+      subtitleEl.textContent = isReg
+        ? "Créez votre accès opérateur ARES en quelques secondes."
+        : "Connectez-vous au cockpit télémétrique de votre flotte.";
+    }
+    setStatus("", "");
+  }
+
+  function applyDemo(key) {
+    const acc = DEMO_ACCOUNTS[key];
+    if (!acc) return;
+    switchMode("login");
+    firstNameInput.value = acc.firstName;
+    lastNameInput.value = acc.lastName;
+    emailInput.value = acc.email;
+    pwdInput.value = acc.password;
+    chips.forEach((btn) => btn.classList.toggle("active", btn.dataset.demo === key));
+    setStatus(`Compte démo sélectionné : ${acc.firstName} ${acc.lastName} (${acc.role})`, "");
+  }
+
+  modeTabs.forEach((tab) => {
+    tab.addEventListener("click", () => switchMode(tab.dataset.mode));
+  });
+
+  chips.forEach((btn) => {
+    btn.addEventListener("click", () => applyDemo(btn.dataset.demo));
+  });
+
+  togglePwd?.addEventListener("click", () => {
+    const show = pwdInput.type === "password";
+    pwdInput.type = show ? "text" : "password";
+    togglePwd.setAttribute("aria-pressed", show ? "true" : "false");
+    if (eyeOpen) eyeOpen.hidden = show;
+    if (eyeClosed) eyeClosed.hidden = !show;
+  });
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = emailInput.value.trim().toLowerCase();
+    const password = pwdInput.value;
+
+    if (!email || !password) {
+      setStatus("Veuillez renseigner votre adresse e-mail et votre mot de passe.", "error");
+      return;
+    }
+
+    if (authMode === "register") {
+      const fn = firstNameInput.value.trim();
+      const ln = lastNameInput.value.trim();
+      if (!fn || !ln) {
+        setStatus("Veuillez saisir votre prénom et votre nom.", "error");
+        return;
       }
+      if (password.length < 6) {
+        setStatus("Le mot de passe doit contenir au moins 6 caractères.", "error");
+        return;
+      }
+      if (!acceptTermsCheck?.checked) {
+        setStatus("Veuillez accepter les conditions d’utilisation ARES.", "error");
+        return;
+      }
+      const existing = getRegisteredUsers();
+      if (existing.some((u) => u.email.toLowerCase() === email) || VALID_ACCOUNTS.some((u) => u.email === email)) {
+        setStatus("Un compte existe déjà avec cette adresse e-mail.", "error");
+        return;
+      }
+      const newUser = {
+        email,
+        password,
+        name: `${fn} ${ln}`,
+        username: fn.toLowerCase(),
+        role: "Opérateur"
+      };
+      existing.push(newUser);
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(existing));
+      saveSessionAndRedirect(newUser);
+      return;
+    }
+
+    // Mode Connexion : comptes officiels, comptes inscrits et comptes démo
+    const allDemo = Object.values(DEMO_ACCOUNTS).map((d) => ({
+      email: d.email.toLowerCase(),
+      password: d.password,
+      name: `${d.firstName} ${d.lastName}`,
+      username: d.firstName.toLowerCase(),
+      role: d.role
+    }));
+    const allAccounts = [...VALID_ACCOUNTS, ...allDemo, ...getRegisteredUsers()];
+    const matched = allAccounts.find(
+      (u) => String(u.email || "").toLowerCase() === email && u.password === password
+    );
+
+    if (!matched) {
+      setStatus("Identifiants incorrects. Vérifiez votre e-mail ou mot de passe.", "error");
+      return;
+    }
+
+    saveSessionAndRedirect(matched);
+  });
+
+  document.getElementById("forgotLink")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    setStatus("Réinitialisation disponible auprès de votre administrateur ARES.", "");
+  });
+
+  document.querySelectorAll(".ares-social-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setStatus(`Connexion ${btn.dataset.provider} non disponible en mode hors-ligne.`, "");
     });
   });
 
-  // --- VALIDATION & CONNEXION ---
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    hideError();
-
-    const rawUser = (usernameInput?.value || '').trim().toLowerCase();
-    const passVal = (passwordInput?.value || '').trim();
-
-    if (!rawUser || !passVal) {
-      showError('Veuillez saisir votre email (ou identifiant) et votre mot de passe.');
-      return;
-    }
-
-    const matched = accounts[rawUser] || accounts[rawUser.includes('@') ? rawUser.split('@')[0] : ''];
-
-    if (!matched || passVal !== matched.password) {
-      showError('Email / identifiant ou mot de passe incorrect.');
-      return;
-    }
-
-    if (rememberMe && rememberMe.checked) {
-      localStorage.setItem('autofleet_remember_email', rawUser);
-    } else {
-      localStorage.removeItem('autofleet_remember_email');
-    }
-
-    const { password: _omit, ...safeUser } = matched;
-    const payload = { ...safeUser, brand: 'ARES', loginAt: new Date().toISOString() };
-    localStorage.setItem('autofleet_session', JSON.stringify(payload));
-    localStorage.setItem('currentUser', JSON.stringify(payload));
-
-    if (rememberMe && !rememberMe.checked) {
-      sessionStorage.setItem('autofleet_temp_session', JSON.stringify(payload));
-    }
-
-    window.location.href = 'Wail/dashboard.html';
+  const aboutModal = document.getElementById("aboutModal");
+  document.getElementById("aboutBtn")?.addEventListener("click", () => {
+    if (aboutModal) aboutModal.hidden = false;
   });
-});
+  document.getElementById("closeAboutBtn")?.addEventListener("click", () => {
+    if (aboutModal) aboutModal.hidden = true;
+  });
+  aboutModal?.addEventListener("click", (e) => {
+    if (e.target === aboutModal) aboutModal.hidden = true;
+  });
+
+  // Initialisation : restaurer l'email mémorisé ou pré-remplir le compte Wail
+  const remembered = localStorage.getItem(REMEMBER_EMAIL_KEY);
+  if (remembered) {
+    emailInput.value = remembered;
+  } else {
+    applyDemo("wail");
+  }
+})();

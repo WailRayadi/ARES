@@ -1433,8 +1433,34 @@ body.ares-light-canvas .cal-day-btn,
 body.ares-light-canvas .morocco-preview-card h4,
 body.ares-light-canvas .morocco-city-chip strong,
 body.ares-light-canvas .ares-fleet-head strong,
-body.ares-light-canvas .ares-lux-brand-wrap strong {
+body.ares-light-canvas .ares-lux-brand-wrap strong,
+body.ares-light-canvas .ares-user-meta strong {
   color: #0f172a !important;
+}
+
+body.ares-light-canvas .ares-fleet-logo.invert-logo,
+body.ares-light-canvas .ares-lux-logo.invert-logo {
+  filter: none !important;
+}
+
+body.ares-light-canvas .ares-fleet-logo-badge,
+body.ares-light-canvas .ares-lux-logo-chip {
+  background: rgba(15, 23, 42, 0.05) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+body.ares-light-canvas .ares-fleet-status-pill.ok { color: #15803d !important; background: rgba(34, 197, 94, 0.14) !important; }
+body.ares-light-canvas .ares-fleet-status-pill.rented { color: #be123c !important; background: rgba(255, 23, 56, 0.12) !important; }
+body.ares-light-canvas .ares-fleet-status-pill.maint { color: #b45309 !important; background: rgba(245, 158, 11, 0.14) !important; }
+
+body.ares-light-canvas .act-status.ok { color: #1d4ed8 !important; background: rgba(22, 139, 255, 0.14) !important; }
+body.ares-light-canvas .act-status.warn { color: #be123c !important; background: rgba(255, 23, 56, 0.14) !important; }
+body.ares-light-canvas .act-status.lime { color: #0369a1 !important; background: rgba(56, 189, 248, 0.16) !important; }
+
+body.ares-light-canvas .ares-lux-share {
+  color: #1d4ed8 !important;
+  background: rgba(22, 139, 255, 0.12) !important;
+  border-color: rgba(22, 139, 255, 0.3) !important;
 }
 
 body.ares-light-canvas .cockpit-main-sub,

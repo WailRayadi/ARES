@@ -1401,10 +1401,25 @@
   display: inline-block;
 }
 
-.dot-blue { background: #168BFF; box-shadow: 0 0 8px #168BFF; }
-.dot-red { background: #FF1738; box-shadow: 0 0 8px #FF1738; }
-.dot-green { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-.dot-orange { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+.dot-blue {
+  background: #168BFF;
+  box-shadow: 0 0 8px #168BFF;
+}
+
+.dot-red {
+  background: #FF1738;
+  box-shadow: 0 0 8px #FF1738;
+}
+
+.dot-green {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.dot-orange {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
 
 .ares-map-pin-wrap {
   background: transparent;
@@ -1870,9 +1885,23 @@ body.ares-bg-wallpaper {
   border-radius: 999px;
 }
 
-.ares-fleet-status-pill.ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
-.ares-fleet-status-pill.rented { background: rgba(255, 23, 56, 0.18); color: #fda4af; border: 1px solid rgba(255, 23, 56, 0.45); }
-.ares-fleet-status-pill.maint { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+.ares-fleet-status-pill.ok {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+
+.ares-fleet-status-pill.rented {
+  background: rgba(255, 23, 56, 0.18);
+  color: #fda4af;
+  border: 1px solid rgba(255, 23, 56, 0.45);
+}
+
+.ares-fleet-status-pill.maint {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
 
 /* ==================== RÉPARTITION DE FLOTTE LUX — VOITURES + CHEVRONS ALTERNÉS ==================== */
 .ares-lux-flow-wrap {
@@ -2019,8 +2048,17 @@ body.ares-bg-wallpaper {
 }
 
 @keyframes aresChevronFlow {
-  0%, 100% { opacity: 0.45; transform: translateX(0); }
-  50% { opacity: 1; transform: translateX(3px); }
+
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateX(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateX(3px);
+  }
 }
 
 .morocco-map-shell .leaflet-tile-pane {
@@ -2031,6 +2069,7 @@ body.ares-bg-wallpaper {
   .ares-lux-flow-wrap {
     grid-template-columns: 1fr;
   }
+
   .ares-lux-chevrons {
     justify-content: center;
     transform: rotate(90deg);
@@ -2039,8 +2078,375 @@ body.ares-bg-wallpaper {
 }
 
 @media (max-width: 900px) {
+
   .dash-row-bottom.two-cols,
   .ares-fleet-strip {
     grid-template-columns: 1fr;
   }
+}
+
+.ares-charts-section {
+  margin-top: 24px;
+}
+
+.ares-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.ares-section-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ares-section-head p {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.ares-btn-sync {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #dbe3ee;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.ares-btn-sync:hover {
+  border-color: #168bff;
+  color: #168bff;
+}
+
+.ares-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ares-chart-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+}
+
+.ares-chart-card--wide {
+  grid-column: 1 / -1;
+}
+
+.ares-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ares-card-top h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ares-card-top small {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.ares-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #168bff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ares-donut-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(240px, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.ares-donut-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+.ares-donut-center {
+  position: absolute;
+  inset: 50%;
+  transform: translate(-50%, -50%);
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+}
+
+.ares-donut-center strong {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ares-donut-center span {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+.ares-legend-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ares-legend-pill {
+  background: #1e2532;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ares-legend-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ares-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.ares-legend-pill strong {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ares-legend-pill small {
+  display: block;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.ares-legend-pct {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.ares-canvas-box {
+  position: relative;
+  height: 250px;
+}
+
+@media (max-width: 900px) {
+
+  .ares-charts-grid,
+  .ares-donut-layout,
+  .ares-legend-stack {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ares-donut-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  min-width: 0;
+}
+
+.ares-donut-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.ares-donut-wrap canvas {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cercle central ajusté pour épouser exactement le cutout du donut (sans anneau blanc) */
+.ares-donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+}
+
+.ares-legend-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.ares-legend-pill {
+  min-width: 0;
+  overflow: hidden;
+  background: #1e2532;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ares-legend-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ares-legend-left>div {
+  min-width: 0;
+}
+
+.ares-legend-pill strong,
+.ares-legend-pill small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ares-legend-pct {
+  flex-shrink: 0;
+}
+
+.ares-chart-card,
+.ares-chart-card--wide,
+.ares-donut-layout {
+  overflow: visible;
+  min-width: 0;
+}
+
+.ares-donut-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.ares-donut-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+/* On n'utilise plus .ares-donut-center en div par-dessus le canvas */
+.ares-donut-center {
+  display: none;
+}
+
+.ares-legend-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.ares-legend-pill {
+  min-width: 0;
+  overflow: hidden;
+  background: #1e2532;
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ares-legend-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ares-legend-left>div {
+  min-width: 0;
+}
+
+.ares-legend-pill strong,
+.ares-legend-pill small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ares-legend-pct {
+  flex-shrink: 0;
+  font-weight: 800;
+}
+
+/* Tooltip HTML externe au-dessus de tout */
+#aresDonutTooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -100%);
+  transition: opacity 0.12s ease;
+  background: #0b0f17;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }

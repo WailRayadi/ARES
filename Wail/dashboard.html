@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap"
     rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -70,8 +70,10 @@
       <div class="led-dots-bl" aria-hidden="true"></div>
       <div class="led-dots-br" aria-hidden="true"></div>
 
+      <!-- Colonne gauche : KPIs (3 indicateurs minimum requis) -->
       <div class="telemetry-col" id="telemetryLeftCol"></div>
 
+      <!-- Centre : Vue dessus Porsche -->
       <div class="center-car-telemetry ares-anim-section">
         <div class="car-glow-blue" aria-hidden="true"></div>
         <div class="car-glow-red-top" aria-hidden="true"></div>
@@ -80,8 +82,9 @@
           alt="Porsche SUV Vue Dessus Télémétrie ARES" class="center-dacia-img">
       </div>
 
-      <div class="telemetry-col">
-        <article class="telemetry-card ares-anim-section">
+      <!-- Colonne droite : Courbe + 2 graphiques montés à la place des 2 jauges retirées -->
+      <div class="telemetry-col ares-right-charts-col">
+        <article class="telemetry-card ares-anim-section ares-revenue-card">
           <div class="tele-card-head">
             <div class="tele-head-left">
               <span class="tele-icon red">
@@ -93,7 +96,7 @@
               </span>
               <div>
                 <h3>Revenus &amp; Performance</h3>
-                <small id="perfSubCaption">Croissance du chiffre d'affaires</small>
+                <small id="perfSubCaption">Croissance du chiffre d'affaires • Line</small>
               </div>
             </div>
             <select id="perfRangeSelect" class="tele-select" aria-label="Source des revenus">
@@ -116,7 +119,97 @@
           </div>
         </article>
 
-        <div id="telemetryRightGauges" class="telemetry-right-stack"></div>
+        <!-- Monté à la place de "Disponibilité des chauffeurs" -->
+        <article class="ares-chart-card ares-anim-section">
+          <div class="ares-card-top">
+            <div>
+              <h3>Revenus par agence</h3>
+              <small>Entité Factures • Bar chart (DH)</small>
+            </div>
+            <span class="ares-tag">Bar</span>
+          </div>
+          <div class="ares-canvas-box">
+            <canvas id="chartRevenusBar"></canvas>
+          </div>
+        </article>
+
+        <!-- Monté à la place de "Coûts de maintenance" -->
+        <article class="ares-chart-card ares-anim-section">
+          <div class="ares-card-top">
+            <div>
+              <h3>Durées de location</h3>
+              <small>Entité Locations • Histogramme</small>
+            </div>
+            <span class="ares-tag">Histogramme</span>
+          </div>
+          <div class="ares-canvas-box">
+            <canvas id="chartDureesHisto"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== ANALYSES CRUD COMPLÉMENTAIRES (DONUT, PIE, SCATTER) ==================== -->
+    <section class="ares-charts-section ares-anim-section" aria-label="Graphiques analytiques CRUD">
+      <div class="ares-section-head">
+        <div>
+          <h2>Analyses CRUD (Conformité 6 graphiques)</h2>
+          <p>Synchronisées en direct avec <code>localStorage</code> / vos entités</p>
+        </div>
+        <button type="button" id="aresRefreshChartsBtn" class="ares-btn-sync">
+          Actualiser les données
+        </button>
+      </div>
+
+      <div class="ares-charts-grid">
+        <!-- Donut rayé -->
+        <article class="ares-chart-card ares-chart-card--wide">
+          <div class="ares-card-top">
+            <div>
+              <h3>Répartition motorisation</h3>
+              <small>Entité Véhicules • Donut rayé</small>
+            </div>
+            <span class="ares-tag">Donut</span>
+          </div>
+          <div class="ares-donut-layout">
+            <div class="ares-donut-wrap">
+              <canvas id="chartMotorisationDonut"></canvas>
+              <div class="ares-donut-center">
+                <strong id="donutTotalValue">0</strong>
+                <span>Parc</span>
+              </div>
+            </div>
+            <div id="donutLegendCards" class="ares-legend-stack"></div>
+          </div>
+        </article>
+
+        <!-- Pie chart -->
+        <article class="ares-chart-card">
+          <div class="ares-card-top">
+            <div>
+              <h3>Statuts de la flotte</h3>
+              <small>Entité Véhicules • Pie chart</small>
+            </div>
+            <span class="ares-tag">Pie</span>
+          </div>
+          <div class="ares-canvas-box">
+            <canvas id="chartStatutsPie"></canvas>
+          </div>
+        </article>
+
+        <!-- Scatter chart -->
+        <article class="ares-chart-card">
+          <div class="ares-card-top">
+            <div>
+              <h3>Km vs Tarif / jour</h3>
+              <small>Entité Véhicules • Scatter chart</small>
+            </div>
+            <span class="ares-tag">Scatter</span>
+          </div>
+          <div class="ares-canvas-box">
+            <canvas id="chartKmTarifScatter"></canvas>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -147,7 +240,8 @@
               </svg>
             </span>
             <div>
-              <h3>Activité récente</h3><small>Dernières opérations enregistrées</small>
+              <h3>Activité récente</h3>
+              <small>Dernières opérations enregistrées</small>
             </div>
           </div>
           <a href="locations.html" class="tele-link-pill">Voir tout →</a>
@@ -262,6 +356,7 @@
   <script src="donnees.js"></script>
   <script src="ares-shell.js"></script>
   <script src="dashboard.js"></script>
+  <script src="ares-crud-charts.js"></script>
 </body>
 
 </html>

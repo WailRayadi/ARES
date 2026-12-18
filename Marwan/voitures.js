@@ -46,7 +46,8 @@ function afficherMessage(texte) {
 }
 
 var LOGOS_MARQUES = {
-  audi: "logos/audi.png",
+  audi: "https://upload.wikimedia.org/wikipedia/commons/9/92/Audi-Logo_2016.svg",
+  byd: "https://upload.wikimedia.org/wikipedia/commons/e/e2/BYD_Auto_2022_logo.svg",
   bmw: "logos/bmw.png",
   citroen: "logos/citroen.png",
   "citroën": "logos/citroen.png",
@@ -55,11 +56,14 @@ var LOGOS_MARQUES = {
   ford: "logos/ford.png",
   hyundai: "logos/hyundai.png",
   kia: "logos/kia.png",
+  "land rover": "https://pngimg.com/uploads/land_rover/land_rover_PNG79.png",
   mercedes: "logos/mercedes.png",
   "mercedes-benz": "logos/mercedes.png",
   nissan: "logos/nissan.png",
   opel: "logos/opel.png",
   peugeot: "logos/peugeot.png",
+  porsche: "https://1000logos.net/wp-content/uploads/2018/02/Porsche-Logo.png",
+  "range rover": "https://pngimg.com/uploads/land_rover/land_rover_PNG79.png",
   renault: "logos/renault.png",
   seat: "logos/seat.png",
   skoda: "logos/skoda.png",
@@ -140,7 +144,7 @@ function afficherTableauVoitures(voitures) {
     var logo = obtenirLogoMarque(v.marque);
     return (
       "<tr>" +
-      '<td><div class="car-cell"><div class="car-logo-box"><img class="car-thumb" src="' + logo + '" alt="' + window.Crud.escapeHtml(v.marque) + '"></div><div class="car-meta"><strong>' + window.Crud.escapeHtml(v.marque + " " + v.modele) + "</strong><small>Année " + window.Crud.escapeHtml(v.annee) + "</small></div></div></td>" +
+      '<td><div class="car-cell"><div class="car-logo-box"><img class="car-thumb" src="' + logo + '" alt="' + window.Crud.escapeHtml(v.marque) + '" onerror="this.onerror=null;this.src=\'logos/icon-voiture-gratuit.webp\';"></div><div class="car-meta"><strong>' + window.Crud.escapeHtml(v.marque + " " + v.modele) + "</strong><small>Année " + window.Crud.escapeHtml(v.annee) + "</small></div></div></td>" +
       "<td><code>" + window.Crud.escapeHtml(v.immatriculation) + "</code></td>" +
       "<td>" + window.Crud.escapeHtml(v.categorie) + "</td>" +
       "<td>" + window.Crud.escapeHtml(v.carburant) + "</td>" +
@@ -160,8 +164,13 @@ function afficherTableauVoitures(voitures) {
 function ouvrirDetailVoiture(id) {
   var v = window.Stockage.getAll("voitures").find(function (item) { return item.id === id; });
   if (!v) return;
+  var logo = obtenirLogoMarque(v.marque);
   document.getElementById("voitureDetailTitle").textContent = v.marque + " " + v.modele + " (" + v.id + ")";
   document.getElementById("voitureDetailBody").innerHTML =
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:10px 12px;border-radius:12px;background:rgba(22,139,255,0.08);border:1px solid rgba(22,139,255,0.22);">' +
+    '  <div class="car-logo-box"><img class="car-thumb" src="' + logo + '" alt="' + window.Crud.escapeHtml(v.marque) + '" onerror="this.onerror=null;this.src=\'logos/icon-voiture-gratuit.webp\';"></div>' +
+    '  <div><strong style="display:block;font-size:0.98rem;">' + window.Crud.escapeHtml(v.marque + " " + v.modele) + '</strong><small style="opacity:0.75;">' + window.Crud.escapeHtml(v.categorie) + ' • ' + window.Crud.escapeHtml(v.annee) + '</small></div>' +
+    '</div>' +
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.9rem;">' +
     '<div><strong>Immatriculation :</strong> ' + window.Crud.escapeHtml(v.immatriculation) + '</div>' +
     '<div><strong>Année :</strong> ' + window.Crud.escapeHtml(v.annee) + '</div>' +
