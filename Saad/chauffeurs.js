@@ -1,3 +1,6 @@
+/* ==========================================================================
+   chauffeurs.js — CRUD Chauffeurs & Disponibilité (Espace Saad)
+   ========================================================================== */
 // Gestion des chauffeurs
 document.addEventListener("DOMContentLoaded", () => {
   const session = window.AutoFleetAuth ? window.AutoFleetAuth.getSession() : null;
@@ -162,6 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /* --- 1. FILTRES DYNAMIQUES & RENDU TABLEAU --- */
   function populateCityFilter(chauffeurs) {
     const previous = cityFilter.value;
     const cities = [];
@@ -256,6 +260,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  /* --- 2. DÉTAILS CHAUFFEUR & ACTIONS CRUD --- */
   function openChauffeurDetails(chauffeurId) {
     const ch = window.Stockage.getAll("chauffeurs").find((x) => x.id === chauffeurId);
     if (!ch) return;

@@ -1236,12 +1236,51 @@ body.ares-dark-canvas .modal {
 
 body.ares-dark-canvas .module-hero,
 body.ares-dark-canvas .marwan-hero,
-body.ares-dark-canvas .saad-hero {
+body.ares-dark-canvas .saad-hero,
+body.ares-dark-canvas .ares-page-header,
+body.ares-light-canvas .ares-page-header,
+body.ares-light-canvas .module-hero,
+body.ares-light-canvas .marwan-hero,
+body.ares-light-canvas .saad-hero {
   background:
     radial-gradient(ellipse 60% 80% at 92% 20%, rgba(255, 23, 56, 0.16), transparent 60%),
     radial-gradient(ellipse 50% 80% at 12% 85%, rgba(22, 139, 255, 0.18), transparent 60%),
     linear-gradient(150deg, #14243D 0%, #071426 100%) !important;
   border: 1px solid rgba(22, 139, 255, 0.38) !important;
+  color: #FFFFFF !important;
+}
+
+.ares-page-header h1,
+.ares-page-header h2,
+.module-hero h1,
+.module-hero h2,
+.marwan-hero h1,
+.marwan-hero h2,
+.saad-hero h1,
+.saad-hero h2,
+body.ares-light-canvas .ares-page-header h1,
+body.ares-light-canvas .module-hero h1,
+body.ares-light-canvas .marwan-hero h1,
+body.ares-light-canvas .saad-hero h1 {
+  color: #FFFFFF !important;
+  font-family: 'Manrope', 'Inter', sans-serif !important;
+  font-weight: 800 !important;
+}
+
+.ares-page-header p,
+.ares-page-header small,
+.module-hero p,
+.marwan-hero p,
+.saad-hero p,
+body.ares-light-canvas .ares-page-header p,
+body.ares-light-canvas .module-hero p,
+body.ares-light-canvas .marwan-hero p,
+body.ares-light-canvas .saad-hero p {
+  color: #CBD5E1 !important;
+}
+
+.ares-page-header .page-eyebrow {
+  background: #168BFF !important;
   color: #FFFFFF !important;
 }
 
@@ -1356,6 +1395,23 @@ body.ares-dark-canvas .table-card .data-table tbody tr:hover td,
 body.ares-dark-canvas .table-card .ares-table tbody tr:hover td {
   background: rgba(22, 139, 255, 0.14) !important;
   color: #FFFFFF !important;
+}
+
+/* Contraste des badges, logos constructeurs et pagination en Dark Mode */
+body.ares-dark-canvas .table-card .pagination-btn,
+body.ares-dark-canvas .table-card .empty-state,
+body.ares-dark-canvas .table-card .car-meta small {
+  color: #cbd5e1 !important;
+}
+
+body.ares-dark-canvas .table-card .pagination-btn {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(22, 139, 255, 0.3) !important;
+}
+
+body.ares-dark-canvas .table-card .car-logo-box {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(22, 139, 255, 0.35) !important;
 }
 
 body.ares-dark-canvas .input,

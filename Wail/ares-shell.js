@@ -401,7 +401,23 @@
     setTimeout(reportHeight, 450);
   }
 
+  const ARES_FAVICON_URI =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M32 10L11 52h10.4L32 29.8 42.6 52H53L32 10z' fill='%23168BFF'/%3E%3Cpath d='M24.2 39.2h15.6l-3.4 6.4h-8.8l-3.4-6.4z' fill='%23FFFFFF'/%3E%3C/svg%3E";
+
+  /** Injecte le favicon SVG ARES sur toutes les pages partageant ares-shell.js */
+  function injectAresFavicon() {
+    let link = document.querySelector('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "icon";
+      link.type = "image/svg+xml";
+      document.head.appendChild(link);
+    }
+    link.href = ARES_FAVICON_URI;
+  }
+
   function mountShell() {
+    injectAresFavicon();
     const basePrefix = getBasePrefix();
     const isEmbedded = (window.self !== window.top) || new URLSearchParams(window.location.search).has("embed");
 

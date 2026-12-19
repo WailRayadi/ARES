@@ -1,3 +1,6 @@
+/* ==========================================================================
+   locations.js — CRUD Contrats de Location & Vitrines Flotte (Espace Wail)
+   ========================================================================== */
 (() => {
   const STORAGE_KEY = 'autofleet_locations_list';
   const MAX_DATE_STR = '2026-12-11';
@@ -268,6 +271,7 @@
     submitBtn.textContent = 'Enregistrer';
   }
 
+  /* --- 1. FILTRAGE, TRI & CALCUL DES KPIs --- */
   function getFilteredAndSorted() {
     const q = (searchInput?.value || '').trim().toLowerCase();
     const st = statusFilter?.value || 'all';
@@ -440,6 +444,7 @@
     if (deleteModal) deleteModal.hidden = true;
   }
 
+  /* --- 2. RENDU TABLEAU, PAGINATION, MODALES & EXPORT CSV --- */
   function renderTable() {
     if (!tbody) return;
     const sorted = getFilteredAndSorted();

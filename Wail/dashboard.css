@@ -1863,6 +1863,34 @@ body.ares-bg-wallpaper {
   transform: scale(1.04);
 }
 
+/* Échelle visuelle homogène Porsche Cayenne, Range Rover Sport & Audi RS Q8 dans les 2 sections */
+.ares-fleet-car.car-porsche,
+.ares-lux-car-img.car-porsche {
+  transform: scale(1.22);
+}
+
+.ares-fleet-car.car-rangerover,
+.ares-lux-car-img.car-rangerover {
+  transform: scale(1.75);
+}
+
+.ares-fleet-car.car-audi,
+.ares-lux-car-img.car-audi {
+  transform: scale(1.28);
+}
+
+.ares-fleet-card:hover .ares-fleet-car.car-porsche {
+  transform: scale(1.27);
+}
+
+.ares-fleet-card:hover .ares-fleet-car.car-rangerover {
+  transform: scale(1.82);
+}
+
+.ares-fleet-card:hover .ares-fleet-car.car-audi {
+  transform: scale(1.33);
+}
+
 .ares-fleet-foot {
   display: flex;
   align-items: center;
@@ -2085,6 +2113,106 @@ body.ares-bg-wallpaper {
   }
 }
 
+/* ==========================================================================
+   STICKY PORSCHE CENTRALE + SCROLL SMOOTH VERS #aresCrudChartsAnchor
+   ========================================================================== */
+.motorsport-stage-grid {
+  align-items: start !important;
+  overflow: visible !important;
+}
+
+.center-car-telemetry {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  z-index: 15;
+  cursor: pointer;
+  padding-top: 8px;
+}
+
+.ares-scroll-pill {
+  position: relative;
+  z-index: 4;
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(16, 28, 50, 0.86);
+  border: 1px solid rgba(22, 139, 255, 0.42);
+  color: #e2e8f0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.center-car-telemetry:hover .ares-scroll-pill,
+.center-car-telemetry:focus-visible .ares-scroll-pill {
+  transform: translateY(-4px);
+  border-color: #FF1738;
+  background: rgba(255, 23, 56, 0.18);
+  color: #FFFFFF;
+}
+
+#aresCrudChartsAnchor {
+  scroll-margin-top: 24px;
+  transition: box-shadow 0.35s ease;
+}
+
+#aresCrudChartsAnchor.ares-anchor-pulse {
+  box-shadow: 0 0 0 2px rgba(22, 139, 255, 0.65), 0 0 32px rgba(255, 23, 56, 0.28);
+  border-radius: 22px;
+}
+
+/* Badges repli global & tooltip externe Donut */
+.ares-fallback-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #93c5fd;
+  background: rgba(22, 139, 255, 0.16);
+  border: 1px solid rgba(22, 139, 255, 0.34);
+}
+
+#aresDonutTooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: rgba(8, 13, 24, 0.95);
+  border: 1px solid rgba(22, 139, 255, 0.55);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 600;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+#aresDonutTooltip.visible {
+  opacity: 1;
+}
+
+.ares-chart-card,
+.ares-chart-card--wide,
+.ares-donut-layout,
+.ares-legend-stack {
+  overflow: visible !important;
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .center-car-telemetry {
+    position: static;
+  }
+}
+
 .ares-charts-section {
   margin-top: 24px;
 }
@@ -2212,33 +2340,87 @@ body.ares-bg-wallpaper {
   line-height: 1;
 }
 
-.ares-donut-center span {
-  font-size: 0.7rem;
-  color: #94a3b8;
-  margin-top: 3px;
+/* ==========================================================================
+   GRAPHIQUES CRUD — DONUT RAYÉ, PIE EN PILULES, SCATTER & TOOLTIP EXTERNE
+   (Bloc nettoyé sans règles dupliquées)
+   ========================================================================== */
+.ares-tag--blue {
+  background: rgba(22, 139, 255, 0.14);
+  color: #168BFF;
+  border: 1px solid rgba(22, 139, 255, 0.28);
+}
+
+.ares-tag--red {
+  background: rgba(255, 23, 56, 0.12);
+  color: #FF1738;
+  border: 1px solid rgba(255, 23, 56, 0.28);
+}
+
+.ares-tag--cyan {
+  background: rgba(56, 189, 248, 0.14);
+  color: #0284C7;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.ares-donut-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  min-width: 0;
+  overflow: visible;
+}
+
+.ares-donut-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+  overflow: visible;
 }
 
 .ares-legend-stack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  min-width: 0;
+  overflow: visible;
 }
 
 .ares-legend-pill {
-  background: #1e2532;
-  color: #ffffff;
+  min-width: 0;
+  width: 100%;
+  background: #1E2532;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 14px;
-  padding: 11px 14px;
+  padding: 12px 15px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.ares-legend-pill:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22, 139, 255, 0.45);
+  background: #242d3d;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.28);
 }
 
 .ares-legend-left {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+
+.ares-legend-left > span {
+  min-width: 0;
 }
 
 .ares-legend-dot {
@@ -2248,21 +2430,32 @@ body.ares-bg-wallpaper {
   flex-shrink: 0;
 }
 
-.ares-legend-pill strong {
+.ares-legend-pill strong,
+.ares-legend-pill small {
   display: block;
-  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ares-legend-pill strong {
+  font-size: 0.84rem;
   font-weight: 700;
+  color: #FFFFFF;
 }
 
 .ares-legend-pill small {
-  display: block;
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #94A3B8;
+  margin-top: 1px;
 }
 
 .ares-legend-pct {
-  font-size: 0.9rem;
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.92rem;
   font-weight: 800;
+  color: #FFFFFF;
 }
 
 .ares-canvas-box {
@@ -2270,166 +2463,157 @@ body.ares-bg-wallpaper {
   height: 250px;
 }
 
-@media (max-width: 900px) {
-
-  .ares-charts-grid,
-  .ares-donut-layout,
-  .ares-legend-stack {
-    grid-template-columns: 1fr;
-  }
+.ares-canvas-box--bar {
+  height: 185px;
 }
 
-.ares-donut-layout {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 24px;
+.ares-bar-head-right {
+  display: inline-flex;
   align-items: center;
-  min-width: 0;
+  gap: 6px;
 }
 
-.ares-donut-wrap {
-  position: relative;
-  width: 220px;
-  height: 220px;
-  margin: 0 auto;
-  overflow: visible;
-}
-
-.ares-donut-wrap canvas {
-  position: relative;
-  z-index: 1;
-}
-
-/* Cercle central ajusté pour épouser exactement le cutout du donut (sans anneau blanc) */
-.ares-donut-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 126px;
-  height: 126px;
-  border-radius: 50%;
-  background: #0f172a;
-  color: #ffffff;
+.ares-bar-kpi-row {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 2;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-}
-
-.ares-legend-stack {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  min-width: 0;
-}
-
-.ares-legend-pill {
-  min-width: 0;
-  overflow: hidden;
-  background: #1e2532;
-  color: #ffffff;
-  border-radius: 14px;
-  padding: 11px 14px;
-  display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 10px;
+  margin-bottom: 10px;
 }
 
-.ares-legend-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.ares-legend-left>div {
-  min-width: 0;
-}
-
-.ares-legend-pill strong,
-.ares-legend-pill small {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ares-legend-pct {
-  flex-shrink: 0;
-}
-
-.ares-chart-card,
-.ares-chart-card--wide,
-.ares-donut-layout {
-  overflow: visible;
-  min-width: 0;
-}
-
-.ares-donut-layout {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 24px;
-  align-items: center;
-}
-
-.ares-donut-wrap {
-  position: relative;
-  width: 220px;
-  height: 220px;
-  margin: 0 auto;
-}
-
-/* On n'utilise plus .ares-donut-center en div par-dessus le canvas */
-.ares-donut-center {
-  display: none;
-}
-
-.ares-legend-stack {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  min-width: 0;
-}
-
-.ares-legend-pill {
-  min-width: 0;
-  overflow: hidden;
-  background: #1e2532;
-  color: #ffffff;
-  border-radius: 14px;
-  padding: 11px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.ares-legend-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.ares-legend-left>div {
-  min-width: 0;
-}
-
-.ares-legend-pill strong,
-.ares-legend-pill small {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ares-legend-pct {
-  flex-shrink: 0;
+.ares-bar-kpi {
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: 1.35rem;
   font-weight: 800;
+  color: #0f172a;
+}
+
+.ares-bar-leader {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Support complet Dark Mode sur les cartes graphiques CRUD */
+body.ares-dark-canvas .ares-chart-card,
+body.dark .ares-chart-card,
+body.theme-dark .ares-chart-card,
+html[data-theme="dark"] .ares-chart-card {
+  background: linear-gradient(155deg, rgba(20, 36, 61, 0.9) 0%, rgba(10, 20, 38, 0.96) 100%) !important;
+  border-color: rgba(22, 139, 255, 0.32) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.ares-dark-canvas .ares-card-top h3,
+body.ares-dark-canvas .ares-bar-kpi,
+body.dark .ares-card-top h3,
+body.dark .ares-bar-kpi,
+body.theme-dark .ares-card-top h3,
+body.theme-dark .ares-bar-kpi,
+html[data-theme="dark"] .ares-card-top h3,
+html[data-theme="dark"] .ares-bar-kpi {
+  color: #ffffff !important;
+}
+
+body.ares-dark-canvas .ares-card-top small,
+body.ares-dark-canvas .ares-bar-leader,
+body.dark .ares-card-top small,
+body.dark .ares-bar-leader,
+body.theme-dark .ares-card-top small,
+body.theme-dark .ares-bar-leader,
+html[data-theme="dark"] .ares-card-top small,
+html[data-theme="dark"] .ares-bar-leader {
+  color: #94a3b8 !important;
+}
+
+/* Visibilité des en-têtes CRUD, bouton sync et pilules Pie en Dark Mode */
+body.ares-dark-canvas .ares-section-head h2,
+html[data-theme="dark"] .ares-section-head h2 {
+  color: #ffffff !important;
+}
+
+body.ares-dark-canvas .ares-section-head p,
+html[data-theme="dark"] .ares-section-head p {
+  color: #94a3b8 !important;
+}
+
+body.ares-dark-canvas .ares-btn-sync,
+html[data-theme="dark"] .ares-btn-sync {
+  background: rgba(20, 36, 61, 0.88) !important;
+  border-color: rgba(22, 139, 255, 0.35) !important;
+  color: #f8fafc !important;
+}
+
+body.ares-dark-canvas .ares-btn-sync:hover,
+html[data-theme="dark"] .ares-btn-sync:hover {
+  border-color: #168bff !important;
+  background: rgba(22, 139, 255, 0.2) !important;
+  color: #ffffff !important;
+}
+
+body.ares-dark-canvas .ares-pie-pill,
+html[data-theme="dark"] .ares-pie-pill {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(22, 139, 255, 0.28) !important;
+  color: #e2e8f0 !important;
+}
+
+body.ares-dark-canvas .ares-pie-pill strong,
+html[data-theme="dark"] .ares-pie-pill strong {
+  color: #ffffff !important;
+}
+
+.ares-canvas-box--pie {
+  height: 215px;
+}
+
+/* Légende du Pie chart transformée en pilules cockpit */
+.ares-pie-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ares-pie-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #0F172A;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ares-pie-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(22, 139, 255, 0.45);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.1);
+}
+
+.ares-pie-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ares-pie-pill strong {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #334155;
 }
 
 /* Tooltip HTML externe au-dessus de tout */
@@ -2439,14 +2623,26 @@ body.ares-bg-wallpaper {
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -100%);
-  transition: opacity 0.12s ease;
-  background: #0b0f17;
-  color: #f8fafc;
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  transition: opacity 0.14s ease;
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1px solid rgba(22, 139, 255, 0.4);
   border-radius: 10px;
   padding: 8px 12px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+#aresDonutTooltip.visible {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .ares-charts-grid,
+  .ares-donut-layout,
+  .ares-legend-stack {
+    grid-template-columns: 1fr;
+  }
 }

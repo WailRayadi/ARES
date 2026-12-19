@@ -1,3 +1,6 @@
+/* ==========================================================================
+   clients.js — CRUD Clients & Segmentation Ville/Statut (Espace Saad)
+   ========================================================================== */
 // Gestion des clients
 document.addEventListener("DOMContentLoaded", () => {
   const session = window.AutoFleetAuth ? window.AutoFleetAuth.getSession() : null;
@@ -163,6 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /* --- 1. FILTRES DYNAMIQUES & CALCUL CHIFFRE D'AFFAIRES --- */
   function populateCityFilter(clients) {
     const previous = cityFilter.value;
     const cities = [];
@@ -184,6 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .reduce((sum, l) => sum + Number(l.montantTotal || 0), 0);
   }
 
+  /* --- 2. RENDU TABLEAU, TRI, PAGINATION & MODALE DÉTAILS --- */
   function render() {
     const clients = window.Stockage.getAll("clients");
     const locations = window.Stockage.getAll("locations");

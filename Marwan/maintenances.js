@@ -1,3 +1,7 @@
+/* ==========================================================================
+   maintenances.js — CRUD Maintenances & Suivi Atelier (Espace Marwan)
+   ========================================================================== */
+/* --- 1. AUTHENTIFICATION & SYNCHRONISATION FLOTTE --- */
 function verifierConnexion() {
   if (window.AutoFleetAuth) {
     var session = window.AutoFleetAuth.getSession();
@@ -105,6 +109,7 @@ function obtenirLogoMarque(marque) {
   return "logos/icon-voiture-gratuit.webp";
 }
 
+/* --- 2. KPIs ATELIER, FILTRES & TABLEAU DYNAMIQUE --- */
 function afficherKpisMaint(maintenances) {
   var coutTotal = 0;
   for (var i = 0; i < maintenances.length; i++) {
@@ -205,6 +210,7 @@ function chargerPageMaintenances() {
   }
 }
 
+/* --- 3. OPÉRATIONS CRUD (AJOUT, MODIFICATION, SUPPRESSION, CSV) --- */
 function ouvrirAjoutMaint() {
   document.getElementById("maintenanceForm").reset();
   document.getElementById("maintenanceId").value = "";

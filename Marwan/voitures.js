@@ -1,3 +1,7 @@
+/* ==========================================================================
+   voitures.js — CRUD Véhicules & Logos Constructeurs (Espace Marwan)
+   ========================================================================== */
+/* --- 1. AUTHENTIFICATION & PROFIL UTILISATEUR --- */
 function verifierConnexion() {
   if (window.AutoFleetAuth) {
     var session = window.AutoFleetAuth.getSession();
@@ -45,6 +49,7 @@ function afficherMessage(texte) {
   }, 2600);
 }
 
+/* --- 2. MAPPING LOGOS CONSTRUCTEURS --- */
 var LOGOS_MARQUES = {
   audi: "https://upload.wikimedia.org/wikipedia/commons/9/92/Audi-Logo_2016.svg",
   byd: "https://upload.wikimedia.org/wikipedia/commons/e/e2/BYD_Auto_2022_logo.svg",
@@ -87,6 +92,7 @@ function obtenirLogoMarque(marque) {
   return "logos/icon-voiture-gratuit.webp";
 }
 
+/* --- 3. INDICATEURS KPI & FILTRAGE --- */
 function afficherKpis(voitures) {
   var dispo = voitures.filter(function (v) { return v.statut === "Disponible"; }).length;
   var louees = voitures.filter(function (v) { return v.statut === "Louée"; }).length;
@@ -121,6 +127,7 @@ function filtrerVoitures(voitures) {
 
 var voiCurrentPage = 1;
 
+/* --- 4. AFFICHAGE TABLEAU, PAGINATION & DÉTAILS --- */
 function afficherTableauVoitures(voitures) {
   var tbody = document.getElementById("voituresTableBody");
   var pageSizeEl = document.getElementById("voiPageSize");
@@ -192,6 +199,7 @@ function chargerPageVoitures() {
   }
 }
 
+/* --- 5. OPÉRATIONS CRUD (AJOUT, MODIFICATION, SUPPRESSION, CSV) --- */
 function ouvrirAjoutVoiture() {
   document.getElementById("voitureForm").reset();
   document.getElementById("voitureId").value = "";

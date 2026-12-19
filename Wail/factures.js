@@ -1,3 +1,6 @@
+/* ==========================================================================
+   factures.js — CRUD Facturation TTC, Règlements & Export CSV (Espace Wail)
+   ========================================================================== */
 (() => {
   const STORAGE_KEY = 'autofleet_invoices_list';
   const MAX_DATE_STR = '2026-12-11';
@@ -256,6 +259,7 @@
     }
   }
 
+  /* --- 1. FILTRAGE, TRI & INDICATEURS DE TRÉSORERIE --- */
   function getFilteredAndSorted() {
     const q = (searchInput?.value || '').trim().toLowerCase();
     const st = statusFilter?.value || 'all';
@@ -368,6 +372,7 @@
     if (deleteModal) deleteModal.hidden = true;
   }
 
+  /* --- 2. RENDU TABLEAU, MODALES & EXPORT CSV --- */
   function renderTable() {
     if (!tbody) return;
     const sorted = getFilteredAndSorted();

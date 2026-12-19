@@ -4,7 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARES — Cockpit Analytique Motorsport</title>
+  <title>ARES — Cockpit</title>
+  <!-- Favicon ARES SVG inline (A bleu électrique + barre racing blanche sur fond navy arrondi) -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M32 10L11 52h10.4L32 29.8 42.6 52H53L32 10z' fill='%23168BFF'/%3E%3Cpath d='M24.2 39.2h15.6l-3.4 6.4h-8.8l-3.4-6.4z' fill='%23FFFFFF'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -73,13 +76,15 @@
       <!-- Colonne gauche : KPIs (3 indicateurs minimum requis) -->
       <div class="telemetry-col" id="telemetryLeftCol"></div>
 
-      <!-- Centre : Vue dessus Porsche -->
-      <div class="center-car-telemetry ares-anim-section">
+      <!-- Centre : Vue dessus Porsche (sticky + clic smooth vers graphiques CRUD) -->
+      <div class="center-car-telemetry ares-anim-section" id="centerCarScrollTrigger" role="button" tabindex="0"
+        aria-label="Descendre vers les graphiques CRUD">
         <div class="car-glow-blue" aria-hidden="true"></div>
         <div class="car-glow-red-top" aria-hidden="true"></div>
         <div class="car-glow-red-bottom" aria-hidden="true"></div>
         <img src="assets/images/SUV%20Porsche%20bleu%20acier%20vu%20du%20dessus.png"
           alt="Porsche SUV Vue Dessus Télémétrie ARES" class="center-dacia-img">
+        <span class="ares-scroll-pill">↓ Graphiques CRUD</span>
       </div>
 
       <!-- Colonne droite : Courbe + 2 graphiques montés à la place des 2 jauges retirées -->
@@ -119,30 +124,44 @@
           </div>
         </article>
 
-        <!-- Monté à la place de "Disponibilité des chauffeurs" -->
-        <article class="ares-chart-card ares-anim-section">
+        <!-- Monté à la place de "Disponibilité des chauffeurs" — 6 villes ARES -->
+        <article class="ares-chart-card ares-bar-card ares-anim-section">
           <div class="ares-card-top">
             <div>
               <h3>Revenus par agence</h3>
-              <small>Entité Factures • Bar chart (DH)</small>
+              <small id="revenusBarMeta">Entité Factures • 6 villes</small>
             </div>
-            <span class="ares-tag">Bar</span>
+            <div class="ares-bar-head-right">
+              <span class="ares-fallback-badge" id="badgeRevenusBar" hidden>Aperçu global</span>
+              <span class="ares-tag ares-tag--blue">Bar</span>
+            </div>
           </div>
-          <div class="ares-canvas-box">
+          <div class="ares-bar-kpi-row">
+            <strong class="ares-bar-kpi" id="kpiRevenusBarTotal">0 DH</strong>
+            <span class="ares-bar-leader" id="kpiRevenusBarLeader">—</span>
+          </div>
+          <div class="ares-canvas-box ares-canvas-box--bar">
             <canvas id="chartRevenusBar"></canvas>
           </div>
         </article>
 
-        <!-- Monté à la place de "Coûts de maintenance" -->
-        <article class="ares-chart-card ares-anim-section">
+        <!-- Monté à la place de "Coûts de maintenance" — tranches 1j à 30+j -->
+        <article class="ares-chart-card ares-bar-card ares-anim-section">
           <div class="ares-card-top">
             <div>
               <h3>Durées de location</h3>
-              <small>Entité Locations • Histogramme</small>
+              <small id="dureesHistoMeta">Entité Locations • Courtes à mensuelles</small>
             </div>
-            <span class="ares-tag">Histogramme</span>
+            <div class="ares-bar-head-right">
+              <span class="ares-fallback-badge" id="badgeDureesHisto" hidden>Aperçu global</span>
+              <span class="ares-tag ares-tag--cyan">Histogramme</span>
+            </div>
           </div>
-          <div class="ares-canvas-box">
+          <div class="ares-bar-kpi-row">
+            <strong class="ares-bar-kpi" id="kpiDureesTotal">0 j</strong>
+            <span class="ares-bar-leader" id="kpiDureesAvg">Moy. 0 j / contrat</span>
+          </div>
+          <div class="ares-canvas-box ares-canvas-box--bar">
             <canvas id="chartDureesHisto"></canvas>
           </div>
         </article>
@@ -150,7 +169,8 @@
     </section>
 
     <!-- ==================== ANALYSES CRUD COMPLÉMENTAIRES (DONUT, PIE, SCATTER) ==================== -->
-    <section class="ares-charts-section ares-anim-section" aria-label="Graphiques analytiques CRUD">
+    <section class="ares-charts-section ares-anim-section" id="aresCrudChartsAnchor"
+      aria-label="Graphiques analytiques CRUD">
       <div class="ares-section-head">
         <div>
           <h2>Analyses CRUD (Conformité 6 graphiques)</h2>
@@ -162,49 +182,46 @@
       </div>
 
       <div class="ares-charts-grid">
-        <!-- Donut rayé -->
+        <!-- Donut rayé : centre dessiné en Canvas via plugin Chart.js afterDraw -->
         <article class="ares-chart-card ares-chart-card--wide">
           <div class="ares-card-top">
             <div>
               <h3>Répartition motorisation</h3>
               <small>Entité Véhicules • Donut rayé</small>
             </div>
-            <span class="ares-tag">Donut</span>
+            <span class="ares-tag ares-tag--blue">Donut</span>
           </div>
           <div class="ares-donut-layout">
             <div class="ares-donut-wrap">
               <canvas id="chartMotorisationDonut"></canvas>
-              <div class="ares-donut-center">
-                <strong id="donutTotalValue">0</strong>
-                <span>Parc</span>
-              </div>
             </div>
             <div id="donutLegendCards" class="ares-legend-stack"></div>
           </div>
         </article>
 
-        <!-- Pie chart -->
+        <!-- Pie chart : parts séparées + légende en pilules -->
         <article class="ares-chart-card">
           <div class="ares-card-top">
             <div>
               <h3>Statuts de la flotte</h3>
               <small>Entité Véhicules • Pie chart</small>
             </div>
-            <span class="ares-tag">Pie</span>
+            <span class="ares-tag ares-tag--red">Pie</span>
           </div>
-          <div class="ares-canvas-box">
+          <div class="ares-canvas-box ares-canvas-box--pie">
             <canvas id="chartStatutsPie"></canvas>
           </div>
+          <div id="pieLegendPills" class="ares-pie-legend" aria-label="Légende statuts de la flotte"></div>
         </article>
 
-        <!-- Scatter chart -->
+        <!-- Scatter chart : corrélation kilométrage / tarif -->
         <article class="ares-chart-card">
           <div class="ares-card-top">
             <div>
               <h3>Km vs Tarif / jour</h3>
               <small>Entité Véhicules • Scatter chart</small>
             </div>
-            <span class="ares-tag">Scatter</span>
+            <span class="ares-tag ares-tag--cyan">Scatter</span>
           </div>
           <div class="ares-canvas-box">
             <canvas id="chartKmTarifScatter"></canvas>

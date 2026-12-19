@@ -1,3 +1,6 @@
+/* ==========================================================================
+   login.js — Authentification, Inscription & Redirection Cockpit ARES
+   ========================================================================== */
 (() => {
   const DASHBOARD_URL = "Wail/dashboard.html";
   const USERS_STORAGE_KEY = "ares_registered_users";
@@ -65,6 +68,7 @@
 
   let authMode = "login";
 
+  /* --- 1. GESTION DES MESSAGES D'ÉTAT & COMPTES INSCRITS --- */
   function setStatus(msg, type) {
     if (!statusEl) return;
     statusEl.textContent = msg || "";
@@ -83,6 +87,7 @@
     }
   }
 
+  /* --- 2. PERSISTANCE DE SESSION & REDIRECTION DASHBOARD --- */
   function saveSessionAndRedirect(user) {
     const session = {
       name: user.name,
@@ -110,6 +115,7 @@
     }, 450);
   }
 
+  /* --- 3. BASCULE CONNEXION / INSCRIPTION & ACCÈS DÉMO --- */
   function switchMode(mode) {
     authMode = mode;
     modeTabs.forEach((t) => {
@@ -158,6 +164,7 @@
     if (eyeClosed) eyeClosed.hidden = !show;
   });
 
+  /* --- 4. VALIDATION DU FORMULAIRE & ÉVÉNEMENTS --- */
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
     const email = emailInput.value.trim().toLowerCase();

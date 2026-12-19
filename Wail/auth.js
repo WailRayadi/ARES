@@ -1,3 +1,6 @@
+/* ==========================================================================
+   auth.js — Gestion de session & déconnexion ARES (localStorage / sessionStorage)
+   ========================================================================== */
 (() => {
   const SESSION_KEYS = [
     'autofleet_session',
@@ -9,6 +12,7 @@
     'isLoggedIn'
   ];
 
+  /* --- 1. LECTURE DE LA SESSION UTILISATEUR --- */
   function getSession() {
     for (const key of ['autofleet_session', 'autofleet_temp_session', 'currentUser']) {
       const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
@@ -26,6 +30,7 @@
     return null;
   }
 
+  /* --- 2. NETTOYAGE & DÉCONNEXION --- */
   function clearSession() {
     SESSION_KEYS.forEach((k) => {
       localStorage.removeItem(k);
