@@ -1,5 +1,4 @@
-/* Styles de la page Clients */
-
+/* ==================== LAYOUT PRINCIPAL CLIENTS ==================== */
 .saad-main {
   display: flex;
   flex-direction: column;
@@ -7,7 +6,7 @@
   min-width: 0;
 }
 
-/* Pilules glissantes Navbar & Barre latérale */
+/* ==================== PILULES GLISSANTES NAVBAR & SIDEBAR ==================== */
 .center-seg-nav {
   position: relative;
 }
@@ -80,6 +79,7 @@
   filter: grayscale(100%) contrast(1.4) brightness(2.2);
 }
 
+/* ==================== EN-TÊTE DE PAGE ==================== */
 .ares-page-header {
   background: var(--card-gray, #dfe3e6);
   border-radius: var(--radius-card, 26px);
@@ -121,7 +121,7 @@
   box-shadow: 0 4px 12px rgba(17, 19, 21, 0.05);
 }
 
-/* KPI Grid */
+/* ==================== KPI GRID ==================== */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -183,7 +183,7 @@
   color: #111315;
 }
 
-/* Cards & Charts */
+/* ==================== CARTES & GRAPHIQUES ==================== */
 .charts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -230,7 +230,7 @@
   display: block;
 }
 
-/* Filters, Inputs, Buttons */
+/* ==================== FILTRES, CHAMPS & BOUTONS ==================== */
 .toolbar-filters {
   display: flex;
   align-items: center;
@@ -364,7 +364,7 @@
   color: #ffffff;
 }
 
-/* Table */
+/* ==================== TABLEAU ==================== */
 .table-responsive {
   width: 100%;
   overflow-x: auto;
@@ -486,7 +486,7 @@
   flex-shrink: 0;
 }
 
-/* Badges */
+/* ==================== BADGES ==================== */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -522,7 +522,7 @@
   color: #6c737b;
 }
 
-/* Modals — masquées par défaut */
+/* ==================== MODALES ==================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -557,6 +557,7 @@
     opacity: 0;
     transform: translateY(8px) scale(0.98);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -626,7 +627,6 @@
   color: var(--text-muted, #6c737b);
 }
 
-/* Modale Détails & Historique */
 .modal.modal-lg {
   max-width: 740px;
 }
@@ -668,7 +668,7 @@
   margin-bottom: 10px;
 }
 
-/* Toasts */
+/* ==================== TOASTS ==================== */
 .toast-container {
   position: fixed;
   bottom: 20px;
@@ -709,12 +709,198 @@
     opacity: 0;
     transform: translateX(16px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
   }
 }
 
+/* ==================== DARK MODE ==================== */
+:is(.dark, [data-theme="dark"], .theme-dark) {
+  --card-white: #141a24;
+  --card-gray: #1b2331;
+  --card-dark: #0b0f17;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-soft: rgba(148, 163, 184, 0.16);
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .nav-pill-indicator,
+:is(.dark, [data-theme="dark"], .theme-dark) .rail-pill-indicator {
+  background: #168bff;
+  box-shadow: 0 8px 20px rgba(22, 139, 255, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .center-seg-nav .seg-link {
+  color: #cbd5e1;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .center-seg-nav .seg-link:not(.active):hover {
+  color: #ffffff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .center-seg-nav .seg-link.active,
+:is(.dark, [data-theme="dark"], .theme-dark) .side-rail .rail-group:first-child .rail-btn.active,
+:is(.dark, [data-theme="dark"], .theme-dark) .side-rail .rail-group:first-child .rail-btn.active .mono-icon {
+  color: #ffffff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .page-eyebrow,
+:is(.dark, [data-theme="dark"], .theme-dark) .kpi-icon.green,
+:is(.dark, [data-theme="dark"], .theme-dark) .client-avatar,
+:is(.dark, [data-theme="dark"], .theme-dark) .badge-success {
+  color: #ffffff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .client-avatar {
+  background: #168bff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .kpi-icon.blue,
+:is(.dark, [data-theme="dark"], .theme-dark) .kpi-icon.amber {
+  background: rgba(22, 139, 255, 0.16);
+  color: #7cc0ff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .header-pill-badge,
+:is(.dark, [data-theme="dark"], .theme-dark) .kpi-card,
+:is(.dark, [data-theme="dark"], .theme-dark) .card,
+:is(.dark, [data-theme="dark"], .theme-dark) .modal {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .input,
+:is(.dark, [data-theme="dark"], .theme-dark) .select,
+:is(.dark, [data-theme="dark"], .theme-dark) .textarea {
+  background: #1b2331;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .input:focus,
+:is(.dark, [data-theme="dark"], .theme-dark) .select:focus,
+:is(.dark, [data-theme="dark"], .theme-dark) .textarea:focus {
+  background: #111722;
+  border-color: #168bff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .segmented-control {
+  background: #1b2331;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .segmented-indicator {
+  background: #2a364b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .segmented-btn {
+  color: #94a3b8;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .segmented-btn.active {
+  color: #ffffff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .btn-primary {
+  background: #168bff;
+  color: #ffffff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .btn-primary:hover {
+  background: #389cff;
+  color: #ffffff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .btn-secondary,
+:is(.dark, [data-theme="dark"], .theme-dark) .modal-close {
+  background: #222c3d;
+  color: #e2e8f0;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .btn-secondary:hover {
+  background: #2d3a50;
+}
+
+/* Tableau & lisibilité forcée en dark mode */
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table th {
+  background: #1b2331;
+  color: #cbd5e1;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody tr {
+  background-color: #0f172a;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody tr:hover {
+  background-color: #172542;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td,
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td *:not(.badge):not(.client-avatar) {
+  color: #e2e8f0 !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td small,
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td .muted,
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td .text-muted {
+  color: #94a3b8 !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td .btn,
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td button {
+  background-color: #1e293b;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table code {
+  background: #1f293a;
+  color: #93c5fd !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .table-responsive+div,
+:is(.dark, [data-theme="dark"], .theme-dark) .pagination,
+:is(.dark, [data-theme="dark"], .theme-dark) .table-footer {
+  color: #cbd5e1;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .sort-pill {
+  background: #243044;
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .sortable-th:hover .sort-pill {
+  background: #2e3d57;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .sortable-th.sort-active .sort-pill,
+:is(.dark, [data-theme="dark"], .theme-dark) .sort-pill.sort-active {
+  background: #168bff;
+  border-color: #7cc0ff;
+  color: #ffffff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .badge-info {
+  background: rgba(22, 139, 255, 0.18);
+  color: #7cc0ff;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .badge-neutral {
+  background: #222c3d;
+  color: #cbd5e1;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .details-item {
+  background: #1b2331;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .modal-backdrop {
+  background: rgba(2, 6, 14, 0.72);
+}
+
+/* ==================== RESPONSIVE ==================== */
 @media (max-width: 1120px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -726,6 +912,7 @@
 }
 
 @media (max-width: 640px) {
+
   .kpi-grid,
   .form-grid,
   .details-summary-grid {

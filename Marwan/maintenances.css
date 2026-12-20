@@ -1,5 +1,6 @@
 @import url("voitures.css");
 
+/* ==================== KPI GRID MAINTENANCE ==================== */
 .maint-kpi-grid {
   grid-template-columns: repeat(3, 1fr);
 }
@@ -11,6 +12,7 @@
   margin-top: 2px;
 }
 
+/* ==================== CHAMPS TEXTE (TEXTAREA) ==================== */
 .ares-textarea {
   border: 1px solid var(--border-soft);
   background: #f6f7f8;
@@ -21,6 +23,7 @@
   font-size: 0.8rem;
   resize: vertical;
   outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .ares-textarea:focus {
@@ -28,6 +31,61 @@
   background: #ffffff;
 }
 
+/* ==================== DARK MODE ==================== */
+:is(.dark, [data-theme="dark"], .theme-dark) .maint-desc {
+  color: #94a3b8 !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .ares-textarea {
+  background: #1b2331;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .ares-textarea::placeholder {
+  color: #64748b;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .ares-textarea:focus {
+  background: #111722;
+  border-color: #168bff;
+}
+
+/* Fix lisibilité tableau Maintenance (hérité de voitures.css) */
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table th {
+  background: #1b2331 !important;
+  color: #cbd5e1 !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody tr {
+  background-color: #0f172a !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody tr:hover {
+  background-color: #172542 !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td {
+  color: #e2e8f0 !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td *:not(.badge):not(.maint-desc):not(.btn):not(button) {
+  color: #e2e8f0 !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td code {
+  background: #1f293a !important;
+  color: #93c5fd !important;
+}
+
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td .btn,
+:is(.dark, [data-theme="dark"], .theme-dark) .data-table tbody td button {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+}
+
+/* ==================== RESPONSIVE ==================== */
 @media (max-width: 760px) {
   .maint-kpi-grid {
     grid-template-columns: 1fr;

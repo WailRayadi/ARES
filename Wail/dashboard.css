@@ -1138,180 +1138,6 @@
   margin-top: 1px;
 }
 
-/* ==================== ARES — RÉPARTITION DE FLOTTE LUX (CHEVRONS + VOITURES + LOGOS) ==================== */
-.ares-chevron-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.1rem;
-  padding: 0.35rem 0 0.2rem;
-}
-
-.ares-chevron-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.05rem 1.15rem;
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at 85% 18%, rgba(22, 139, 255, 0.12), transparent 55%),
-    linear-gradient(165deg, rgba(16, 26, 48, 0.9) 0%, rgba(6, 11, 22, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 28px rgba(0, 0, 0, 0.48);
-  overflow: hidden;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
-}
-
-.ares-chevron-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg, rgba(22, 139, 255, 0.85), rgba(255, 23, 56, 0.85));
-  opacity: 0.85;
-}
-
-.ares-chevron-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(22, 139, 255, 0.5);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.64), 0 0 24px rgba(22, 139, 255, 0.18);
-}
-
-.ares-chevron-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-}
-
-.ares-chevron-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-}
-
-.ares-chevron-title {
-  font-family: "Manrope", "Inter", sans-serif;
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: #FFFFFF;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ares-chevron-count {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.8rem;
-  font-weight: 800;
-  color: #FFFFFF;
-  padding: 0.22rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(22, 139, 255, 0.18);
-  border: 1px solid rgba(22, 139, 255, 0.42);
-  flex-shrink: 0;
-}
-
-/* Rail de chevrons progressifs inspiré de l'animation fléchée */
-.ares-chevron-track {
-  position: relative;
-  height: 36px;
-  width: 100%;
-  border-radius: 11px;
-  background: rgba(4, 8, 16, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.ares-chevron-track::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(148, 163, 184, 0.18);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M5 5 L19 18 L5 31 M18 5 L32 18 L18 31' fill='none' stroke='%23000' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M5 5 L19 18 L5 31 M18 5 L32 18 L18 31' fill='none' stroke='%23000' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  -webkit-mask-repeat: repeat-x;
-  mask-repeat: repeat-x;
-  -webkit-mask-position: left center;
-  mask-position: left center;
-  -webkit-mask-size: 36px 36px;
-  mask-size: 36px 36px;
-}
-
-.ares-chevron-fill {
-  position: relative;
-  z-index: 1;
-  height: 100%;
-  width: var(--chev-pct, 60%);
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, #168BFF 52%, #FF1738 100%);
-  box-shadow: 0 0 18px rgba(22, 139, 255, 0.4);
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M5 5 L19 18 L5 31 M18 5 L32 18 L18 31' fill='none' stroke='%23000' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M5 5 L19 18 L5 31 M18 5 L32 18 L18 31' fill='none' stroke='%23000' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  -webkit-mask-repeat: repeat-x;
-  mask-repeat: repeat-x;
-  -webkit-mask-position: left center;
-  mask-position: left center;
-  -webkit-mask-size: 36px 36px;
-  mask-size: 36px 36px;
-  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Zone photo véhicule LUX + logo officiel constructeur */
-.ares-chevron-media {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  min-height: 92px;
-  padding: 0.25rem 0 0.1rem;
-  border-radius: 12px;
-  background: radial-gradient(ellipse at 50% 72%, rgba(22, 139, 255, 0.12), transparent 72%);
-}
-
-.ares-chevron-car {
-  height: 82px;
-  max-width: 100%;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.78));
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ares-chevron-card:hover .ares-chevron-car {
-  transform: scale(1.04) translateX(3px);
-}
-
-.ares-chevron-logo-box {
-  width: 44px;
-  height: 30px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 0.28rem;
-}
-
-.ares-chevron-logo {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-#aresCategoryPills.ares-chevron-grid .ares-capsule-pill,
-#aresCategoryPills.ares-chevron-grid .ares-capsule-track {
-  display: none;
-}
-
-@media (max-width: 960px) {
-  .ares-chevron-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ==========================================================================
    CARTE DE NAVIGATION SOMBRE MAROC (TÉLÉMÉTRIE GPS ARES)
    ========================================================================== */
@@ -1681,65 +1507,6 @@ body.ares-bg-wallpaper {
   filter: invert(100%) hue-rotate(180deg) brightness(82%) contrast(115%);
 }
 
-/* Capsules verticales néon (remplacement du style barres pleines) */
-.ares-capsule-chart {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1rem;
-  align-items: end;
-  min-height: 170px;
-  padding: 1rem 0.5rem 0.25rem;
-}
-
-.ares-capsule-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.ares-capsule-track {
-  width: 100%;
-  height: 118px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 6px;
-}
-
-.ares-capsule-pill {
-  width: 18px;
-  min-height: 12px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #168BFF 0%, #FF2028 100%);
-  box-shadow: 0 0 14px rgba(22, 139, 255, 0.42), 0 0 8px rgba(255, 32, 40, 0.35);
-  transition: transform 0.25s ease, filter 0.25s ease;
-}
-
-.ares-capsule-col:hover .ares-capsule-pill {
-  transform: translateY(-4px) scaleY(1.04);
-  filter: brightness(1.15);
-}
-
-.ares-capsule-val {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #fff;
-}
-
-.ares-capsule-label {
-  font-size: 0.78rem;
-  color: #9BA5B4;
-  text-align: center;
-}
-
-@media (max-width: 720px) {
-  .ares-capsule-chart {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 body.ares-bg-wallpaper {
   position: relative;
   background-color: #050811;
@@ -1758,7 +1525,7 @@ body.ares-bg-wallpaper {
   z-index: 2;
 }
 
-/* ==================== FLOTTE ARES SÉLECTIONNÉE & RÉPARTITION DE FLOTTE LUX ==================== */
+/* ==================== FLOTTE ARES SÉLECTIONNÉE ==================== */
 .dash-row-bottom.two-cols {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1838,8 +1605,7 @@ body.ares-bg-wallpaper {
   object-fit: contain;
 }
 
-.ares-fleet-logo.invert-logo,
-.ares-lux-logo.invert-logo {
+.ares-fleet-logo.invert-logo {
   filter: brightness(0) invert(1);
 }
 
@@ -1863,19 +1629,16 @@ body.ares-bg-wallpaper {
   transform: scale(1.04);
 }
 
-/* Échelle visuelle homogène Porsche Cayenne, Range Rover Sport & Audi RS Q8 dans les 2 sections */
-.ares-fleet-car.car-porsche,
-.ares-lux-car-img.car-porsche {
+/* Échelle visuelle homogène Porsche Cayenne, Range Rover Sport & Audi RS Q8 */
+.ares-fleet-car.car-porsche {
   transform: scale(1.22);
 }
 
-.ares-fleet-car.car-rangerover,
-.ares-lux-car-img.car-rangerover {
+.ares-fleet-car.car-rangerover {
   transform: scale(1.75);
 }
 
-.ares-fleet-car.car-audi,
-.ares-lux-car-img.car-audi {
+.ares-fleet-car.car-audi {
   transform: scale(1.28);
 }
 
@@ -1931,178 +1694,8 @@ body.ares-bg-wallpaper {
   border: 1px solid rgba(245, 158, 11, 0.45);
 }
 
-/* ==================== RÉPARTITION DE FLOTTE LUX — VOITURES + CHEVRONS ALTERNÉS ==================== */
-.ares-lux-flow-wrap {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.35rem 0 0.15rem;
-}
-
-.ares-lux-vehicle-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  padding: 0.95rem 1.05rem;
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse 75% 60% at 50% 62%, rgba(255, 23, 56, 0.1), transparent 72%),
-    linear-gradient(165deg, rgba(16, 26, 48, 0.9) 0%, rgba(7, 12, 24, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
-  cursor: pointer;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
-}
-
-.ares-lux-vehicle-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(22, 139, 255, 0.55);
-}
-
-.ares-lux-vehicle-card.is-selected {
-  border-color: #FF1738;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 23, 56, 0.24);
-}
-
-.ares-lux-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.ares-lux-brand-wrap {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.ares-lux-brand-wrap strong {
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: #FFFFFF;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.ares-lux-logo-chip {
-  width: 34px;
-  height: 26px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  display: grid;
-  place-items: center;
-  padding: 3px;
-  flex-shrink: 0;
-}
-
-.ares-lux-logo {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-}
-
-.ares-lux-share {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #93c5fd;
-  background: rgba(22, 139, 255, 0.16);
-  border: 1px solid rgba(22, 139, 255, 0.35);
-  padding: 2px 8px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.ares-lux-car-stage {
-  height: 102px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ares-lux-car-img {
-  max-width: 100%;
-  max-height: 96px;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.75));
-}
-
-.ares-lux-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.68rem;
-  color: #94A3B8;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 6px;
-}
-
-/* Chevrons directionnels alternés (contour / plein) avec flux lumineux animé */
-.ares-lux-chevrons {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 2px;
-}
-
-.lux-chev {
-  width: 20px;
-  height: 32px;
-  overflow: visible;
-  animation: aresChevronFlow 2.2s ease-in-out infinite;
-  animation-delay: calc(var(--chev-i, 0) * 0.22s);
-}
-
-.lux-chev.outlined path {
-  fill: transparent;
-  stroke: rgba(255, 255, 255, 0.65);
-  stroke-width: 2;
-}
-
-.lux-chev.filled path {
-  fill: #FF1738;
-  stroke: #FF1738;
-  stroke-width: 1.2;
-  filter: drop-shadow(0 0 8px rgba(255, 23, 56, 0.55));
-}
-
-.ares-lux-chevrons.is-active .lux-chev.outlined path {
-  stroke: #168BFF;
-}
-
-@keyframes aresChevronFlow {
-
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: translateX(0);
-  }
-
-  50% {
-    opacity: 1;
-    transform: translateX(3px);
-  }
-}
-
 .morocco-map-shell .leaflet-tile-pane {
   filter: invert(100%) hue-rotate(180deg) brightness(82%) contrast(115%);
-}
-
-@media (max-width: 1120px) {
-  .ares-lux-flow-wrap {
-    grid-template-columns: 1fr;
-  }
-
-  .ares-lux-chevrons {
-    justify-content: center;
-    transform: rotate(90deg);
-    margin: 4px 0;
-  }
 }
 
 @media (max-width: 900px) {
@@ -2317,28 +1910,7 @@ body.ares-bg-wallpaper {
   margin: 0 auto;
 }
 
-.ares-donut-center {
-  position: absolute;
-  inset: 50%;
-  transform: translate(-50%, -50%);
-  width: 102px;
-  height: 102px;
-  border-radius: 50%;
-  background: #0f172a;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
-}
-
-.ares-donut-center strong {
-  font-size: 1.55rem;
-  font-weight: 800;
-  line-height: 1;
-}
+/* --- GRILLE & CONTENEURS GRAPHIQUES CRUD --- */
 
 /* ==========================================================================
    GRAPHIQUES CRUD — DONUT RAYÉ, PIE EN PILULES, SCATTER & TOOLTIP EXTERNE
@@ -2419,7 +1991,7 @@ body.ares-bg-wallpaper {
   min-width: 0;
 }
 
-.ares-legend-left > span {
+.ares-legend-left>span {
   min-width: 0;
 }
 
@@ -2640,9 +2212,355 @@ html[data-theme="dark"] .ares-pie-pill strong {
 }
 
 @media (max-width: 900px) {
+
   .ares-charts-grid,
   .ares-donut-layout,
   .ares-legend-stack {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   #aresClientsChartSection & #aresChauffeursChartSection
+   CA par client / revenus par chauffeur (clair par défaut, Dark Mode via variables)
+   ========================================================================== */
+#aresClientsChartSection,
+#aresChauffeursChartSection {
+  --acl-bg: #ffffff;
+  --acl-border: rgba(15, 23, 42, 0.08);
+  --acl-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+  --acl-text: #0f172a;
+  --acl-muted: #64748b;
+  --acl-panel: #f1f5f9;
+  --acl-track: rgba(15, 23, 42, 0.08);
+  --acl-vip: #FF1738;
+  --acl-fidele: #168BFF;
+  --acl-actif: #10B981;
+
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--acl-bg);
+  border: 1px solid var(--acl-border);
+  box-shadow: var(--acl-shadow);
+  color: var(--acl-text);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+/* Liseré signature ARES (bleu → rouge) */
+#aresClientsChartSection::before,
+#aresChauffeursChartSection::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, var(--acl-fidele) 35%, var(--acl-vip) 70%, transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+:is(html.dark, html.theme-dark, html[data-theme="dark"], body.dark, body.theme-dark, body.ares-dark-canvas, body[data-theme="dark"]) #aresClientsChartSection,
+:is(html.dark, html.theme-dark, html[data-theme="dark"], body.dark, body.theme-dark, body.ares-dark-canvas, body[data-theme="dark"]) #aresChauffeursChartSection {
+  --acl-bg: linear-gradient(155deg, rgba(20, 36, 61, 0.92) 0%, rgba(10, 20, 38, 0.97) 100%);
+  --acl-border: rgba(22, 139, 255, 0.32);
+  --acl-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --acl-text: #ffffff;
+  --acl-muted: #94a3b8;
+  --acl-panel: rgba(8, 13, 24, 0.62);
+  --acl-track: rgba(255, 255, 255, 0.1);
+}
+
+.acl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.acl-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.acl-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--acl-fidele);
+  background: rgba(22, 139, 255, 0.14);
+  border: 1px solid rgba(22, 139, 255, 0.35);
+}
+
+.acl-title h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--acl-text);
+}
+
+.acl-title small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--acl-muted);
+}
+
+.acl-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.acl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--acl-text);
+  background: var(--acl-panel);
+  border: 1px solid var(--acl-border);
+}
+
+.acl-badge i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.acl-badge strong {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.acl-badge--vip i {
+  background: var(--acl-vip);
+  box-shadow: 0 0 8px var(--acl-vip);
+}
+
+.acl-badge--fidele i {
+  background: var(--acl-fidele);
+  box-shadow: 0 0 8px var(--acl-fidele);
+}
+
+.acl-badge--actif i {
+  background: var(--acl-actif);
+  box-shadow: 0 0 8px var(--acl-actif);
+}
+
+/* Badges statuts chauffeurs : Disponible (vert) • En mission (bleu) • Indisponible (rouge) */
+.acl-badge--dispo i {
+  background: var(--acl-actif);
+  box-shadow: 0 0 8px var(--acl-actif);
+}
+
+.acl-badge--mission i {
+  background: var(--acl-fidele);
+  box-shadow: 0 0 8px var(--acl-fidele);
+}
+
+.acl-badge--indispo i {
+  background: var(--acl-vip);
+  box-shadow: 0 0 8px var(--acl-vip);
+}
+
+.acl-link {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--acl-fidele);
+  background: rgba(22, 139, 255, 0.12);
+  border: 1px solid rgba(22, 139, 255, 0.34);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.acl-link:hover {
+  background: var(--acl-fidele);
+  color: #ffffff;
+}
+
+.acl-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.acl-chart-col {
+  min-width: 0;
+}
+
+.acl-kpi-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.acl-kpi-row strong {
+  font-family: "Manrope", "Inter", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--acl-text);
+}
+
+.acl-kpi-row span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--acl-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acl-canvas-box {
+  position: relative;
+  height: 280px;
+}
+
+.acl-side {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--acl-panel);
+  border: 1px solid var(--acl-border);
+  min-width: 0;
+}
+
+.acl-side h4 {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--acl-muted);
+}
+
+.acl-city-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.acl-city-row {
+  display: grid;
+  gap: 5px;
+}
+
+.acl-city-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acl-city-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--acl-text);
+}
+
+.acl-city-name small {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--acl-muted);
+}
+
+.acl-city-ca {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--acl-text);
+  white-space: nowrap;
+}
+
+.acl-city-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--acl-track);
+  overflow: hidden;
+}
+
+.acl-city-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--acl-fidele), var(--acl-vip));
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 900px) {
+  .acl-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   CHAUFFEURS ARES — version compacte (demi-largeur, à la place du scatter)
+   ========================================================================== */
+.ares-chauffeurs-card {
+  gap: 14px;
+  min-width: 0;
+}
+
+.ares-chauffeurs-card .acl-head {
+  align-items: flex-start;
+}
+
+.ares-chauffeurs-card .acl-badges {
+  gap: 6px;
+}
+
+/* Graphe en haut, synthèse par ville en dessous */
+.ares-chauffeurs-card .acl-body {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.ares-chauffeurs-card .acl-canvas-box {
+  height: 230px;
+}
+
+.ares-chauffeurs-card .acl-side {
+  padding: 12px 14px;
+}
+
+.ares-chauffeurs-card .acl-city-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+
+.ares-chauffeurs-card .acl-city-name small {
+  display: block;
+  margin-left: 0;
+  font-size: 0.66rem;
+}
+
+@media (max-width: 900px) {
+  .ares-chauffeurs-card .acl-city-list {
     grid-template-columns: 1fr;
   }
 }

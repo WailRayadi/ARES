@@ -33,14 +33,14 @@
     },
     marwan: {
       firstName: "Marwan",
-      lastName: "Benali",
+      lastName: "Milahi",
       email: "marwan.demo@ares.ma",
       password: "DemoMarwan2026!",
       role: "Opérateur Flotte"
     },
     saad: {
       firstName: "Saad",
-      lastName: "El Idrissi",
+      lastName: "Larouchi",
       email: "saad.demo@ares.ma",
       password: "DemoSaad2026!",
       role: "Analyste Clients"

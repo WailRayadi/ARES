@@ -168,14 +168,10 @@
       </div>
     </section>
 
-    <!-- ==================== ANALYSES CRUD COMPLÉMENTAIRES (DONUT, PIE, SCATTER) ==================== -->
+    <!-- ==================== ANALYSES CRUD COMPLÉMENTAIRES (DONUT, PIE, CHAUFFEURS) ==================== -->
     <section class="ares-charts-section ares-anim-section" id="aresCrudChartsAnchor"
       aria-label="Graphiques analytiques CRUD">
       <div class="ares-section-head">
-        <div>
-          <h2>Analyses CRUD (Conformité 6 graphiques)</h2>
-          <p>Synchronisées en direct avec <code>localStorage</code> / vos entités</p>
-        </div>
         <button type="button" id="aresRefreshChartsBtn" class="ares-btn-sync">
           Actualiser les données
         </button>
@@ -214,17 +210,48 @@
           <div id="pieLegendPills" class="ares-pie-legend" aria-label="Légende statuts de la flotte"></div>
         </article>
 
-        <!-- Scatter chart : corrélation kilométrage / tarif -->
-        <article class="ares-chart-card">
-          <div class="ares-card-top">
-            <div>
-              <h3>Km vs Tarif / jour</h3>
-              <small>Entité Véhicules • Scatter chart</small>
+        <!-- Chauffeurs ARES : à la place du scatter Km vs Tarif / jour -->
+        <article class="ares-chart-card ares-chauffeurs-card" id="aresChauffeursChartSection"
+          aria-label="Revenus par chauffeur">
+          <div class="acl-head">
+            <div class="acl-title">
+              <span class="acl-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  <path d="M12 3v6.5M3.5 14l6-2M20.5 14l-6-2" />
+                </svg>
+              </span>
+              <div>
+                <h3>Chauffeurs ARES</h3>
+                <small id="adrMeta">Revenus par chauffeur • missions • villes</small>
+              </div>
             </div>
-            <span class="ares-tag ares-tag--cyan">Scatter</span>
+            <div class="acl-badges">
+              <span class="acl-badge acl-badge--dispo"><i></i>Disponible <strong id="adrCountDispo">0</strong></span>
+              <span class="acl-badge acl-badge--mission"><i></i>En mission <strong
+                  id="adrCountMission">0</strong></span>
+              <span class="acl-badge acl-badge--indispo"><i></i>Indisponible <strong
+                  id="adrCountIndispo">0</strong></span>
+              <a href="../Saad/chauffeurs.html" class="acl-link">Voir chauffeurs →</a>
+            </div>
           </div>
-          <div class="ares-canvas-box">
-            <canvas id="chartKmTarifScatter"></canvas>
+
+          <div class="acl-body">
+            <div class="acl-chart-col">
+              <div class="acl-kpi-row">
+                <strong id="adrTotalCa">0 DH</strong>
+                <span id="adrTopChauffeur">—</span>
+              </div>
+              <div class="acl-canvas-box" id="adrCanvasBox">
+                <canvas id="chartChauffeursCA"></canvas>
+              </div>
+            </div>
+            <aside class="acl-side" aria-label="Synthèse par ville des chauffeurs">
+              <h4>Synthèse par ville</h4>
+              <ul class="acl-city-list" id="adrCityList"></ul>
+            </aside>
           </div>
         </article>
       </div>
@@ -301,19 +328,48 @@
       </article>
     </section>
 
-    <!-- ==================== RÉPARTITION DE FLOTTE LUX (LOGOS, VOITURES & CHEVRONS) ==================== -->
-    <section class="telemetry-card category-pills-section ares-anim-section" id="aresCategoryPillsSection">
-      <div class="tele-card-head">
-        <div class="tele-head-left">
-          <span class="tele-icon red">◈</span>
+    <!-- ==================== CLIENTS : CA, CONTRATS, VILLES & STATUTS ==================== -->
+    <section class="ares-clients-card ares-anim-section" id="aresClientsChartSection"
+      aria-label="Chiffre d'affaires par client">
+      <div class="acl-head">
+        <div class="acl-title">
+          <span class="acl-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </span>
           <div>
-            <h3>Répartition de flotte LUX</h3>
-            <small>Chevrons dynamiques synchronisés avec les véhicules prestige</small>
+            <h3>Clients ARES</h3>
+            <small id="aclMeta">CA par client • contrats • villes</small>
           </div>
         </div>
-        <span class="tele-link-pill">Édition LUX</span>
+        <div class="acl-badges">
+          <span class="acl-badge acl-badge--vip"><i></i>VIP <strong id="aclCountVip">0</strong></span>
+          <span class="acl-badge acl-badge--fidele"><i></i>Fidèle <strong id="aclCountFidele">0</strong></span>
+          <span class="acl-badge acl-badge--actif"><i></i>Actif <strong id="aclCountActif">0</strong></span>
+          <a href="../Saad/clients.html" class="acl-link">Voir clients →</a>
+        </div>
       </div>
-      <div class="ares-capsule-chart" id="aresCategoryPills"></div>
+
+      <div class="acl-body">
+        <div class="acl-chart-col">
+          <div class="acl-kpi-row">
+            <strong id="aclTotalCa">0 DH</strong>
+            <span id="aclTopClient">—</span>
+          </div>
+          <div class="acl-canvas-box" id="aclCanvasBox">
+            <canvas id="chartClientsCA"></canvas>
+          </div>
+        </div>
+        <aside class="acl-side" aria-label="Synthèse par ville">
+          <h4>Synthèse par ville</h4>
+          <ul class="acl-city-list" id="aclCityList"></ul>
+        </aside>
+      </div>
     </section>
 
     <!-- ==================== CARTE DE NAVIGATION SOMBRE MAROC ==================== -->

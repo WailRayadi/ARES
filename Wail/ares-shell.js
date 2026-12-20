@@ -402,7 +402,7 @@
   }
 
   const ARES_FAVICON_URI =
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F172A'/%3E%3Cpath d='M32 10L11 52h10.4L32 29.8 42.6 52H53L32 10z' fill='%23168BFF'/%3E%3Cpath d='M24.2 39.2h15.6l-3.4 6.4h-8.8l-3.4-6.4z' fill='%23FFFFFF'/%3E%3C/svg%3E";
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230F294E'/%3E%3Cstop offset='55%25' stop-color='%230B1830'/%3E%3Cstop offset='100%25' stop-color='%23251526'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='18' fill='url(%23bg)' stroke='%231E5EA8' stroke-width='2'/%3E%3Cpath d='M32 16L14 48h8.8L32 30.8 41.2 48H50L32 16z' fill='%235EA3FF'/%3E%3Cpath d='M25.2 38.2h13.6l-2.6 5.4h-8.4l-2.6-5.4z' fill='%23FFFFFF'/%3E%3C/svg%3E";
 
   /** Injecte le favicon SVG ARES sur toutes les pages partageant ares-shell.js */
   function injectAresFavicon() {

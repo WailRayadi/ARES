@@ -19,7 +19,7 @@
         id: "USR-002",
         username: "marwan",
         password: "123",
-        nom: "Marwan Idrissi",
+        nom: "Marwan Milahi",
         role: "Responsable Flotte & Maintenance",
         email: "marwan@autofleet.ma"
       },
@@ -27,7 +27,7 @@
         id: "USR-003",
         username: "saad",
         password: "123",
-        nom: "Saad El Amrani",
+        nom: "Saad Larouchi",
         role: "Responsable Clients & Chauffeurs",
         email: "saad@autofleet.ma"
       }

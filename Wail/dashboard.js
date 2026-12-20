@@ -1,11 +1,14 @@
 /* ==========================================================================
    dashboard.js — ARES Motorsport Telemetry Cockpit (Données Réelles Stockage)
+   Les graphiques CRUD (courbe revenus, agences, durées, motorisation, statuts)
+   sont gérés par ares-crud-charts.js (v4).
    ========================================================================== */
 (() => {
   const PORSCHE_FALLBACK_SVG =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 32'%3E%3Ctext x='60' y='22' text-anchor='middle' fill='%23F5F7FA' font-family='Arial,sans-serif' font-size='14' font-weight='700' letter-spacing='2'%3EPORSCHE%3C/text%3E%3C/svg%3E";
   const BLUE_ELECTRIC = "#168BFF";
   const RED_RACING = "#FF1738";
+  const GREEN_OK = "#10B981";
   const formatMAD = (v) => `${Number(v || 0).toLocaleString("fr-FR")} DH`;
   const prefersReducedMotion = () =>
     typeof window.matchMedia === "function" &&
@@ -344,6 +347,261 @@
       .join("");
   }
 
+  /* ==========================================================================
+     OUTILS COMMUNS — CARTES « CLIENTS ARES » & « CHAUFFEURS ARES »
+     ========================================================================== */
+  const escHtml = (s) =>
+    String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  function daysBetween(start, end) {
+    if (!start) return 1;
+    const d1 = new Date(start);
+    const d2 = new Date(end || start);
+    if (isNaN(d1) || isNaN(d2)) return 1;
+    return Math.max(1, Math.round((d2 - d1) / 86400000) + 1);
+  }
+
+  function renderCityList(listId, cities, labelFn) {
+    const list = document.getElementById(listId);
+    if (!list) return;
+    if (!cities.length) {
+      list.innerHTML = `<li style="color:var(--acl-muted);font-size:0.82rem;">Aucune donnée par ville.</li>`;
+      return;
+    }
+    const maxCA = Math.max(1, ...cities.map((c) => c.ca));
+    list.innerHTML = cities.map((c) => {
+      const w = c.ca > 0 ? Math.max(4, Math.round((c.ca / maxCA) * 100)) : 0;
+      return (
+        `<li class="acl-city-row">` +
+        `  <div class="acl-city-top">` +
+        `    <span class="acl-city-name">${escHtml(c.ville)}<small>${labelFn(c)}</small></span>` +
+        `    <span class="acl-city-ca">${formatMAD(c.ca)}</span>` +
+        `  </div>` +
+        `  <div class="acl-city-bar"><i style="width:${w}%"></i></div>` +
+        `</li>`
+      );
+    }).join("");
+  }
+
+  // Graphique horizontal (barres) réutilisé par Clients et Chauffeurs
+  function mountHorizontalBars(canvasId, rows, colorOf, afterLabelOf, seriesLabel) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || typeof Chart === "undefined") return;
+    const existing = typeof Chart.getChart === "function" ? Chart.getChart(canvas) : null;
+    if (existing) existing.destroy();
+    new Chart(canvas.getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: rows.map((r) => r.name),
+        datasets: [{
+          label: seriesLabel,
+          data: rows.map((r) => r.ca),
+          backgroundColor: rows.map(colorOf),
+          borderRadius: 8,
+          maxBarThickness: 26
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#080D18",
+            borderColor: "rgba(22,139,255,0.5)",
+            borderWidth: 1,
+            callbacks: {
+              label: (c) => ` ${formatMAD(c.parsed.x)}`,
+              afterLabel: (c) => afterLabelOf(rows[c.dataIndex])
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: "rgba(255,255,255,0.06)" },
+            ticks: { color: "#94A3B8", font: { size: 10 }, callback: (v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v) }
+          },
+          y: { grid: { display: false }, ticks: { color: "#94A3B8", font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  /* ==========================================================================
+     CARTE « CLIENTS ARES » — CA PAR CLIENT • CONTRATS • VILLES (DONNÉES RÉELLES)
+     ========================================================================== */
+  function clientTier(statut) {
+    const s = String(statut || "").toLowerCase();
+    if (s.includes("vip")) return "VIP";
+    if (s.includes("fid")) return "Fidèle";
+    return "Actif";
+  }
+  const TIER_COLORS = { VIP: RED_RACING, "Fidèle": BLUE_ELECTRIC, Actif: GREEN_OK };
+
+  function computeClientStats(allData) {
+    const clients = allData.clients || [];
+    const locations = (allData.locations || []).filter((l) => l.statut !== "Annulée");
+    const factures = allData.factures || [];
+
+    const rows = clients.map((c) => ({
+      id: c.id,
+      name: `${c.prenom || ""} ${c.nom || ""}`.trim() || c.id,
+      ville: c.ville || "—",
+      tier: clientTier(c.statut),
+      contrats: 0,
+      ca: 0
+    }));
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+
+    locations.forEach((l) => {
+      const r = byId[l.clientId];
+      if (!r) return;
+      r.contrats += 1;
+      r.ca += Number(l.montantTotal || 0);
+    });
+
+    // Repli : si aucune location n'a de montant, on s'appuie sur les factures
+    if (!rows.some((r) => r.ca > 0)) {
+      factures.forEach((f) => {
+        const r = byId[f.clientId];
+        if (r) r.ca += Number(f.montantTTC || 0);
+      });
+    }
+
+    const cityMap = {};
+    rows.forEach((r) => {
+      const c = (cityMap[r.ville] = cityMap[r.ville] || { ville: r.ville, clients: 0, contrats: 0, ca: 0 });
+      c.clients += 1;
+      c.contrats += r.contrats;
+      c.ca += r.ca;
+    });
+
+    const tiers = { VIP: 0, "Fidèle": 0, Actif: 0 };
+    rows.forEach((r) => { tiers[r.tier] += 1; });
+
+    return {
+      rows: rows.sort((a, b) => b.ca - a.ca || b.contrats - a.contrats),
+      cities: Object.values(cityMap).sort((a, b) => b.ca - a.ca),
+      tiers,
+      totalCA: rows.reduce((a, r) => a + r.ca, 0),
+      totalContrats: rows.reduce((a, r) => a + r.contrats, 0)
+    };
+  }
+
+  function renderClientsChart() {
+    if (!document.getElementById("aresClientsChartSection")) return;
+    const stats = computeClientStats(readEntities());
+
+    setText("aclCountVip", String(stats.tiers.VIP));
+    setText("aclCountFidele", String(stats.tiers["Fidèle"]));
+    setText("aclCountActif", String(stats.tiers.Actif));
+    setText("aclMeta", `${stats.rows.length} client(s) • ${stats.totalContrats} contrat(s) • ${stats.cities.length} ville(s)`);
+    animateCounter(document.getElementById("aclTotalCa"), stats.totalCA, 700, (n) => formatMAD(Math.round(n)));
+
+    const top = stats.rows[0];
+    setText("aclTopClient", top && top.ca > 0 ? `Top client : ${top.name} • ${formatMAD(top.ca)}` : "—");
+
+    renderCityList("aclCityList", stats.cities, (c) => `${c.clients} client(s) • ${c.contrats} contrat(s)`);
+
+    mountHorizontalBars(
+      "chartClientsCA",
+      stats.rows.slice(0, 8),
+      (r) => TIER_COLORS[r.tier],
+      (r) => `${r.contrats} contrat(s) • ${r.ville} • ${r.tier}`,
+      "CA (DH)"
+    );
+  }
+  window.aresRenderClientsChart = renderClientsChart;
+
+  /* ==========================================================================
+     CARTE « CHAUFFEURS ARES » — REVENUS PAR CHAUFFEUR • MISSIONS • VILLES
+     Revenu = jours de location × tarif / jour du chauffeur (locations non annulées)
+     ========================================================================== */
+  function chauffeurStatus(statut) {
+    const s = String(statut || "").toLowerCase();
+    if (s.includes("mission")) return "En mission";
+    if (s.includes("indispo")) return "Indisponible";
+    return "Disponible";
+  }
+  const CHAUFFEUR_COLORS = { Disponible: GREEN_OK, "En mission": BLUE_ELECTRIC, Indisponible: RED_RACING };
+
+  function computeChauffeurStats(allData) {
+    const chauffeurs = allData.chauffeurs || [];
+    const locations = (allData.locations || []).filter((l) => l.statut !== "Annulée" && l.chauffeurId);
+
+    const rows = chauffeurs.map((c) => ({
+      id: c.id,
+      name: `${c.prenom || ""} ${c.nom || ""}`.trim() || c.name || c.id,
+      ville: c.ville || "—",
+      statut: chauffeurStatus(c.statut),
+      permis: c.permis || "—",
+      experience: Number(c.experience ?? c.anneesExperience ?? 0) || 0,
+      tarif: Number(c.tarifJour ?? c.tarif ?? c.prixJour ?? c.tarifParJour ?? 0) || 0,
+      missions: 0,
+      jours: 0,
+      ca: 0
+    }));
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+
+    locations.forEach((l) => {
+      const r = byId[l.chauffeurId];
+      if (!r) return;
+      const d = daysBetween(l.dateDebut, l.dateFin);
+      r.missions += 1;
+      r.jours += d;
+      r.ca += d * r.tarif;
+    });
+
+    const cityMap = {};
+    rows.forEach((r) => {
+      const c = (cityMap[r.ville] = cityMap[r.ville] || { ville: r.ville, chauffeurs: 0, missions: 0, ca: 0 });
+      c.chauffeurs += 1;
+      c.missions += r.missions;
+      c.ca += r.ca;
+    });
+
+    const statuts = { Disponible: 0, "En mission": 0, Indisponible: 0 };
+    rows.forEach((r) => { statuts[r.statut] += 1; });
+
+    return {
+      rows: rows.sort((a, b) => b.ca - a.ca || b.missions - a.missions),
+      cities: Object.values(cityMap).sort((a, b) => b.ca - a.ca),
+      statuts,
+      totalCA: rows.reduce((a, r) => a + r.ca, 0),
+      totalMissions: rows.reduce((a, r) => a + r.missions, 0)
+    };
+  }
+
+  function renderChauffeursChart() {
+    if (!document.getElementById("aresChauffeursChartSection")) return;
+    const stats = computeChauffeurStats(readEntities());
+
+    setText("adrCountDispo", String(stats.statuts.Disponible));
+    setText("adrCountMission", String(stats.statuts["En mission"]));
+    setText("adrCountIndispo", String(stats.statuts.Indisponible));
+    setText("adrMeta", `${stats.rows.length} chauffeur(s) • ${stats.totalMissions} mission(s) • ${stats.cities.length} ville(s)`);
+    animateCounter(document.getElementById("adrTotalCa"), stats.totalCA, 700, (n) => formatMAD(Math.round(n)));
+
+    const top = stats.rows[0];
+    setText("adrTopChauffeur", top && top.ca > 0 ? `Top chauffeur : ${top.name} • ${formatMAD(top.ca)}` : "—");
+
+    renderCityList("adrCityList", stats.cities, (c) => `${c.chauffeurs} chauffeur(s) • ${c.missions} mission(s)`);
+
+    mountHorizontalBars(
+      "chartChauffeursCA",
+      stats.rows.slice(0, 8),
+      (r) => CHAUFFEUR_COLORS[r.statut],
+      (r) =>
+        `${r.missions} mission(s) • ${r.jours} j • ${formatMAD(r.tarif)}/j • ${r.experience} ans • Permis ${r.permis} • ${r.statut}`,
+      "Revenus chauffeur (DH)"
+    );
+  }
+  window.aresRenderChauffeursChart = renderChauffeursChart;
+
   function initDashboard() {
     const allData = readEntities();
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -573,133 +831,8 @@
       }));
     }
 
-    // Revenus & Performance (Courbe rouge racing néon connectée au filtre temporel)
-    function buildRealRevenueSeries(mode) {
-      const monthBuckets = Array(12).fill(0);
-      const addEntry = (isoDate, amount) => {
-        if (!isoDate || isoDate.length < 7) return;
-        const y = parseInt(isoDate.slice(0, 4), 10);
-        const m = parseInt(isoDate.slice(5, 7), 10) - 1;
-        if (y === period.year && m >= 0 && m < 12) {
-          monthBuckets[m] += Number(amount || 0);
-        }
-      };
-      const sourceFactures = period.month === "active" ? filteredFactures : allData.factures;
-      const sourceLocations = period.month === "active" ? filteredLocations : allData.locations;
-
-      if (mode === "factures") {
-        sourceFactures.forEach((f) => addEntry(f.dateEmission, f.montantTTC));
-      } else if (mode === "locations") {
-        sourceLocations.filter((l) => l.statut !== "Annulée").forEach((l) => addEntry(l.dateDebut, l.montantTotal));
-      } else {
-        const billedLocIds = new Set(sourceFactures.map((f) => f.locationId));
-        sourceFactures.forEach((f) => addEntry(f.dateEmission, f.montantTTC));
-        sourceLocations.filter((l) => l.statut !== "Annulée" && !billedLocIds.has(l.id)).forEach((l) => addEntry(l.dateDebut, l.montantTotal));
-      }
-
-      const labels = monthsShortFR.slice();
-      const rev = monthBuckets.map((v) => Math.round(v));
-      const selectedIdx = period.month !== "all" && period.month !== "active" ? parseInt(period.month, 10) : -1;
-      const total = selectedIdx >= 0 ? rev[selectedIdx] : rev.reduce((a, b) => a + b, 0);
-
-      let growthPct = null;
-      if (selectedIdx > 0 && rev[selectedIdx - 1] > 0) {
-        growthPct = ((rev[selectedIdx] - rev[selectedIdx - 1]) / rev[selectedIdx - 1]) * 100;
-      } else if (selectedIdx < 0) {
-        const nonZero = rev.filter((v) => v > 0);
-        if (nonZero.length >= 2) {
-          growthPct = ((nonZero[nonZero.length - 1] - nonZero[nonZero.length - 2]) / nonZero[nonZero.length - 2]) * 100;
-        }
-      }
-      return { labels, rev, total, growthPct, selectedIdx };
-    }
-
-    let perfChart = null;
-    const revCanvas = document.getElementById("revenuePerfChart");
-    const floatBadge = document.getElementById("chartFloatBadge");
-    const perfGrowthBadge = document.getElementById("perfGrowthBadge");
-
-    function updatePerfHeader(series) {
-      animateCounter(document.getElementById("perfTotalAmount"), series.total, 650, (n) => formatMAD(Math.round(n)));
-      if (perfGrowthBadge) {
-        if (series.growthPct === null) {
-          perfGrowthBadge.textContent = shortBadge;
-        } else {
-          const sign = series.growthPct >= 0 ? "+" : "";
-          perfGrowthBadge.textContent = `${series.growthPct >= 0 ? "↑" : "↓"} ${sign}${series.growthPct.toFixed(1)}%`;
-        }
-      }
-      if (floatBadge && series.labels.length) {
-        const i = series.selectedIdx >= 0 ? series.selectedIdx : series.labels.length - 1;
-        floatBadge.textContent = `${series.labels[i]} ${period.year} • ${formatMAD(series.rev[i])}`;
-      }
-    }
-
-    const initialSeries = buildRealRevenueSeries("all");
-    updatePerfHeader(initialSeries);
-
-    if (revCanvas && typeof Chart !== "undefined") {
-      const ctx = revCanvas.getContext("2d");
-      const grad = ctx.createLinearGradient(0, 0, 0, 128);
-      grad.addColorStop(0, "rgba(255, 32, 40, 0.35)");
-      grad.addColorStop(1, "rgba(255, 32, 40, 0.0)");
-
-      perfChart = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels: initialSeries.labels,
-          datasets: [{
-            label: "Chiffre d'affaires réel",
-            data: initialSeries.rev,
-            borderColor: RED_RACING,
-            backgroundColor: grad,
-            borderWidth: 2.6,
-            tension: 0.35,
-            fill: true,
-            pointRadius: (c) => (c.dataIndex === initialSeries.selectedIdx ? 6.5 : 3.5),
-            pointHoverRadius: 7,
-            pointBackgroundColor: (c) => (c.dataIndex === initialSeries.selectedIdx ? BLUE_ELECTRIC : "#FFFFFF"),
-            pointBorderColor: (c) => (c.dataIndex === initialSeries.selectedIdx ? "#FFFFFF" : RED_RACING),
-            pointBorderWidth: 2
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: "index", intersect: false },
-          onHover: (_, elements) => {
-            if (elements.length && floatBadge) {
-              const i = elements[0].index;
-              floatBadge.textContent = `${perfChart.data.labels[i]} ${period.year} • ${formatMAD(perfChart.data.datasets[0].data[i])}`;
-            }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "#080D18",
-              borderColor: "rgba(22, 139, 255, 0.5)",
-              borderWidth: 1,
-              callbacks: { label: (c) => `${formatMAD(c.parsed.y)}` }
-            }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { color: "#94A3B8", font: { size: 9.5 } } },
-            y: { beginAtZero: true, border: { display: false }, grid: { color: "rgba(255,255,255,0.06)" }, ticks: { color: "#94A3B8", font: { size: 9.5 }, callback: (v) => `${Math.round(v / 1000)}k` } }
-          }
-        }
-      });
-
-      const rangeSel = document.getElementById("perfRangeSelect");
-      if (rangeSel) {
-        rangeSel.onchange = function () {
-          const s = buildRealRevenueSeries(this.value);
-          updatePerfHeader(s);
-          perfChart.data.labels = s.labels;
-          perfChart.data.datasets[0].data = s.rev;
-          perfChart.update();
-        };
-      }
-    }
+    // Courbe « Revenus & Performance » : dessinée par ares-crud-charts.js (v4),
+    // à partir des pages Factures et Locations.
 
     renderRecentActivity({ locations: filteredLocations, maintenances: filteredMaintenances, factures: filteredFactures, clients: allData.clients }, allData, periodLabel);
     renderTopVehicles(filteredLocations, allData.voitures);
@@ -852,11 +985,15 @@
     }
 
     initMoroccoTelemetryMap(allData);
-    renderLuxShowcaseAndChevrons(allData);
+    renderLuxShowcase(allData);
+
+    // Cartes « Clients ARES » et « Chauffeurs ARES » (données réelles Stockage)
+    try { renderClientsChart(); } catch (err) { console.error("Clients chart error:", err); }
+    try { renderChauffeursChart(); } catch (err) { console.error("Chauffeurs chart error:", err); }
   }
 
   /* ==========================================================================
-     FLOTTE ARES SÉLECTIONNÉE & RÉPARTITION DE FLOTTE LUX (CHEVRONS HORIZONTAUX)
+     FLOTTE ARES SÉLECTIONNÉE (3 VÉHICULES PRESTIGE)
      ========================================================================== */
   const LUX_MODELS = [
     {
@@ -893,14 +1030,13 @@
 
   let selectedLuxKey = "porsche";
 
-  function renderLuxShowcaseAndChevrons(allData) {
+  function renderLuxShowcase(allData) {
     const stripEl = document.getElementById("aresFleetStrip");
-    const luxHost = document.getElementById("aresCategoryPills");
+    if (!stripEl) return;
     const voitures = allData.voitures || [];
     const locations = allData.locations || [];
     const clients = allData.clients || [];
     const clientMap = Object.fromEntries(clients.map((c) => [c.id, c]));
-    const totalFleet = Math.max(1, voitures.length);
 
     const enriched = LUX_MODELS.map((m) => {
       const matchedCars = voitures.filter((v) =>
@@ -914,17 +1050,14 @@
       const cli = activeLoc ? clientMap[activeLoc.clientId] : null;
       const status = primaryCar ? primaryCar.statut : "Disponible";
       const city = (cli && cli.ville) ? cli.ville : m.defaultCity;
-      const count = matchedCars.length;
-      const sharePct = Math.round((count / totalFleet) * 100);
-      return { ...m, matchedCars, matchedLocs, primaryCar, status, city, count, sharePct };
+      return { ...m, matchedCars, matchedLocs, primaryCar, status, city };
     });
 
-    if (stripEl) {
-      stripEl.innerHTML = enriched.map((v) => {
-        const isSelected = v.key === selectedLuxKey;
-        const stCls = v.status === "Disponible" ? "ok" : v.status === "Louée" ? "rented" : "maint";
-        const priceTxt = v.primaryCar ? formatMAD(v.primaryCar.prixJour) + "/j" : "Sur demande";
-        return `
+    stripEl.innerHTML = enriched.map((v) => {
+      const isSelected = v.key === selectedLuxKey;
+      const stCls = v.status === "Disponible" ? "ok" : v.status === "Louée" ? "rented" : "maint";
+      const priceTxt = v.primaryCar ? formatMAD(v.primaryCar.prixJour) + "/j" : "Sur demande";
+      return `
           <article class="ares-fleet-card ${isSelected ? "is-selected" : ""}" data-lux-key="${v.key}" tabindex="0" role="button" aria-pressed="${isSelected}">
             <div class="ares-fleet-head">
               <div>
@@ -944,65 +1077,18 @@
             </div>
           </article>
         `;
-      }).join("");
+    }).join("");
 
-      stripEl.querySelectorAll("[data-lux-key]").forEach((card) => {
-        const selectCard = () => {
-          selectedLuxKey = card.getAttribute("data-lux-key");
-          renderLuxShowcaseAndChevrons(allData);
-        };
-        card.addEventListener("click", selectCard);
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCard(); }
-        });
-      });
-    }
-
-    if (luxHost) {
-      const makeChevronChain = (active) => {
-        const shapes = [false, true, false, true, false];
-        return `<div class="ares-lux-chevrons ${active ? "is-active" : ""}" aria-hidden="true">` +
-          shapes.map((filled, idx) =>
-            `<svg class="lux-chev ${filled ? "filled" : "outlined"}" style="--chev-i:${idx};" viewBox="0 0 28 42" fill="none">
-              <path d="M4 4 L17 21 L4 38 H14 L26 21 L14 4 Z" />
-            </svg>`
-          ).join("") +
-          `</div>`;
+    stripEl.querySelectorAll("[data-lux-key]").forEach((card) => {
+      const selectCard = () => {
+        selectedLuxKey = card.getAttribute("data-lux-key");
+        renderLuxShowcase(allData);
       };
-
-      luxHost.className = "ares-lux-flow-wrap";
-      luxHost.innerHTML = enriched.map((v, idx) => {
-        const isSelected = v.key === selectedLuxKey;
-        const cardHtml = `
-          <article class="ares-lux-vehicle-card ${isSelected ? "is-selected" : ""}" data-lux-key="${v.key}" tabindex="0" role="button">
-            <div class="ares-lux-card-head">
-              <div class="ares-lux-brand-wrap">
-                <span class="ares-lux-logo-chip">
-                  <img src="${v.logoUrl}" alt="${v.name} logo" class="ares-lux-logo ${v.logoInvert ? "invert-logo" : ""}" onerror="this.parentElement.style.display='none'">
-                </span>
-                <strong>${v.name}</strong>
-              </div>
-              <span class="ares-lux-share">${v.count} véh. (${v.sharePct}%)</span>
-            </div>
-            <div class="ares-lux-car-stage">
-              <img src="${v.carUrl}" alt="${v.name}" class="ares-lux-car-img ${v.carClass}" onerror="this.style.opacity='0.25'">
-            </div>
-            <div class="ares-lux-card-foot">
-              <span>${v.matchedLocs.length} location(s)</span>
-              <span>${v.city}</span>
-            </div>
-          </article>
-        `;
-        return idx < enriched.length - 1 ? cardHtml + makeChevronChain(isSelected || enriched[idx + 1].key === selectedLuxKey) : cardHtml;
-      }).join("");
-
-      luxHost.querySelectorAll("[data-lux-key]").forEach((card) => {
-        card.addEventListener("click", () => {
-          selectedLuxKey = card.getAttribute("data-lux-key");
-          renderLuxShowcaseAndChevrons(allData);
-        });
+      card.addEventListener("click", selectCard);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCard(); }
       });
-    }
+    });
   }
 
   /* ==========================================================================
@@ -1201,7 +1287,9 @@
     if (typeof Chart !== "undefined" && typeof Chart.getChart === "function") {
       document.querySelectorAll("canvas").forEach((c) => { const inst = Chart.getChart(c); if (inst) inst.destroy(); });
     }
-    initDashboard();
+    initDashboard(); // redessine aussi les cartes « Clients ARES » et « Chauffeurs ARES »
+    // Graphiques CRUD (courbe, agences, durées, donut, pie) : ares-crud-charts.js
+    if (typeof window.aresRenderCrudCharts === "function") window.aresRenderCrudCharts();
   }
 
   window.addEventListener("storage", (e) => { if (e.key && e.key.startsWith("autofleet_")) refreshDashboardSafely(); });
@@ -1210,367 +1298,12 @@
   } else {
     initDashboard();
   }
-  (() => {
-    const charts = {};
 
-    function readEntity(keys, fallback) {
-      for (const k of keys) {
-        try {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length) return parsed;
-          if (parsed && Array.isArray(parsed.data) && parsed.data.length) return parsed.data;
-        } catch (_) { }
-      }
-      return fallback;
-    }
-
-    function makeStripePattern(color, bg = "#ffffff") {
-      const pCanvas = document.createElement("canvas");
-      pCanvas.width = 10;
-      pCanvas.height = 10;
-      const pCtx = pCanvas.getContext("2d");
-      pCtx.fillStyle = bg;
-      pCtx.fillRect(0, 0, 10, 10);
-      pCtx.strokeStyle = color;
-      pCtx.lineWidth = 4.2;
-      pCtx.beginPath();
-      pCtx.moveTo(0, 10);
-      pCtx.lineTo(10, 0);
-      pCtx.stroke();
-      return pCtx.createPattern(pCanvas, "repeat");
-    }
-
-    function mountChart(id, config) {
-      const canvas = document.getElementById(id);
-      if (!canvas || typeof Chart === "undefined") return;
-      if (charts[id]) charts[id].destroy();
-      charts[id] = new Chart(canvas.getContext("2d"), config);
-    }
-
-    function renderAllCrudCharts() {
-      // Adaptez ces clés si vos fichiers CRUD utilisent d'autres noms dans localStorage
-      const vehicles = readEntity(
-        ["ares_vehicles", "vehicles", "ares_vehicules", "vehicules"],
-        [
-          { fuel: "Diesel", status: "Disponible", city: "Casablanca", km: 18000, price: 950 },
-          { fuel: "Diesel", status: "Loué", city: "Rabat", km: 32000, price: 1100 },
-          { fuel: "Diesel", status: "Maintenance", city: "Marrakech", km: 54000, price: 890 },
-          { fuel: "Essence", status: "Disponible", city: "Casablanca", km: 12000, price: 1250 },
-          { fuel: "Essence", status: "Loué", city: "Tanger", km: 27000, price: 1050 },
-          { fuel: "Hybride", status: "Disponible", city: "Casablanca", km: 8500, price: 1350 },
-          { fuel: "Hybride", status: "Disponible", city: "Rabat", km: 14000, price: 1200 },
-          { fuel: "Hybride", status: "Loué", city: "Agadir", km: 21000, price: 1150 },
-          { fuel: "Hybride", status: "Disponible", city: "Casablanca", km: 6000, price: 1450 },
-          { fuel: "Hybride", status: "Loué", city: "Marrakech", km: 19500, price: 1300 },
-          { fuel: "Hybride", status: "Disponible", city: "Tanger", km: 11000, price: 1220 },
-          { fuel: "Électrique", status: "Disponible", city: "Casablanca", km: 4200, price: 1600 }
-        ]
-      );
-
-      const invoices = readEntity(
-        ["ares_invoices", "invoices", "ares_factures", "factures"],
-        [
-          { city: "Casablanca", amount: 6400 },
-          { city: "Rabat", amount: 3400 },
-          { city: "Marrakech", amount: 2608 },
-          { city: "Tanger", amount: 1800 }
-        ]
-      );
-
-      const rentals = readEntity(
-        ["ares_rentals", "rentals", "ares_locations", "locations"],
-        [
-          { days: 2 }, { days: 3 }, { days: 1 }, { days: 5 }, { days: 6 },
-          { days: 4 }, { days: 8 }, { days: 10 }, { days: 14 }, { days: 3 }, { days: 7 }
-        ]
-      );
-
-      // 1. Donut rayé (Motorisation)
-      const fuels = [
-        { key: "Diesel", color: "#168BFF" },
-        { key: "Essence", color: "#FF1738" },
-        { key: "Hybride", color: "#38BDF8" },
-        { key: "Électrique", color: "#94A3B8" }
-      ];
-      const fuelCounts = fuels.map((f) =>
-        vehicles.filter((v) => String(v.fuel || v.carburant || "").toLowerCase().includes(f.key.slice(0, 4).toLowerCase())).length
-      );
-      const totalVehicles = vehicles.length || 1;
-      const donutTotalEl = document.getElementById("donutTotalValue");
-      if (donutTotalEl) donutTotalEl.textContent = String(vehicles.length);
-
-      const legendHost = document.getElementById("donutLegendCards");
-      if (legendHost) {
-        legendHost.innerHTML = fuels
-          .map((f, i) => {
-            const count = fuelCounts[i];
-            const pct = Math.round((count / totalVehicles) * 100);
-            return `
-            <div class="ares-legend-pill">
-              <div class="ares-legend-left">
-                <span class="ares-legend-dot" style="background:${f.color}"></span>
-                <div>
-                  <strong>${f.key}</strong>
-                  <small>${count}/${vehicles.length}</small>
-                </div>
-              </div>
-              <span class="ares-legend-pct">${pct}%</span>
-            </div>
-          `;
-          })
-          .join("");
-      }
-
-      mountChart("chartMotorisationDonut", {
-        type: "doughnut",
-        data: {
-          labels: fuels.map((f) => f.key),
-          datasets: [
-            {
-              data: fuelCounts,
-              backgroundColor: fuels.map((f) => makeStripePattern(f.color)),
-              borderColor: "#ffffff",
-              borderWidth: 2,
-              hoverOffset: 4
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: "58%",
-          plugins: { legend: { display: false } }
-        }
-      });
-
-      // 2. Pie chart (Statuts)
-      const statusMap = {};
-      vehicles.forEach((v) => {
-        const s = v.status || v.statut || "Disponible";
-        statusMap[s] = (statusMap[s] || 0) + 1;
-      });
-      mountChart("chartStatutsPie", {
-        type: "pie",
-        data: {
-          labels: Object.keys(statusMap),
-          datasets: [
-            {
-              data: Object.values(statusMap),
-              backgroundColor: ["#168BFF", "#FF1738", "#38BDF8", "#64748B"]
-            }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-
-      // 3. Bar chart (Revenus par agence)
-      const cityTotals = {};
-      invoices.forEach((inv) => {
-        const c = inv.city || inv.ville || inv.agence || "Casablanca";
-        const val = Number(inv.amount ?? inv.total ?? inv.montant ?? 0);
-        cityTotals[c] = (cityTotals[c] || 0) + val;
-      });
-      mountChart("chartRevenusBar", {
-        type: "bar",
-        data: {
-          labels: Object.keys(cityTotals),
-          datasets: [
-            {
-              label: "Revenus (DH)",
-              data: Object.values(cityTotals),
-              backgroundColor: "#168BFF",
-              borderRadius: 8
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } }
-        }
-      });
-
-      // 4. Histogramme (Durées de location)
-      const bins = [0, 0, 0, 0]; // 1-3j, 4-7j, 8-14j, 15j+
-      rentals.forEach((r) => {
-        const d = Number(r.days ?? r.duree ?? 1);
-        if (d <= 3) bins[0]++;
-        else if (d <= 7) bins[1]++;
-        else if (d <= 14) bins[2]++;
-        else bins[3]++;
-      });
-      mountChart("chartDureesHisto", {
-        type: "bar",
-        data: {
-          labels: ["1–3 j", "4–7 j", "8–14 j", "15+ j"],
-          datasets: [
-            {
-              label: "Locations",
-              data: bins,
-              backgroundColor: "#38BDF8",
-              barPercentage: 1,
-              categoryPercentage: 0.96,
-              borderColor: "#0F172A",
-              borderWidth: 1
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } }
-        }
-      });
-
-      // 5. Scatter chart (Km vs Tarif / jour)
-      const points = vehicles.map((v) => ({
-        x: Number(v.km ?? v.kilometrage ?? 15000),
-        y: Number(v.price ?? v.prixJour ?? v.tarif ?? 1000)
-      }));
-      mountChart("chartKmTarifScatter", {
-        type: "scatter",
-        data: {
-          datasets: [
-            {
-              label: "Véhicules",
-              data: points,
-              backgroundColor: "#FF1738",
-              pointRadius: 5
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            x: { title: { display: true, text: "Kilométrage (km)" } },
-            y: { title: { display: true, text: "Tarif / jour (DH)" } }
-          }
-        }
-      });
-    }
-
-    document.addEventListener("DOMContentLoaded", renderAllCrudCharts);
-    document.getElementById("aresRefreshChartsBtn")?.addEventListener("click", renderAllCrudCharts);
-    window.addEventListener("storage", renderAllCrudCharts);
-    window.aresRenderCrudCharts = renderAllCrudCharts;
-  })();
-  const months = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"];
-  const revenueSeries = [0, 0, 0, 0, 0, 0, 4200, 9600, 8900, 11800, 5900, 14208];
-
-  mountChart("chartRevenusLine", {
-    type: "line",
-    data: {
-      labels: months,
-      datasets: [
-        {
-          label: "Revenus (DH)",
-          data: revenueSeries,
-          borderColor: "#FF1738",
-          backgroundColor: "rgba(255, 23, 56, 0.12)",
-          fill: true,
-          tension: 0.35,
-          pointRadius: 3.5,
-          pointBackgroundColor: "#FF1738"
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } }
-    }
-  });
-  function getOrCreateDonutTooltip() {
-    let el = document.getElementById("aresDonutTooltip");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "aresDonutTooltip";
-      document.body.appendChild(el);
-    }
-    return el;
-  }
-
-  const donutCenterPlugin = {
-    id: "aresDonutCenterPlugin",
-    afterDraw(chart) {
-      const { ctx, chartArea } = chart;
-      if (!chartArea) return;
-
-      const total = chart.data.datasets[0]?.data?.reduce((a, b) => a + b, 0) ?? 0;
-      const cx = (chartArea.left + chartArea.right) / 2;
-      const cy = (chartArea.top + chartArea.bottom) / 2;
-      const radius = Math.min(chartArea.right - chartArea.left, chartArea.bottom - chartArea.top) * 0.29;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f172a";
-      ctx.fill();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 26px Manrope, Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(total), cx, cy - 8);
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 11px Inter, sans-serif";
-      ctx.fillText("Parc", cx, cy + 14);
-      ctx.restore();
-    }
-  };
-
-  const tooltipEl = getOrCreateDonutTooltip();
-
-  mountChart("chartMotorisationDonut", {
-    type: "doughnut",
-    plugins: [donutCenterPlugin],
-    data: {
-      labels: fuels.map((f) => f.key),
-      datasets: [
-        {
-          data: fuelCounts,
-          backgroundColor: fuels.map((f) => makeStripePattern(f.color)),
-          borderColor: "#ffffff",
-          borderWidth: 2,
-          hoverOffset: 6
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: "58%",
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          enabled: false,
-          external({ chart, tooltip }) {
-            if (tooltip.opacity === 0) {
-              tooltipEl.style.opacity = "0";
-              return;
-            }
-            const rect = chart.canvas.getBoundingClientRect();
-            const item = tooltip.dataPoints?.[0];
-            if (!item) return;
-
-            const color = fuels[item.dataIndex]?.color || "#168BFF";
-            tooltipEl.innerHTML = `
-            <span style="display:inline-flex;align-items:center;gap:7px;">
-              <i style="width:9px;height:9px;border-radius:2px;background:${color};display:inline-block;"></i>
-              <span>${item.label}</span>
-              <strong style="margin-left:4px;">${item.formattedValue}</strong>
-            </span>
-          `;
-            tooltipEl.style.left = `${rect.left + tooltip.caretX}px`;
-            tooltipEl.style.top = `${rect.top + tooltip.caretY - 10}px`;
-            tooltipEl.style.opacity = "1";
-          }
-        }
-      }
+  // Bouton « Actualiser les données » : relance les graphiques CRUD
+  document.getElementById("aresRefreshChartsBtn")?.addEventListener("click", () => {
+    if (typeof window.aresRenderCrudCharts === "function") window.aresRenderCrudCharts();
+    if (typeof window.aresRenderChauffeursChart === "function") {
+      try { window.aresRenderChauffeursChart(); } catch (err) { console.error("Chauffeurs chart error:", err); }
     }
   });
 })();
